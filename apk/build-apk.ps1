@@ -1,4 +1,4 @@
-# Gera o APK "Lendas da Mata" (Windows).
+# Gera o APK "Matadores de Lendas" (Windows).
 #
 # Uso:
 #   powershell -ExecutionPolicy Bypass -File .\apk\build-apk.ps1
@@ -173,7 +173,7 @@ if (-not (Test-Path -LiteralPath $ks)) {
     Write-Step 'Criando keystore de assinatura'
     & $keytool -genkeypair -v -keystore $ks -storepass android -keypass android `
         -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 `
-        -dname 'CN=Lendas da Mata, OU=Dev, O=Lendas da Mata, L=Curitiba, ST=PR, C=BR'
+        -dname 'CN=Matadores de Lendas, OU=Dev, O=Matadores de Lendas, L=Curitiba, ST=PR, C=BR'
     if ($LASTEXITCODE -ne 0) { throw 'keytool falhou' }
 }
 

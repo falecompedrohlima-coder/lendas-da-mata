@@ -585,12 +585,23 @@ function explodeGrenade(pr) {
 }
 
 /* ---------------- partículas / textos ---------------- */
+const MAX_PARTICLES = 260;
+function _pushParticle(p) {
+  const arr = Game.particles;
+  if (arr.length >= MAX_PARTICLES) {
+    // descarta o mais velho para manter custo estável em mobile
+    arr.shift();
+  }
+  arr.push(p);
+}
+
 function spawnBurst(x, y, n, color, opts) {
   const o = opts || {};
-  for (let i = 0; i < n; i++) {
+  const maxN = Math.min(n, 24);
+  for (let i = 0; i < maxN; i++) {
     const a = rnd(0, Math.PI * 2);
     const sp = rnd(30, o.max || 240);
-    Game.particles.push({
+    _pushParticle({
       x, y,
       vx: Math.cos(a) * sp,
       vy: Math.sin(a) * sp - (o.up || 40),
@@ -603,8 +614,9 @@ function spawnBurst(x, y, n, color, opts) {
   }
 }
 function spawnDust(x, y, n) {
-  for (let i = 0; i < n; i++) {
-    Game.particles.push({
+  const maxN = Math.min(n, 10);
+  for (let i = 0; i < maxN; i++) {
+    _pushParticle({
       x: x + rnd(-8, 8), y,
       vx: rnd(-60, 60), vy: rnd(-70, -10),
       life: rnd(0.2, 0.45), max: 0.45, size: rnd(1.5, 3),
@@ -614,29 +626,44 @@ function spawnDust(x, y, n) {
 }
 function spawnMuzzle(x, y, ang) {
   for (let i = 0; i < 4; i++) {
-    Game.particles.push({
+    _pushParticle({
       x, y,
       vx: Math.cos(ang) * rnd(120, 420) + rnd(-60, 60),
       vy: Math.sin(ang) * rnd(120, 420) + rnd(-60, 60),
-      life: 0.12, max: 0.12, size: rnd(1.5, 3), color: '#ffe9a8', grav: 0
+      life: 0.12, max: 0.12, size: rnd(1.5, 3),
+      color: '#ffe9a8', grav: 0
     });
   }
 }
 function addText(x, y, text, color) {
+  if (Game.texts.length > 18) Game.texts.shift();
   Game.texts.push({ x, y, text, color, t: 0.9, max: 0.9 });
 }
 function updateParticles(dt) {
-  for (const pt of Game.particles) {
+  const parts = Game.particles;
+  let j = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const pt = parts[i];
     pt.life -= dt;
+    if (pt.life <= 0) continue;
     pt.vy += pt.grav * dt;
     pt.x += pt.vx * dt;
     pt.y += pt.vy * dt;
+    parts[j++] = pt;
   }
-  Game.particles = Game.particles.filter(pt => pt.life > 0);
-  for (const tx of Game.texts) { tx.t -= dt; tx.y -= 34 * dt; }
-  Game.texts = Game.texts.filter(tx => tx.t > 0);
-}
+  parts.length = j;
 
+  const texts = Game.texts;
+  let k = 0;
+  for (let i = 0; i < texts.length; i++) {
+    const tx = texts[i];
+    tx.t -= dt;
+    if (tx.t <= 0) continue;
+    tx.y -= 34 * dt;
+    texts[k++] = tx;
+  }
+  texts.length = k;
+}
 /* ---------------- itens ---------------- */
 function updatePickups(dt) {
   const p = Game.player;

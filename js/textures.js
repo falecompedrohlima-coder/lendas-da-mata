@@ -752,17 +752,18 @@ Tex.atmosphere = function (theme, camX, p, time) {
   ctx.restore();
 
   /* grão de filme animado */
+  /* grão de filme animado (mais leve para performance) */
   if (this.grainPat) {
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.075;
-    const ox = (time * 97) % 128, oy = (time * 61) % 128;
+    ctx.globalAlpha = 0.05;
+    const ox = ((time * 18) % 128) | 0;
+    const oy = ((time * 11) % 128) | 0;
     ctx.translate(-ox, -oy);
     ctx.fillStyle = this.grainPat;
     ctx.fillRect(0, 0, W + 128, H + 128);
     ctx.restore();
   }
-
   /* leve aberração / brilho nas bordas */
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';

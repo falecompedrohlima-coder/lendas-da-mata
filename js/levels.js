@@ -50,7 +50,7 @@ const LEVELS = [
     intro: 'l2i',
     outro: 'l2o',
     rescue: 'tiagao',
-    objective: 'Sobreviva às investidas da Criatura e liberte Tiagão.',
+    objective: 'Sobreviva às investidas da Criatura e liberte Samuelzera.',
     legend: 'A Criatura dorme sob a mata. Ela não caça por fome: coleciona caçadores em casulos e escuta o eco das paredes.',
     platforms: [
       G(0, 640), G(780, 760), G(1660, 780), G(2560, 1040),
@@ -119,7 +119,7 @@ const LEVELS = [
     intro: 'l4i',
     outro: 'l4o',
     rescue: 'renan',
-    objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Renan.',
+    objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Boto BC.',
     legend: 'O Velho Satânico negocia almas em vida. Ele abriu a caverna e cobra a saída em fogo e memória.',
     platforms: [
       G(0, 510), G(660, 540), G(1350, 570), G(2070, 530), G(2750, 1250),

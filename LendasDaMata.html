@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Lendas da Mata — O Resgate</title>
+<title>Matadores de Lendas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#04060a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -248,31 +248,31 @@ const AudioSys = {
 
 const CHARACTERS = {
   renato: {
-    name: 'Renato Garcia', short: 'Renato', color: '#c9a227', skin: '#c79a76',
+    name: 'Pedricoph', short: 'Pedricoph', color: '#c9a227', skin: '#c79a76',
     coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 300,
     dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
     melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
   },
   roma: {
-    name: 'Roma', short: 'Roma', color: '#5b8dd6', skin: '#b98a64',
+    name: 'Moonskull', short: 'Moonskull', color: '#5b8dd6', skin: '#b98a64',
     coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 342,
     dmg: 22, ammo: 32, grenades: 3, pellets: 1, fireRate: 0.14, bulletSpeed: 1350,
     melee: 48, desc: 'Rápido e ágil. Mais munição e cadência alta.'
   },
   tiagao: {
-    name: 'Tiagão', short: 'Tiagão', color: '#d6533e', skin: '#c99a72',
+    name: 'Samuelzera', short: 'Samuelzera', color: '#d6533e', skin: '#c99a72',
     coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 266,
     dmg: 15, ammo: 18, grenades: 2, pellets: 3, fireRate: 0.52, bulletSpeed: 1080,
     melee: 60, desc: 'Tanque. Espingarda de três balas e muita vida.'
   },
   leo: {
-    name: 'Léo', short: 'Léo', color: '#e0b83a', skin: '#c08a63',
+    name: 'Guga', short: 'Guga', color: '#e0b83a', skin: '#c08a63',
     coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 316,
     dmg: 24, ammo: 22, grenades: 3, pellets: 1, fireRate: 0.16, bulletSpeed: 1300,
     melee: 50, double: true, desc: 'Pulo duplo. Alcança qualquer plataforma.'
   },
   renan: {
-    name: 'Renan', short: 'Renan', color: '#9b6fd4', skin: '#c2946f',
+    name: 'Boto BC', short: 'Boto BC', color: '#9b6fd4', skin: '#c2946f',
     coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 296,
     dmg: 24, ammo: 24, grenades: 5, pellets: 1, fireRate: 0.16, bulletSpeed: 1280,
     melee: 52, desc: 'Especialista em explosivos. Cinco granadas.'
@@ -334,11 +334,11 @@ function charStats(charId, skinId) {
 
 const SPEAKERS = {
   narrator: { name: '', color: '#b9b0a0', narrator: true },
-  renato:   { name: 'Renato Garcia', color: '#c9a227', char: 'renato' },
-  roma:     { name: 'Roma', color: '#6ea2e8', char: 'roma' },
-  tiagao:   { name: 'Tiagão', color: '#e2684f', char: 'tiagao' },
-  leo:      { name: 'Léo', color: '#e8c44f', char: 'leo' },
-  renan:    { name: 'Renan', color: '#a97fe0', char: 'renan' },
+  renato:   { name: 'Pedricoph', color: '#c9a227', char: 'renato' },
+  roma:     { name: 'Moonskull', color: '#6ea2e8', char: 'roma' },
+  tiagao:   { name: 'Samuelzera', color: '#e2684f', char: 'tiagao' },
+  leo:      { name: 'Guga', color: '#e8c44f', char: 'leo' },
+  renan:    { name: 'Boto BC', color: '#a97fe0', char: 'renan' },
   criatura: { name: 'A Criatura', color: '#8fbf6a', monster: true },
   bruxa:    { name: 'A Bruxa', color: '#b06ae0', monster: true },
   velho:    { name: 'O Velho Satânico', color: '#e2633a', monster: true },
@@ -350,9 +350,9 @@ const SPEAKERS = {
 const STORY = {
   prologo: [
     { s: 'narrator', t: 'Interior do Paraná. Estrada velha, mata fechada, sinal morto desde o km 12.' },
-    { s: 'narrator', t: 'Renato, Roma, Tiagão, Léo e Renan vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
-    { s: 'renato', t: 'Fica perto da câmera, Roma. Se alguma coisa responder, eu quero a reação gravada.' },
-    { s: 'roma', t: 'Renato... essa árvore tá sangrando. Isso não é resina.' },
+    { s: 'narrator', t: 'Pedricoph, Moonskull, Samuelzera, Guga e Boto BC vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
+    { s: 'renato', t: 'Fica perto da câmera, Moonskull. Se alguma coisa responder, eu quero a reação gravada.' },
+    { s: 'roma', t: 'Pedricoph... essa árvore tá sangrando. Isso não é resina.' },
     { s: 'leo', t: 'Gente. As luzes do equipamento apagaram. Todas.' },
     { s: 'tiagao', t: 'Eu tô ouvindo passos. Muitos. E não é eco.' },
     { s: 'narrator', t: 'A entidade respondeu. E o que veio com ela não era humano.' },
@@ -364,20 +364,20 @@ const STORY = {
   l1i: [
     { s: 'renato', t: 'Meu peito... aquela coisa me acertou em cheio. Eu devia estar morto.' },
     { s: 'narrator', t: 'A árvore que o salvou tem marcas de mãos. Muitas mãos. Como se cada vítima tivesse tentado segurar alguém.' },
-    { s: 'renato', t: 'Eles estão vivos. Eu sei que estão. Eu ouvi a voz do Roma antes do silêncio.' },
+    { s: 'renato', t: 'Eles estão vivos. Eu sei que estão. Eu ouvi a voz do Moonskull antes do silêncio.' },
     { s: 'renato', t: 'Então é isso. Eu vou entrar nessa mata, criatura por criatura, e tirar cada um deles de lá.' },
     { s: 'renato', t: 'Uma faca, uma pistola velha e a raiva de quem já perdeu tudo. Chega.' }
   ],
   l1o: [
-    { s: 'narrator', t: 'O Corpo Seco se desfez em folhas e poeira. No tronco oco, Roma estava preso, pálido, mas respirando.' },
-    { s: 'roma', t: 'Renato... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
+    { s: 'narrator', t: 'O Corpo Seco se desfez em folhas e poeira. No tronco oco, Moonskull estava preso, pálido, mas respirando.' },
+    { s: 'roma', t: 'Pedricoph... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
     { s: 'renato', t: 'Eu sei. E vou buscar todos. Um por um.' },
     { s: 'roma', t: 'Então não vou ficar aqui esperando. Me dá uma arma. Eu vou com você.' },
-    { s: 'narrator', t: 'ROMA RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
+    { s: 'narrator', t: 'MOONSKULL RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
   ],
   l2i: [
     { s: 'narrator', t: 'O covil fica sob a mata. Pedra úmida, ossos no chão e um cheiro doce de podridão.' },
-    { s: 'roma', t: 'Tiagão gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
+    { s: 'roma', t: 'Samuelzera gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
     { s: 'renato', t: 'Fica atrás de mim. Essa coisa é rápida. Se ela pular, rola pra fora do caminho.' },
     { s: 'narrator', t: 'OBJETIVO: sobreviva ao Covil da Criatura e liberte Tiagão.' }
   ],
@@ -386,24 +386,24 @@ const STORY = {
     { s: 'tiagao', t: 'Vocês vieram... vocês vieram mesmo. Achei que ia virar comida de coisa.' },
     { s: 'renato', t: 'Ninguém fica pra trás. Nem você, grandão.' },
     { s: 'tiagao', t: 'Então me empresta uma espingarda. Eu não corro rápido, mas eu seguro a linha.' },
-    { s: 'narrator', t: 'TIAGÃO RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
+    { s: 'narrator', t: 'SAMUELZERA RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
   ],
   l3i: [
     { s: 'narrator', t: 'A floresta muda de cor antes do amanhecer. Aqui as árvores sussurram nomes de quem ainda não morreu.' },
-    { s: 'roma', t: 'Léo foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
+    { s: 'roma', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
     { s: 'tiagao', t: 'Bruxa. Minha avó contava que ela coleciona vozes. Quem ela pega esquece até o próprio nome.' },
     { s: 'renato', t: 'Então a gente chega antes dela terminar a coleção. Sobe!' }
   ],
   l3o: [
     { s: 'narrator', t: 'O último feitiço se desfez no ar. Léo caiu de uma jaula de ossos, tossindo fumaça roxa.' },
-    { s: 'leo', t: 'Eu ainda sei meu nome. Renato. Roma. Tiagão. Eu ainda sei.' },
+    { s: 'leo', t: 'Eu ainda sei meu nome. Pedricoph. Moonskull. Samuelzera. Eu ainda sei.' },
     { s: 'renato', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito. Pegou o jeito da bruxa?' },
     { s: 'leo', t: 'Peguei o jeito de cair. Duas vezes antes de bater no chão. Me deixa ir na frente.' },
-    { s: 'narrator', t: 'LÉO RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
+    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
   ],
   l4i: [
     { s: 'narrator', t: 'O chão racha e o ar fica quente. Aqui não é mais floresta. Aqui é o que existe embaixo dela.' },
-    { s: 'leo', t: 'Renan tá no centro. Eu sinto a voz dele queimando no ar.' },
+    { s: 'leo', t: 'Boto BC tá no centro. Eu sinto a voz dele queimando no ar.' },
     { s: 'tiagao', t: 'O Velho não vai entregar ele. Vai querer a gente no lugar. É assim que ele conta.' },
     { s: 'renato', t: 'Então a gente faz ele contar errado. Vamos.' }
   ],
@@ -412,12 +412,12 @@ const STORY = {
     { s: 'renan', t: 'Vocês não vão acreditar... eu gravei tudo. O ritual, as criaturas, o nome verdadeiro delas.' },
     { s: 'renato', t: 'Depois. Primeiro a gente sai daqui.' },
     { s: 'renan', t: 'Não dá. Falta uma. A Mãe do Ouro. Ela guarda a saída. E ela cobra em ouro... ou em memória.' },
-    { s: 'narrator', t: 'RENAN RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
+    { s: 'narrator', t: 'BOTO BC RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
   ],
   l5i: [
     { s: 'narrator', t: 'Nas profundezas, o ouro brilha como se estivesse vivo. Cada veio pulsa devagar, como uma coisa respirando.' },
     { s: 'renan', t: 'Silêncio daqui pra frente. Ela escuta o metal, escuta a ganância.' },
-    { s: 'roma', t: 'Renato. Se a gente não voltar... a gravação fica.' },
+    { s: 'roma', t: 'Pedricoph. Se a gente não voltar... a gravação fica.' },
     { s: 'renato', t: 'Então a gente volta. E assiste junto. Ninguém termina essa história sozinho.' }
   ],
   final: [
@@ -425,7 +425,7 @@ const STORY = {
     { s: 'tiagao', t: 'O sol. Eu nunca fiquei tão feliz de ver esse sol rachando.' },
     { s: 'leo', t: 'E as fitas? Ninguém vai acreditar na gente.' },
     { s: 'renan', t: 'Ninguém precisa acreditar. A gente sabe o que aconteceu. E o que ficou lá embaixo.' },
-    { s: 'roma', t: 'E a árvore que te salvou, Renato? Ainda tá lá?' },
+    { s: 'roma', t: 'E a árvore que te salvou, Pedricoph? Ainda tá lá?' },
     { s: 'renato', t: 'Ainda. E agora ela tem mais cinco marcas de mão. Nós cinco.' },
     { s: 'narrator', t: 'A mata fechou atrás deles sem fazer barulho. Mas antes do motor da van ligar, todos ouviram a mesma coisa: uma voz de criança rindo entre as árvores.' },
     { s: 'narrator', t: 'FIM DO EPISÓDIO. Obrigado por jogar. As lendas continuam.' }
@@ -486,7 +486,7 @@ const LEVELS = [
     intro: 'l2i',
     outro: 'l2o',
     rescue: 'tiagao',
-    objective: 'Sobreviva às investidas da Criatura e liberte Tiagão.',
+    objective: 'Sobreviva às investidas da Criatura e liberte Samuelzera.',
     legend: 'A Criatura dorme sob a mata. Ela não caça por fome: coleciona caçadores em casulos e escuta o eco das paredes.',
     platforms: [
       G(0, 640), G(780, 760), G(1660, 780), G(2560, 1040),
@@ -555,7 +555,7 @@ const LEVELS = [
     intro: 'l4i',
     outro: 'l4o',
     rescue: 'renan',
-    objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Renan.',
+    objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Boto BC.',
     legend: 'O Velho Satânico negocia almas em vida. Ele abriu a caverna e cobra a saída em fogo e memória.',
     platforms: [
       G(0, 510), G(660, 540), G(1350, 570), G(2070, 530), G(2750, 1250),
@@ -630,7 +630,7 @@ const W = 960, H = 540;
 const GRAV = 2100, JUMP = 780, MAXFALL = 960;
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -2005,17 +2005,18 @@ Tex.atmosphere = function (theme, camX, p, time) {
   ctx.restore();
 
   /* grão de filme animado */
+  /* grão de filme animado (mais leve para performance) */
   if (this.grainPat) {
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.075;
-    const ox = (time * 97) % 128, oy = (time * 61) % 128;
+    ctx.globalAlpha = 0.05;
+    const ox = ((time * 18) % 128) | 0;
+    const oy = ((time * 11) % 128) | 0;
     ctx.translate(-ox, -oy);
     ctx.fillStyle = this.grainPat;
     ctx.fillRect(0, 0, W + 128, H + 128);
     ctx.restore();
   }
-
   /* leve aberração / brilho nas bordas */
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -2685,12 +2686,23 @@ function explodeGrenade(pr) {
 }
 
 /* ---------------- partículas / textos ---------------- */
+const MAX_PARTICLES = 260;
+function _pushParticle(p) {
+  const arr = Game.particles;
+  if (arr.length >= MAX_PARTICLES) {
+    // descarta o mais velho para manter custo estável em mobile
+    arr.shift();
+  }
+  arr.push(p);
+}
+
 function spawnBurst(x, y, n, color, opts) {
   const o = opts || {};
-  for (let i = 0; i < n; i++) {
+  const maxN = Math.min(n, 24);
+  for (let i = 0; i < maxN; i++) {
     const a = rnd(0, Math.PI * 2);
     const sp = rnd(30, o.max || 240);
-    Game.particles.push({
+    _pushParticle({
       x, y,
       vx: Math.cos(a) * sp,
       vy: Math.sin(a) * sp - (o.up || 40),
@@ -2703,8 +2715,9 @@ function spawnBurst(x, y, n, color, opts) {
   }
 }
 function spawnDust(x, y, n) {
-  for (let i = 0; i < n; i++) {
-    Game.particles.push({
+  const maxN = Math.min(n, 10);
+  for (let i = 0; i < maxN; i++) {
+    _pushParticle({
       x: x + rnd(-8, 8), y,
       vx: rnd(-60, 60), vy: rnd(-70, -10),
       life: rnd(0.2, 0.45), max: 0.45, size: rnd(1.5, 3),
@@ -2714,29 +2727,44 @@ function spawnDust(x, y, n) {
 }
 function spawnMuzzle(x, y, ang) {
   for (let i = 0; i < 4; i++) {
-    Game.particles.push({
+    _pushParticle({
       x, y,
       vx: Math.cos(ang) * rnd(120, 420) + rnd(-60, 60),
       vy: Math.sin(ang) * rnd(120, 420) + rnd(-60, 60),
-      life: 0.12, max: 0.12, size: rnd(1.5, 3), color: '#ffe9a8', grav: 0
+      life: 0.12, max: 0.12, size: rnd(1.5, 3),
+      color: '#ffe9a8', grav: 0
     });
   }
 }
 function addText(x, y, text, color) {
+  if (Game.texts.length > 18) Game.texts.shift();
   Game.texts.push({ x, y, text, color, t: 0.9, max: 0.9 });
 }
 function updateParticles(dt) {
-  for (const pt of Game.particles) {
+  const parts = Game.particles;
+  let j = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const pt = parts[i];
     pt.life -= dt;
+    if (pt.life <= 0) continue;
     pt.vy += pt.grav * dt;
     pt.x += pt.vx * dt;
     pt.y += pt.vy * dt;
+    parts[j++] = pt;
   }
-  Game.particles = Game.particles.filter(pt => pt.life > 0);
-  for (const tx of Game.texts) { tx.t -= dt; tx.y -= 34 * dt; }
-  Game.texts = Game.texts.filter(tx => tx.t > 0);
-}
+  parts.length = j;
 
+  const texts = Game.texts;
+  let k = 0;
+  for (let i = 0; i < texts.length; i++) {
+    const tx = texts[i];
+    tx.t -= dt;
+    if (tx.t <= 0) continue;
+    tx.y -= 34 * dt;
+    texts[k++] = tx;
+  }
+  texts.length = k;
+}
 /* ---------------- itens ---------------- */
 function updatePickups(dt) {
   const p = Game.player;
@@ -4491,7 +4519,12 @@ const UI = {
   dim: '#8a8172',
   red: '#d6533e',
   uiFont: '"Trebuchet MS", "Segoe UI", sans-serif',
-  serif: 'Georgia, "Times New Roman", serif'
+  serif: 'Georgia, "Times New Roman", serif',
+  pixelFont: '"Courier New", "Lucida Console", monospace',
+  panelBg: '#202428',
+  panelBg2: '#171a1e',
+  panelBorder: '#8a9098',
+  panelBorderDark: '#0d0f12'
 };
 
 function pointInRect(x, y, r) {
@@ -4540,40 +4573,63 @@ function drawCoinIcon(x, y, r) {
   ctx.restore();
 }
 
+function drawPanelBox(x, y, w, h, opts) {
+  const o = opts || {};
+  const r = o.radius == null ? 2 : o.radius;
+  const bg = o.bg || UI.panelBg;
+  const border = o.border || UI.panelBorder;
+  ctx.save();
+  ctx.fillStyle = bg;
+  if (r > 0) { roundRect(x, y, w, h, r); ctx.fill(); }
+  else ctx.fillRect(x, y, w, h);
+  /* borda dupla estilo pixel/metal */
+  ctx.strokeStyle = UI.panelBorderDark;
+  ctx.lineWidth = 2;
+  if (r > 0) { roundRect(x, y, w, h, r); ctx.stroke(); }
+  else ctx.strokeRect(x, y, w, h);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1;
+  if (r > 0) { roundRect(x + 1.5, y + 1.5, w - 3, h - 3, Math.max(0, r - 1)); ctx.stroke(); }
+  else ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  /* rebites nos cantos */
+  const rivets = o.rivets !== false;
+  if (rivets) {
+    const pts = [[x + 7, y + 7], [x + w - 7, y + 7], [x + 7, y + h - 7], [x + w - 7, y + h - 7]];
+    for (const [rx, ry] of pts) {
+      ctx.fillStyle = '#9aa0a8';
+      ctx.fillRect(rx - 2, ry - 2, 4, 4);
+      ctx.fillStyle = '#d2d8de';
+      ctx.fillRect(rx - 1, ry - 2, 2, 1);
+    }
+  }
+  ctx.restore();
+}
+
 function drawWallet(rightX, topY) {
   const w = 236, h = 38, x = rightX - w, y = topY;
+  drawPanelBox(x, y, w, h, { radius: 4, bg: 'rgba(16,18,22,0.92)' });
   ctx.save();
-  ctx.fillStyle = 'rgba(5,8,10,0.74)';
-  roundRect(x, y, w, h, 12); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.24)';
+  ctx.strokeStyle = 'rgba(232,201,106,0.18)';
   ctx.lineWidth = 1;
-  roundRect(x, y, w, h, 12); ctx.stroke();
-  ctx.strokeStyle = 'rgba(232,201,106,0.16)';
   ctx.beginPath(); ctx.moveTo(x + 116, y + 7); ctx.lineTo(x + 116, y + h - 7); ctx.stroke();
   ctx.restore();
 
   drawCoinIcon(x + 20, y + 19, 9);
-  drawText(String(saveData.coins || 0), x + 36, y + 24, 14, 'rgba(255,232,160,0.94)', 'left', UI.uiFont, 'bold');
+  drawText(String(saveData.coins || 0), x + 36, y + 24, 14, 'rgba(255,232,160,0.94)', 'left', UI.pixelFont, 'bold');
 
   ctx.save();
   ctx.fillStyle = '#ffe07a';
   drawStarShape(x + 142, y + 19, 9);
   ctx.fill();
   ctx.restore();
-  drawText(totalStars() + '/15', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.uiFont, 'bold');
+  drawText(totalStars() + '/15', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.pixelFont, 'bold');
 }
 
-function backRect() { return { x: 18, y: 14, w: 104, h: 32 }; }
+function backRect() { return { x: 18, y: 14, w: 112, h: 32 }; }
 function drawBackButton() {
   const r = backRect();
-  ctx.save();
-  ctx.fillStyle = 'rgba(5,8,10,0.7)';
-  roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.26)';
-  ctx.lineWidth = 1;
-  roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
-  ctx.restore();
-  drawText('‹  VOLTAR', r.x + 14, r.y + 21, 12, 'rgba(232,216,170,0.85)', 'left', UI.uiFont, 'bold');
+  drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: 'rgba(28,32,36,0.96)' });
+  drawText('<  VOLTAR', r.x + 14, r.y + 21, 12, '#f0e4b8', 'left', UI.pixelFont, 'bold');
 }
 function backActivated() {
   if (Input.hit('Escape') || Input.hit('Backspace')) return true;
@@ -4741,28 +4797,147 @@ function drawHunterFigure(charId, x, y, scale, facing, t, skinId) {
   ctx.restore();
 }
 
-function drawCampScene(t, withHunters) {
-  drawBackdrop('forest', t * 8, t);
+const _menuBg = { c: null, ctx: null, stars: null };
 
-  /* clareira */
-  const ground = ctx.createLinearGradient(0, 404, 0, H);
-  ground.addColorStop(0, '#182014');
-  ground.addColorStop(0.45, '#10170e');
-  ground.addColorStop(1, '#080c08');
-  ctx.fillStyle = ground;
-  ctx.beginPath();
-  ctx.moveTo(0, 434);
-  ctx.quadraticCurveTo(W * 0.34, 414, W * 0.58, 430);
-  ctx.quadraticCurveTo(W * 0.82, 442, W, 424);
-  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+function _ensureMenuBg() {
+  if (_menuBg.c) return _menuBg;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
 
-  ctx.strokeStyle = 'rgba(120,150,100,0.08)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 24; i++) {
-    const gx = (i * 97 + 31) % W;
-    const gy = 434 + (i * 37) % 96;
-    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 4, gy - 9); ctx.stroke();
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#04040a');
+  sky.addColorStop(0.28, '#0a1024');
+  sky.addColorStop(0.52, '#1a1630');
+  sky.addColorStop(0.72, '#211528');
+  sky.addColorStop(1, '#100d14');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+
+  const haze = g.createRadialGradient(W * 0.62, H * 0.28, 20, W * 0.62, H * 0.28, 420);
+  haze.addColorStop(0, 'rgba(70,50,110,0.18)');
+  haze.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = haze;
+  g.fillRect(0, 0, W, H);
+
+  const mx = 690, my = 176, mr = 118;
+  const moonGlow = g.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 2.4);
+  moonGlow.addColorStop(0, 'rgba(255,252,242,0.32)');
+  moonGlow.addColorStop(0.35, 'rgba(220,225,245,0.12)');
+  moonGlow.addColorStop(1, 'rgba(120,130,180,0)');
+  g.fillStyle = moonGlow;
+  g.beginPath(); g.arc(mx, my, mr * 2.4, 0, 7); g.fill();
+
+  const moon = g.createRadialGradient(mx - mr * 0.25, my - mr * 0.2, mr * 0.1, mx, my, mr);
+  moon.addColorStop(0, '#fffef8');
+  moon.addColorStop(0.72, '#f0eee8');
+  moon.addColorStop(1, '#d8d8d2');
+  g.fillStyle = moon;
+  g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
+  g.fillStyle = 'rgba(200,200,195,0.18)';
+  [[-28,-18,16],[24,10,12],[-6,30,10],[34,-28,8]].forEach(([dx,dy,rr]) => {
+    g.beginPath(); g.arc(mx + dx, my + dy, rr, 0, 7); g.fill();
+  });
+
+  g.save();
+  g.fillStyle = '#07090d';
+  g.beginPath();
+  g.moveTo(mx - 18, my + mr - 2);
+  g.quadraticCurveTo(mx - 10, my + 30, mx - 6, my - 10);
+  g.quadraticCurveTo(mx - 4, my - 40, mx, my - 72);
+  g.quadraticCurveTo(mx + 4, my - 40, mx + 6, my - 10);
+  g.quadraticCurveTo(mx + 10, my + 30, mx + 18, my + mr - 2);
+  g.closePath(); g.fill();
+  g.strokeStyle = '#07090d';
+  g.lineCap = 'round';
+  const branches = [
+    [0,-58,-58,-96, -86,-112], [0,-58,58,-94, 90,-108],
+    [0,-30,-52,-54, -92,-58], [0,-30,52,-52, 96,-54],
+    [0,-6,-46,-18, -84,-10], [0,-6,44,-16, 86,-6],
+    [-22,-78,-52,-104,-42,-128], [22,-76,50,-102,44,-126],
+    [-40,-48,-72,-74,-64,-96], [40,-46,74,-72,68,-94]
+  ];
+  for (const b of branches) {
+    g.lineWidth = b[1] < -50 ? 4.5 : 5.5;
+    g.beginPath();
+    g.moveTo(mx + b[0], my + b[1]);
+    g.quadraticCurveTo(mx + b[2], my + b[3], mx + b[4], my + b[5]);
+    g.stroke();
   }
+  g.lineWidth = 5;
+  for (const s of [-1,1]) {
+    g.beginPath();
+    g.moveTo(mx + s*8, my + 62);
+    g.quadraticCurveTo(mx + s*34, my + 90, mx + s*62, my + mr - 8);
+    g.stroke();
+  }
+  g.restore();
+
+  const mountain = (yBase, color, peaks) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, yBase);
+    peaks.forEach(p => g.lineTo(p[0], p[1]));
+    g.lineTo(W, yBase + 10);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+  };
+  mountain(320, '#141225', [[0,320],[120,250],[240,300],[390,210],[540,290],[700,235],[860,285],[960,255]]);
+  mountain(360, '#100d1c', [[0,360],[90,300],[210,340],[360,270],[520,330],[680,275],[820,325],[960,300]]);
+  mountain(400, '#0c0a16', [[0,395],[140,350],[300,380],[470,330],[640,372],[800,338],[960,365]]);
+
+  const ground = g.createLinearGradient(0, 390, 0, H);
+  ground.addColorStop(0, '#121318');
+  ground.addColorStop(0.35, '#0d1014');
+  ground.addColorStop(1, '#060708');
+  g.fillStyle = ground;
+  g.beginPath();
+  g.moveTo(0, 450);
+  g.quadraticCurveTo(180, 410, 420, 424);
+  g.quadraticCurveTo(640, 436, 960, 418);
+  g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+
+  g.strokeStyle = 'rgba(55,65,58,0.18)';
+  g.lineWidth = 1;
+  for (let i = 0; i < 34; i++) {
+    const gx = (i * 73 + 19) % W;
+    const gy = 436 + (i * 29) % 96;
+    g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx - 2, gy - 8); g.lineTo(gx + 3, gy - 2); g.stroke();
+  }
+
+  _menuBg.c = c;
+  _menuBg.ctx = g;
+  _menuBg.stars = [];
+  for (let i = 0; i < 90; i++) {
+    _menuBg.stars.push({
+      x: (i * 97 % 960),
+      y: (i * 53 % 280),
+      s: i % 9 === 0 ? 2 : 1,
+      a: 0.25 + (i % 4) * 0.12,
+      sp: 0.7 + (i % 5) * 0.18,
+      ph: i,
+      blue: i % 7 === 0
+    });
+  }
+  return _menuBg;
+}
+
+function drawMenuBackdrop(t) {
+  const bg = _ensureMenuBg();
+  ctx.drawImage(bg.c, 0, 0);
+  for (let i = 0; i < bg.stars.length; i++) {
+    const s = bg.stars[i];
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph));
+    ctx.globalAlpha = s.a * tw;
+    ctx.fillStyle = s.blue ? '#d8d4ff' : '#f4f0e6';
+    ctx.fillRect(s.x, s.y, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawCampScene(t, withHunters) {
+  drawMenuBackdrop(t);
 
   drawCampTent(842, 432, 152, 122);
   drawCampTent(486, 424, 92, 72);
@@ -4792,19 +4967,24 @@ function drawCampScene(t, withHunters) {
     if (isRescued('tiagao')) drawHunterFigure('tiagao', 822, 476, 1.9, -1, t);
     drawHunterFigure('renato', 562, 474, 1.85, 1, t);
 
-    /* luz da fogueira sobre os cacadores */
+    /* luz quente da fogueira sobre os caçadores e o chão */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(690, 408, 12, 690, 408, 250);
-    lg.addColorStop(0, 'rgba(255,170,70,0.12)');
-    lg.addColorStop(1, 'rgba(255,120,30,0)');
+    const lg = ctx.createRadialGradient(690, 410, 10, 690, 430, 290);
+    lg.addColorStop(0, 'rgba(255,190,90,0.18)');
+    lg.addColorStop(0.35, 'rgba(255,120,40,0.10)');
+    lg.addColorStop(1, 'rgba(255,80,20,0)');
     ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(690, 408, 250, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(690, 420, 290, 0, 7); ctx.fill();
     ctx.restore();
   }
 
-  drawVignette(0.55);
-  Tex.filmGrain(t, 0.045);
+  /* vinheta cinematográfica azulada/noturna */
+  const vg = ctx.createRadialGradient(W * 0.56, H * 0.45, 120, W * 0.5, H * 0.55, 560);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
 }
 
 function menuItems() {
@@ -4890,49 +5070,57 @@ function drawMenu() {
 
   /* painel do menu à esquerda */
   ctx.save();
-  const pg = ctx.createLinearGradient(0, 0, 440, 0);
-  pg.addColorStop(0, 'rgba(3,5,7,0.88)');
-  pg.addColorStop(0.68, 'rgba(3,5,7,0.72)');
-  pg.addColorStop(1, 'rgba(3,5,7,0)');
+  const pg = ctx.createLinearGradient(0, 0, 470, 0);
+  pg.addColorStop(0, 'rgba(5,6,12,0.90)');
+  pg.addColorStop(0.62, 'rgba(8,10,18,0.62)');
+  pg.addColorStop(1, 'rgba(8,10,18,0)');
   ctx.fillStyle = pg;
-  ctx.fillRect(0, 0, 440, H);
+  ctx.fillRect(0, 0, 480, H);
   ctx.restore();
 
-  /* título */
+  /* marca / logo */
   ctx.save();
-  ctx.shadowColor = 'rgba(220,180,90,0.35)';
-  ctx.shadowBlur = 22;
-  drawText('LENDAS DA MATA', 46, 92, 39, '#ead9a4', 'left', UI.serif, 'bold');
+  const logoGrad = ctx.createLinearGradient(46, 40, 46, 96);
+  logoGrad.addColorStop(0, '#fff0a8');
+  logoGrad.addColorStop(0.45, '#ffbf3a');
+  logoGrad.addColorStop(1, '#d84a1a');
+  ctx.shadowColor = 'rgba(255,120,30,0.45)';
+  ctx.shadowBlur = 26;
+  ctx.font = 'bold 40px ' + UI.serif;
+  ctx.fillStyle = logoGrad;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('MATADORES DE LENDAS', 46, 90);
   ctx.restore();
-  drawText('O   R E S G A T E', 48, 122, 17, 'rgba(232,201,106,0.82)', 'left', UI.serif, '');
-  drawText('ACAMPAMENTO DOS CAÇADORES', 48, 150, 10, 'rgba(190,180,160,0.5)', 'left', UI.uiFont, 'bold');
+  drawText('O   R E S G A T E', 48, 120, 18, '#ffd27a', 'left', UI.serif, 'bold');
+  drawText('OS CAÇADORES DE LENDAS', 48, 146, 10, 'rgba(255,176,92,0.78)', 'left', UI.uiFont, 'bold');
+  drawText('ACAMPAMENTO', 48, 164, 9, 'rgba(186,196,214,0.46)', 'left', UI.uiFont, 'bold');
 
   const { items, rects } = menuLayout();
   for (let i = 0; i < items.length; i++) {
     const r = rects[i];
     const sel = i === Game.menuIndex;
-    ctx.save();
-    ctx.fillStyle = sel ? 'rgba(28,24,14,0.94)' : 'rgba(7,10,10,0.58)';
-    roundRect(r.x, r.y, r.w, r.h, 7); ctx.fill();
+    drawPanelBox(r.x, r.y, r.w, r.h, {
+      radius: 2,
+      bg: sel ? 'rgba(42,38,30,0.96)' : 'rgba(18,20,24,0.84)',
+      border: sel ? '#e8c96a' : '#6f767e',
+      rivets: false
+    });
     if (sel) {
+      ctx.save();
       const g = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
-      g.addColorStop(0, 'rgba(232,201,106,0.2)');
-      g.addColorStop(0.7, 'rgba(232,201,106,0.06)');
-      g.addColorStop(1, 'rgba(232,201,106,0)');
+      g.addColorStop(0, 'rgba(255,176,70,0.16)');
+      g.addColorStop(1, 'rgba(255,120,30,0)');
       ctx.fillStyle = g;
-      roundRect(r.x, r.y, r.w, r.h, 7); ctx.fill();
-      ctx.fillStyle = UI.gold;
-      roundRect(r.x, r.y + 6, 3, r.h - 12, 2); ctx.fill();
+      ctx.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      ctx.fillStyle = '#ffbf3a';
+      ctx.fillRect(r.x + 4, r.y + 6, 3, r.h - 12);
+      ctx.restore();
     }
-    ctx.strokeStyle = sel ? 'rgba(232,201,106,0.62)' : 'rgba(170,160,140,0.14)';
-    ctx.lineWidth = sel ? 1.5 : 1;
-    roundRect(r.x, r.y, r.w, r.h, 7); ctx.stroke();
-    ctx.restore();
-
     drawMenuGlyph(items[i].glyph, r.x + 23, r.y + r.h / 2, sel);
-    drawText(items[i].label, r.x + 44, r.y + 27, 16, sel ? '#f4e8c4' : 'rgba(200,192,176,0.72)', 'left', UI.uiFont, sel ? 'bold' : '');
+    drawText(items[i].label, r.x + 44, r.y + 27, 15, sel ? '#fff0c8' : '#d2d8de', 'left', UI.pixelFont, 'bold');
     if (items[i].hint) {
-      drawText(items[i].hint, r.x + r.w - 14, r.y + 26, 9.5, sel ? 'rgba(232,201,106,0.72)' : 'rgba(170,162,145,0.4)', 'right');
+      drawText(items[i].hint, r.x + r.w - 14, r.y + 26, 9, sel ? '#ffd27a' : '#8a9098', 'right', UI.pixelFont);
     }
   }
 
@@ -5001,7 +5189,7 @@ function drawLendas() {
   drawVignette(0.8);
   Tex.filmGrain(t, 0.05);
   drawBackButton();
-  drawText('LENDAS', 140, 38, 30, '#ead9a4', 'left', UI.serif, 'bold');
+  drawText('LENDAS', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
   drawText('Escolha um episódio. Cada criatura guarda sua própria história.', 140, 58, 11, 'rgba(190,180,160,0.55)', 'left');
   drawWallet(W - 24, 18);
 
@@ -5013,33 +5201,29 @@ function drawLendas() {
     const locked = r.i > unlockedMax;
     const isSel = r.i === sel;
     const done = r.i < saveData.chapter;
-    ctx.save();
-    ctx.fillStyle = isSel ? 'rgba(30,26,20,0.94)' : 'rgba(8,11,12,0.66)';
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
+    drawPanelBox(r.x, r.y, r.w, r.h, {
+      radius: 2,
+      bg: isSel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)',
+      border: isSel ? '#e8c96a' : '#707880',
+      rivets: false
+    });
     if (isSel) {
-      const g = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
-      g.addColorStop(0, 'rgba(232,201,106,0.16)');
-      g.addColorStop(1, 'rgba(232,201,106,0)');
-      ctx.fillStyle = g;
-      roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-      ctx.fillStyle = UI.gold;
-      roundRect(r.x, r.y + 10, 3, r.h - 20, 2); ctx.fill();
+      ctx.save();
+      ctx.fillStyle = '#ffbf3a';
+      ctx.fillRect(r.x + 4, r.y + 8, 3, r.h - 16);
+      ctx.restore();
     }
-    ctx.strokeStyle = isSel ? 'rgba(232,201,106,0.66)' : 'rgba(160,150,140,0.15)';
-    ctx.lineWidth = isSel ? 1.6 : 1;
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
-    ctx.restore();
 
-    drawText(String(r.i + 1).padStart(2, '0'), r.x + 24, r.y + 30, 22, locked ? '#5e574c' : UI.gold, 'left', UI.serif, 'bold');
-    drawText(locked ? '???  —  lenda oculta' : lvl.name, r.x + 66, r.y + 27, 16.5, locked ? '#6a6258' : '#e6ddc6', 'left', UI.uiFont, 'bold');
+    drawText(String(r.i + 1).padStart(2, '0'), r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
+    drawText(locked ? '???  -  LENDA OCULTA' : lvl.name.toUpperCase(), r.x + 66, r.y + 27, 14, locked ? '#8a9098' : '#f2f2ea', 'left', UI.pixelFont, 'bold');
     if (!locked) {
-      drawText(lvl.objective, r.x + 66, r.y + 46, 11, 'rgba(180,173,158,0.5)', 'left');
+      drawText(lvl.objective, r.x + 66, r.y + 46, 10, '#aab0b8', 'left', UI.pixelFont);
       drawStarsMask(saveData.stars[lvl.id] || 0, r.x + r.w - 106, r.y + 25, 8);
-      drawText(done ? 'CONCLUÍDO' : 'DISPONÍVEL', r.x + r.w - 22, r.y + 50, 10, done ? '#8fbf6a' : '#e8c96a', 'right', UI.uiFont, 'bold');
+      drawText(done ? 'CONCLUÍDO' : 'DISPONÍVEL', r.x + r.w - 22, r.y + 50, 9, done ? '#9fd36a' : '#ffe08a', 'right', UI.pixelFont, 'bold');
     } else {
-      drawText('Termine o episódio anterior para revelar.', r.x + 66, r.y + 46, 11, 'rgba(160,152,136,0.38)', 'left');
+      drawText('Termine o episódio anterior para revelar.', r.x + 66, r.y + 46, 10, '#7c828a', 'left', UI.pixelFont);
     }
-    if (isSel) drawText('▸', r.x + 10, r.y + 32, 13, UI.gold, 'left');
+    if (isSel) drawText('>', r.x + 10, r.y + 32, 12, '#ffe08a', 'left', UI.pixelFont, 'bold');
   }
 
   /* painel da lenda selecionada */
@@ -5047,17 +5231,11 @@ function drawLendas() {
   const lvl = LEVELS[sel];
   const locked = sel > unlockedMax;
   const done = sel < saveData.chapter;
-  ctx.save();
-  ctx.fillStyle = 'rgba(5,7,9,0.9)';
-  roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.3)';
-  ctx.lineWidth = 1.3;
-  roundRect(p.x, p.y, p.w, p.h, 12); ctx.stroke();
-  ctx.restore();
+  drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
-  drawText('LENDA ' + (sel + 1) + ' DE ' + LEVELS.length, p.x + 20, p.y + 26, 10, 'rgba(232,201,106,0.62)', 'left', UI.uiFont, 'bold');
-  drawText(locked ? '???' : lvl.boss.name, p.x + 20, p.y + 58, 25, locked ? '#6a6258' : '#ead9a4', 'left', UI.serif, 'bold');
-  drawText(locked ? 'Criatura desconhecida' : lvl.name, p.x + 20, p.y + 78, 12, locked ? '#5e574c' : 'rgba(200,192,176,0.62)', 'left');
+  drawText('LENDA ' + (sel + 1) + ' DE ' + LEVELS.length, p.x + 20, p.y + 28, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  drawText(locked ? '???' : lvl.boss.name.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  drawText(locked ? 'Criatura desconhecida' : lvl.name, p.x + 20, p.y + 78, 11, locked ? '#7c828a' : '#b8c0c8', 'left', UI.pixelFont);
 
   /* sigilo da criatura */
   const sx = p.x + p.w - 54, sy = p.y + 56, sr = 30;
@@ -5092,7 +5270,7 @@ function drawLendas() {
   ctx.restore();
 
   ctx.save();
-  ctx.strokeStyle = 'rgba(232,201,106,0.16)';
+  ctx.strokeStyle = '#4a5058';
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(p.x + 16, p.y + 92); ctx.lineTo(p.x + p.w - 16, p.y + 92); ctx.stroke();
   ctx.restore();
@@ -5100,39 +5278,33 @@ function drawLendas() {
   const legend = locked
     ? 'A mata guarda esta lenda. Termine o episódio anterior para revelar a criatura e sua história.'
     : lvl.legend;
-  drawText('A LENDA', p.x + 20, p.y + 116, 9.5, 'rgba(232,201,106,0.6)', 'left', UI.uiFont, 'bold');
+  drawText('A LENDA', p.x + 20, p.y + 116, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
   let ly = p.y + 136;
-  for (const ln of wrapText(legend, p.w - 40, 'italic 13.5px ' + UI.serif)) {
-    drawText(ln, p.x + 20, ly, 13.5, 'rgba(216,208,192,0.88)', 'left', UI.serif, 'italic');
-    ly += 19;
-  }
-
-  drawText('MISSÃO', p.x + 20, p.y + 220, 9.5, 'rgba(232,201,106,0.6)', 'left', UI.uiFont, 'bold');
-  ly = p.y + 240;
-  for (const ln of wrapText(locked ? 'Sobreviva e liberte os caçadores perdidos.' : lvl.objective, p.w - 40, '12px ' + UI.uiFont)) {
-    drawText(ln, p.x + 20, ly, 12, 'rgba(200,192,176,0.72)', 'left');
+  for (const ln of wrapText(legend, p.w - 40, '12px ' + UI.pixelFont)) {
+    drawText(ln, p.x + 20, ly, 12, '#d8dde2', 'left', UI.pixelFont);
     ly += 17;
   }
 
-  drawText('RESGATE', p.x + 20, p.y + 292, 9.5, 'rgba(232,201,106,0.6)', 'left', UI.uiFont, 'bold');
-  drawText(locked ? '???' : CHARACTERS[lvl.rescue].name, p.x + 20, p.y + 312, 14, locked ? '#5e574c' : CHARACTERS[lvl.rescue].color, 'left', UI.uiFont, 'bold');
+  drawText('MISSÃO', p.x + 20, p.y + 220, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  ly = p.y + 240;
+  for (const ln of wrapText(locked ? 'Sobreviva e liberte os caçadores perdidos.' : lvl.objective, p.w - 40, '11px ' + UI.pixelFont)) {
+    drawText(ln, p.x + 20, ly, 11, '#b8c0c8', 'left', UI.pixelFont);
+    ly += 16;
+  }
+
+  drawText('RESGATE', p.x + 20, p.y + 292, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  drawText(locked ? '???' : CHARACTERS[lvl.rescue].name, p.x + 20, p.y + 312, 13, locked ? '#8a9098' : CHARACTERS[lvl.rescue].color, 'left', UI.pixelFont, 'bold');
   const mask = saveData.stars[lvl.id] || 0;
-  drawText('ESTRELAS  ' + bitCount(mask) + '/3', p.x + p.w - 20, p.y + 292, 9.5, 'rgba(232,201,106,0.6)', 'right', UI.uiFont, 'bold');
+  drawText('ESTRELAS  ' + bitCount(mask) + '/3', p.x + p.w - 20, p.y + 292, 10, '#ffd27a', 'right', UI.pixelFont, 'bold');
   drawStarsMask(mask, p.x + p.w - 90, p.y + 312, 9);
 
   const status = locked ? 'BLOQUEADA' : done ? 'CONCLUÍDA' : 'DISPONÍVEL';
-  drawText(status, p.x + 20, p.y + 354, 10, locked ? 'rgba(150,142,128,0.55)' : done ? '#8fbf6a' : '#e8c96a', 'left', UI.uiFont, 'bold');
+  drawText(status, p.x + 20, p.y + 354, 10, locked ? '#8a9098' : done ? '#9fd36a' : '#ffe08a', 'left', UI.pixelFont, 'bold');
 
   const btn = lendasPlayRect();
-  ctx.save();
-  ctx.fillStyle = locked ? 'rgba(24,24,24,0.8)' : 'rgba(64,52,22,0.92)';
-  roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.fill();
-  ctx.strokeStyle = locked ? 'rgba(120,112,100,0.28)' : 'rgba(232,201,106,0.7)';
-  ctx.lineWidth = locked ? 1 : 1.6;
-  roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.stroke();
-  ctx.restore();
+  drawPanelBox(btn.x, btn.y, btn.w, btn.h, { radius: 2, bg: locked ? '#1a1d20' : '#3a3320', border: locked ? '#646a72' : '#e8c96a', rivets: false });
   drawText(locked ? 'BLOQUEADA' : done ? 'JOGAR DE NOVO' : 'JOGAR', btn.x + btn.w / 2, btn.y + 28,
-    15, locked ? 'rgba(140,132,118,0.5)' : '#f4e8c4', 'center', UI.uiFont, 'bold');
+    14, locked ? '#8a9098' : '#fff0c8', 'center', UI.pixelFont, 'bold');
 
   drawText(Input.touchMode ? 'toque em uma lenda  •  JOGAR para começar' : '↑ ↓ escolher  •  ENTER jogar  •  ESC voltar',
     W / 2, 524, 11, 'rgba(170,162,145,0.55)', 'center');
@@ -5235,7 +5407,7 @@ function drawHunters() {
   drawVignette(0.8);
   Tex.filmGrain(t, 0.05);
   drawBackButton();
-  drawText('CAÇADORES', 140, 38, 30, '#ead9a4', 'left', UI.serif, 'bold');
+  drawText('CAÇADORES', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
   drawText('A equipe resgatada no acampamento. Quem ainda falta, a mata esconde.', 140, 58, 11, 'rgba(190,180,160,0.55)', 'left');
   drawWallet(W - 24, 18);
 
@@ -5243,36 +5415,30 @@ function drawHunters() {
   for (const c of hunterCards()) {
     const ch = CHARACTERS[c.id];
     const unlocked = c.id === 'trex' ? rescued.includes('trex') : rescued.includes(c.id);
-    ctx.save();
-    ctx.fillStyle = unlocked ? 'rgba(12,16,14,0.88)' : 'rgba(7,9,10,0.72)';
-    roundRect(c.x, c.y, c.w, c.h, 10); ctx.fill();
-    ctx.strokeStyle = unlocked ? 'rgba(232,201,106,0.34)' : 'rgba(140,132,118,0.14)';
-    ctx.lineWidth = 1.2;
-    roundRect(c.x, c.y, c.w, c.h, 10); ctx.stroke();
-    ctx.restore();
+    drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
     drawHunterBadge(c.id, c.x + 52, c.y + 52, 29, t, !unlocked);
-    drawText(unlocked ? ch.name : '???', c.x + 94, c.y + 40, 17, unlocked ? '#e6ddc6' : '#6a6258', 'left', UI.uiFont, 'bold');
+    drawText(unlocked ? ch.name : '???', c.x + 94, c.y + 40, 15, unlocked ? '#f2f2ea' : '#7c828a', 'left', UI.pixelFont, 'bold');
     drawText(unlocked ? (c.id === 'trex' ? 'VISUAL SECRETO' : 'RESGATADO') : hunterUnlockHint(c.id),
-      c.x + 94, c.y + 59, 9.5, unlocked ? (c.id === 'trex' ? '#9fd35a' : '#8fbf6a') : 'rgba(170,162,145,0.5)', 'left', UI.uiFont, 'bold');
+      c.x + 94, c.y + 59, 9, unlocked ? (c.id === 'trex' ? '#9fd36a' : '#9fd36a') : '#8a9098', 'left', UI.pixelFont, 'bold');
 
     const desc = unlocked ? ch.desc : 'A mata ainda esconde este caçador. Continue a história para encontrá-lo.';
     let dy = c.y + 88;
-    for (const ln of wrapText(desc, c.w - 32, '11.5px ' + UI.uiFont)) {
-      drawText(ln, c.x + 16, dy, 11.5, unlocked ? 'rgba(200,192,176,0.66)' : 'rgba(150,142,128,0.42)', 'left');
-      dy += 15;
+    for (const ln of wrapText(desc, c.w - 32, '10px ' + UI.pixelFont)) {
+      drawText(ln, c.x + 16, dy, 10, unlocked ? '#b8c0c8' : '#7c828a', 'left', UI.pixelFont);
+      dy += 14;
     }
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(232,201,106,0.12)';
+    ctx.strokeStyle = '#4a5058';
     ctx.beginPath(); ctx.moveTo(c.x + 16, c.y + c.h - 36); ctx.lineTo(c.x + c.w - 16, c.y + c.h - 36); ctx.stroke();
     ctx.restore();
     if (unlocked) {
-      drawText('VIDA ' + ch.hp, c.x + 16, c.y + c.h - 17, 10, 'rgba(232,216,170,0.66)', 'left', UI.uiFont, 'bold');
-      drawText('DANO ' + ch.dmg, c.x + 94, c.y + c.h - 17, 10, 'rgba(232,216,170,0.66)', 'left', UI.uiFont, 'bold');
-      drawText('MUN ' + ch.ammo, c.x + 178, c.y + c.h - 17, 10, 'rgba(232,216,170,0.66)', 'left', UI.uiFont, 'bold');
+      drawText('VIDA ' + ch.hp, c.x + 16, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
+      drawText('DANO ' + ch.dmg, c.x + 94, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
+      drawText('MUN ' + ch.ammo, c.x + 178, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
     } else {
-      drawText('VIDA ?   DANO ?   MUN ?', c.x + 16, c.y + c.h - 17, 10, 'rgba(150,142,128,0.38)', 'left', UI.uiFont, 'bold');
+      drawText('VIDA ?   DANO ?   MUN ?', c.x + 16, c.y + c.h - 17, 9, '#7c828a', 'left', UI.pixelFont, 'bold');
     }
   }
 
@@ -5344,8 +5510,8 @@ function drawShop() {
   drawVignette(0.8);
   Tex.filmGrain(t, 0.05);
   drawBackButton();
-  drawText('LOJA', 140, 38, 30, '#ead9a4', 'left', UI.serif, 'bold');
-  drawText('Visuais para os caçadores. Nenhum altera os atributos de combate.', 140, 58, 11, 'rgba(190,180,160,0.55)', 'left');
+  drawText('LOJA', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  drawText('Visuais para os caçadores. Nenhum altera os atributos de combate.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
   drawWallet(W - 24, 18);
 
   for (const r of shopRows()) {
@@ -5353,17 +5519,8 @@ function drawShop() {
     const owned = saveData.skins.includes(skin.id);
     const equipped = saveData.skin === skin.id;
     const isSel = r.i === Game.shopIndex;
-    ctx.save();
-    ctx.fillStyle = isSel ? 'rgba(30,26,20,0.94)' : 'rgba(8,11,12,0.68)';
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-    ctx.strokeStyle = isSel ? 'rgba(232,201,106,0.66)' : 'rgba(160,150,140,0.15)';
-    ctx.lineWidth = isSel ? 1.6 : 1;
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
-    if (equipped) {
-      ctx.fillStyle = UI.gold;
-      roundRect(r.x, r.y + 10, 3, r.h - 20, 2); ctx.fill();
-    }
-    ctx.restore();
+    drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: isSel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)', border: isSel ? '#e8c96a' : '#707880', rivets: false });
+    if (equipped) { ctx.save(); ctx.fillStyle='#ffbf3a'; ctx.fillRect(r.x+4,r.y+10,3,r.h-20); ctx.restore(); }
 
     const cols = skin.colors
       ? [skin.colors.coat, skin.colors.pants, skin.accent]
@@ -5371,71 +5528,58 @@ function drawShop() {
     cols.forEach((col, k) => {
       ctx.save();
       ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(r.x + 28 + k * 15, r.y + 30, 5.5, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(r.x + 28 + k * 15, r.y + 30, 5.5, 0, 7); ctx.stroke();
+      ctx.fillRect(r.x + 24 + k * 14, r.y + 24, 10, 10);
+      ctx.strokeStyle = '#0d0f12'; ctx.lineWidth = 1;
+      ctx.strokeRect(r.x + 24 + k * 14, r.y + 24, 10, 10);
       ctx.restore();
     });
-    drawText(skin.name, r.x + 82, r.y + 28, 15.5, equipped ? '#ffe9a8' : '#e6ddc6', 'left', UI.uiFont, 'bold');
-    drawText(skin.desc, r.x + 82, r.y + 46, 10.5, 'rgba(180,173,158,0.55)', 'left');
+    drawText(skin.name, r.x + 82, r.y + 28, 13, equipped ? '#fff0c8' : '#f2f2ea', 'left', UI.pixelFont, 'bold');
+    drawText(skin.desc, r.x + 82, r.y + 46, 9, '#aab0b8', 'left', UI.pixelFont);
     const state = equipped ? 'EQUIPADO' : owned ? 'COMPRADO' : skin.price + ' moedas';
-    drawText(state, r.x + r.w - 20, r.y + 31, 10.5,
-      equipped ? '#e8c96a' : owned ? '#8fbf6a' : 'rgba(255,224,122,0.8)', 'right', UI.uiFont, 'bold');
-    if (isSel) drawText('▸', r.x + 10, r.y + 31, 13, UI.gold, 'left');
+    drawText(state, r.x + r.w - 20, r.y + 31, 9,
+      equipped ? '#ffe08a' : owned ? '#9fd36a' : '#ffd27a', 'right', UI.pixelFont, 'bold');
+    if (isSel) drawText('>', r.x + 10, r.y + 31, 12, '#ffe08a', 'left', UI.pixelFont, 'bold');
   }
 
   const p = shopPanel();
   const skin = SKINS[Game.shopIndex];
   const owned = saveData.skins.includes(skin.id);
   const equipped = saveData.skin === skin.id;
-  ctx.save();
-  ctx.fillStyle = 'rgba(5,7,9,0.9)';
-  roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.3)';
-  ctx.lineWidth = 1.3;
-  roundRect(p.x, p.y, p.w, p.h, 12); ctx.stroke();
-  ctx.restore();
+  drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
-  drawText('VISUAL', p.x + 20, p.y + 26, 10, 'rgba(232,201,106,0.62)', 'left', UI.uiFont, 'bold');
-  drawText(skin.name, p.x + 20, p.y + 54, 24, '#ead9a4', 'left', UI.serif, 'bold');
+  drawText('VISUAL', p.x + 20, p.y + 28, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  drawText(skin.name.toUpperCase(), p.x + 20, p.y + 54, 20, '#f4e8c4', 'left', UI.pixelFont, 'bold');
 
-  const cx = p.x + p.w / 2, cy = p.y + 226;
+  const cx = p.x + p.w / 2;
   ctx.save();
-  const pg = ctx.createRadialGradient(cx, cy - 20, 8, cx, cy, 130);
-  pg.addColorStop(0, 'rgba(232,201,106,0.18)');
-  pg.addColorStop(0.55, 'rgba(80,64,28,0.1)');
+  const pg = ctx.createRadialGradient(cx, p.y + 190, 8, cx, p.y + 210, 130);
+  pg.addColorStop(0, 'rgba(255,180,80,0.16)');
+  pg.addColorStop(0.55, 'rgba(70,90,120,0.10)');
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = pg;
-  ctx.beginPath(); ctx.arc(cx, cy, 130, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.18)';
+  ctx.beginPath(); ctx.arc(cx, p.y + 210, 130, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#4a5058';
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.ellipse(cx, p.y + 300, 76, 14, 0, 0, 7); ctx.stroke();
   ctx.restore();
   drawHunterFigure('renato', cx, p.y + 300, 2.75, 1, t, skin.id);
 
-  drawText(skin.desc, p.x + 20, p.y + 318, 12, 'rgba(216,208,192,0.8)', 'left');
+  drawText(skin.desc, p.x + 20, p.y + 318, 11, '#d8dde2', 'left', UI.pixelFont);
   drawText(equipped ? 'Já está em uso no acampamento.' : owned ? 'Comprado. Pronto para equipar.' : 'Preço: ' + skin.price + ' moedas',
-    p.x + 20, p.y + 340, 11, equipped ? '#8fbf6a' : owned ? 'rgba(200,192,176,0.6)' : 'rgba(255,224,122,0.78)', 'left', UI.uiFont, 'bold');
+    p.x + 20, p.y + 340, 10, equipped ? '#9fd36a' : owned ? '#b8c0c8' : '#ffd27a', 'left', UI.pixelFont, 'bold');
 
   const btn = shopActionRect();
   const canBuy = owned || (saveData.coins || 0) >= skin.price;
-  ctx.save();
-  ctx.fillStyle = equipped ? 'rgba(30,40,24,0.9)' : canBuy ? 'rgba(64,52,22,0.92)' : 'rgba(24,24,24,0.8)';
-  roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.fill();
-  ctx.strokeStyle = equipped ? 'rgba(143,191,106,0.7)' : canBuy ? 'rgba(232,201,106,0.7)' : 'rgba(120,112,100,0.28)';
-  ctx.lineWidth = 1.5;
-  roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.stroke();
-  ctx.restore();
+  drawPanelBox(btn.x, btn.y, btn.w, btn.h, { radius: 2, bg: equipped ? '#22301e' : canBuy ? '#3a3320' : '#1a1d20', border: equipped ? '#9fd36a' : canBuy ? '#e8c96a' : '#646a72', rivets: false });
   drawText(equipped ? 'EQUIPADO' : owned ? 'EQUIPAR' : canBuy ? 'COMPRAR' : 'MOEDAS INSUFICIENTES',
-    btn.x + btn.w / 2, btn.y + 27, 14, equipped ? '#a8d86a' : canBuy ? '#f4e8c4' : 'rgba(140,132,118,0.5)',
-    'center', UI.uiFont, 'bold');
+    btn.x + btn.w / 2, btn.y + 27, 13, equipped ? '#b7e88a' : canBuy ? '#fff0c8' : '#8a9098',
+    'center', UI.pixelFont, 'bold');
 
   if (Game.shopMsg) {
-    drawText(Game.shopMsg.text, W / 2, 516, 11, Game.shopMsg.ok ? '#8fbf6a' : '#e05a4a', 'center', UI.uiFont, 'bold');
+    drawText(Game.shopMsg.text, W / 2, 516, 10, Game.shopMsg.ok ? '#9fd36a' : '#ff7a6a', 'center', UI.pixelFont, 'bold');
   }
-  drawText(Input.touchMode ? 'toque em um visual para comprar ou equipar' : '↑ ↓ escolher  •  ENTER comprar/equipar  •  ESC voltar',
-    W / 2, 532, 10.5, 'rgba(170,162,145,0.5)', 'center');
+  drawText(Input.touchMode ? 'toque em um visual para comprar ou equipar' : 'SETAS escolher  •  ENTER comprar/equipar  •  ESC voltar',
+    W / 2, 532, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
 }
 
@@ -5539,43 +5683,33 @@ function updateSettings() {
 function drawSettings() {
   const t = Game.time;
   drawBackdrop('forest', t * 6, t);
-  ctx.fillStyle = 'rgba(4,6,8,0.52)';
+  ctx.fillStyle = 'rgba(4,6,10,0.58)';
   ctx.fillRect(0, 0, W, H);
-  drawVignette(0.82);
-  Tex.filmGrain(t, 0.05);
+  drawVignette(0.72);
   drawBackButton();
-  drawText('CONFIGURAÇÕES', 140, 38, 30, '#ead9a4', 'left', UI.serif, 'bold');
-  drawText('Som, dublagem e a história do acampamento.', 140, 58, 11, 'rgba(190,180,160,0.55)', 'left');
+  drawText('CONFIGURAÇÕES', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  drawText('Som, dublagem e a história do acampamento.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
 
   const rows = settingsRows();
   const items = settingsItems();
   for (const r of rows) {
     const it = items[r.i];
     const sel = r.i === Game.settingsIndex;
-    ctx.save();
-    ctx.fillStyle = sel ? 'rgba(30,26,20,0.94)' : 'rgba(8,11,12,0.68)';
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-    ctx.strokeStyle = it.danger ? 'rgba(224,90,74,0.7)' : sel ? 'rgba(232,201,106,0.66)' : 'rgba(160,150,140,0.15)';
-    ctx.lineWidth = sel ? 1.6 : 1;
-    roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
-    if (sel) {
-      ctx.fillStyle = it.danger ? '#e05a4a' : UI.gold;
-      roundRect(r.x, r.y + 9, 3, r.h - 18, 2); ctx.fill();
-    }
-    ctx.restore();
+    drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: sel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)', border: it.danger ? '#d86a5a' : sel ? '#e8c96a' : '#707880', rivets: false });
+    if (sel) { ctx.save(); ctx.fillStyle = it.danger ? '#ff7a6a' : '#ffbf3a'; ctx.fillRect(r.x + 4, r.y + 9, 3, r.h - 18); ctx.restore(); }
 
     drawMenuGlyph(it.glyph, r.x + 28, r.y + 23, sel);
-    drawText(it.label, r.x + 52, r.y + 29, 15.5, it.danger ? '#ff8a5a' : sel ? '#f4e8c4' : 'rgba(200,192,176,0.78)', 'left', UI.uiFont, sel ? 'bold' : '');
+    drawText(it.label, r.x + 52, r.y + 29, 13, it.danger ? '#ff9a7a' : sel ? '#fff0c8' : '#d2d8de', 'left', UI.pixelFont, 'bold');
     if (it.value) {
-      drawText(it.value, r.x + r.w - 20, r.y + 29, 11,
-        it.on === true ? '#8fbf6a' : it.on === false ? 'rgba(200,120,110,0.8)' : 'rgba(190,182,166,0.55)',
-        'right', UI.uiFont, 'bold');
+      drawText(it.value, r.x + r.w - 20, r.y + 29, 10,
+        it.on === true ? '#9fd36a' : it.on === false ? '#d89088' : '#b8c0c8',
+        'right', UI.pixelFont, 'bold');
     }
   }
 
-  drawText(Input.touchMode ? 'toque em uma opção para alterar' : '↑ ↓ escolher  •  ENTER alterar  •  ESC voltar',
-    W / 2, 504, 11, 'rgba(170,162,145,0.55)', 'center');
-  drawText('As lendas continuam. As escolhas ficam salvas.', W / 2, 524, 10.5, 'rgba(150,142,128,0.4)', 'center', UI.serif, 'italic');
+  drawText(Input.touchMode ? 'toque em uma opção para alterar' : 'SETAS escolher  *  ENTER alterar  *  ESC voltar',
+    W / 2, 504, 10, '#8a9098', 'center', UI.pixelFont);
+  drawText('As lendas continuam. As escolhas ficam salvas.', W / 2, 524, 10, '#7c828a', 'center', UI.pixelFont);
   drawPointer();
 }
 
@@ -5586,27 +5720,27 @@ function updateHowto() {
     enterMenu();
   }
 }
-
 function drawHowto() {
   const t = Game.time;
   drawBackdrop('forest', t * 6, t);
-  drawVignette(0.85);
-  Tex.filmGrain(t, 0.05);
+  ctx.fillStyle = 'rgba(4,6,10,0.52)';
+  ctx.fillRect(0, 0, W, H);
+  drawVignette(0.72);
   drawBackButton();
-  drawText('COMO JOGAR', W / 2, 80, 38, '#ead9a4', 'center', UI.serif, 'bold');
+  drawText('COMO JOGAR', W / 2, 80, 30, '#f4e8c4', 'center', UI.pixelFont, 'bold');
 
   const controls = Input.touchMode ? [
-    ['◀ ▶', 'Mover'],
+    ['< >', 'Mover'],
     ['PULAR', 'Pular  (segure para pular mais alto)'],
     ['TIRO', 'Atirar  (mira automática no inimigo mais próximo)'],
     ['FACA', 'Faca  (corpo a corpo, deflete projéteis)'],
     ['GRN', 'Granada'],
     ['Q', 'Trocar de personagem resgatado'],
     ['II', 'Pausar / continuar'],
-    ['', 'Toque fora dos botões para avançar diálogos']
+    ['', 'Toque fora dos botões para avancar diálogos']
   ] : [
-    ['A / D  ou  ← →', 'Mover'],
-    ['ESPAÇO / W / ↑', 'Pular  (Léo: pulo duplo)'],
+    ['A / D  ou  < >', 'Mover'],
+    ['ESPACO / W / ^', 'Pular  (Guga: pulo duplo)'],
     ['MOUSE', 'Mirar'],
     ['CLIQUE  ou  J', 'Atirar  (munição limitada)'],
     ['K', 'Faca  (corpo a corpo, deflete projéteis)'],
@@ -5615,21 +5749,23 @@ function drawHowto() {
     ['ESC', 'Pausar'],
     ['M / T', 'Som  /  Dublagem (pt-BR)']
   ];
-  let y = 136;
+  const panel = { x: 110, y: 104, w: 740, h: 372 };
+  drawPanelBox(panel.x, panel.y, panel.w, panel.h, { radius: 2, bg: 'rgba(24,28,32,0.94)' });
+  let y = 146;
   for (const [k, v] of controls) {
-    drawText(k, W / 2 - 40, y, 15, '#e8c96a', 'right', UI.uiFont, 'bold');
-    drawText(v, W / 2 - 16, y, 15, 'rgba(210,202,186,0.85)', 'left');
+    drawText(k, W / 2 - 40, y, 13, '#ffe08a', 'right', UI.pixelFont, 'bold');
+    drawText(v, W / 2 - 16, y, 12, '#d8dde2', 'left', UI.pixelFont);
     y += 27;
   }
 
   y += 10;
-  drawText('Cada fase esconde 3 estrelas. Com as 15, o T-Rex aparece.', W / 2, y, 13, 'rgba(200,192,176,0.7)', 'center');
+  drawText('Cada fase esconde 3 estrelas. Com as 15, o T-Rex aparece.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Chefes enfurecem com metade da vida. Gerencie munição e granadas.', W / 2, y, 13, 'rgba(200,192,176,0.7)', 'center');
+  drawText('Chefes enfurecem com metade da vida. Gerencie munição e granadas.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Se cair em abismos, você se machuca — mas os amigos não podem esperar.', W / 2, y, 13, 'rgba(200,192,176,0.7)', 'center');
+  drawText('Se cair em abismos, você se machuca - mas os amigos não podem esperar.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
 
-  drawText(Input.touchMode ? 'toque para voltar' : 'ENTER / ESC voltar', W / 2, 516, 12, 'rgba(170,162,145,0.55)', 'center');
+  drawText(Input.touchMode ? 'toque para voltar' : 'ENTER / ESC voltar', W / 2, 516, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
 }
 
@@ -5687,7 +5823,7 @@ function drawCutscene() {
   ctx.fillRect(0, H - 22, W, 22);
 
   if (c.title) {
-    drawText(c.title.toUpperCase(), 58, 48, 11.5, 'rgba(232,201,106,0.65)', 'left', UI.uiFont, 'bold');
+    drawText(c.title.toUpperCase(), 58, 48, 11, '#ffd27a', 'left', UI.pixelFont, 'bold');
   }
 
   const line = c.lines[c.i];
@@ -5696,15 +5832,7 @@ function drawCutscene() {
   const hasPortrait = !!sp.char || !!sp.monster;
 
   // caixa
-  ctx.save();
-  ctx.fillStyle = 'rgba(6,8,11,0.88)';
-  roundRect(50, 362, 860, 132, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.28)';
-  ctx.lineWidth = 1.5;
-  roundRect(50, 362, 860, 132, 10);
-  ctx.stroke();
-  ctx.restore();
+  drawPanelBox(50, 362, 860, 132, { radius: 2, bg: 'rgba(24,28,32,0.96)', border: line.s === 'narr' ? '#8a9098' : '#e8c96a' });
 
   const tx = hasPortrait ? 186 : 92;
   const tw = hasPortrait ? 700 : 776;
@@ -5714,39 +5842,29 @@ function drawCutscene() {
   }
 
   if (sp.name) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(6,8,11,0.95)';
-    roundRect(76, 344, Math.max(140, sp.name.length * 10 + 34), 26, 5);
-    ctx.fill();
-    ctx.strokeStyle = sp.color;
-    ctx.globalAlpha = 0.7;
-    ctx.lineWidth = 1.5;
-    roundRect(76, 344, Math.max(140, sp.name.length * 10 + 34), 26, 5);
-    ctx.stroke();
-    ctx.restore();
-    drawText(sp.name.toUpperCase(), 90, 362, 13, sp.color, 'left', UI.uiFont, 'bold');
+    const name = sp.name.toUpperCase();
+    const nw = Math.max(140, name.length * 10 + 34);
+    drawPanelBox(76, 344, nw, 26, { radius: 2, bg: 'rgba(24,28,32,0.98)', border: sp.color || '#e8c96a', rivets: false });
+    drawText(name, 90, 362, 12, sp.color || '#ffe08a', 'left', UI.pixelFont, 'bold');
   }
 
-  const font = sp.narrator ? 'italic 17px ' + UI.serif : '17px ' + UI.serif;
   const maxChars = Math.floor(c.chars);
-  const lines = wrapText(line.t, tw, font);
+  const lines = wrapText(line.t, tw, '13px ' + UI.pixelFont);
   let remaining = maxChars;
   let ly = 410;
   for (const ln of lines) {
     const visible = ln.slice(0, Math.max(0, remaining));
-    if (remaining > 0) drawText(visible, tx, ly, 17, sp.narrator ? 'rgba(214,206,190,0.92)' : '#e9e2d0', 'left', sp.narrator ? UI.serif : UI.serif, sp.narrator ? 'italic' : '');
+    if (remaining > 0) drawText(visible, tx, ly, 13, sp.narrator ? '#d8dde2' : '#f2f2ea', 'left', UI.pixelFont);
     remaining -= ln.length + 1;
-    ly += 25;
+    ly += 24;
     if (remaining <= 0 && maxChars < line.t.length) break;
   }
-  // reescreve com fonte correta (wrapText usou outra fonte; mantém consistência)
-  // dica
   const done = c.chars >= line.t.length;
   if (done) {
     const a = 0.5 + 0.5 * Math.sin(t * 5);
-    drawText(Input.touchMode ? 'TOQUE ▸' : 'ESPAÇO ▸', 882, 486, 12, 'rgba(232,201,106,' + a + ')', 'right', UI.uiFont, 'bold');
+    drawText(Input.touchMode ? 'TOQUE >' : 'ESPACO >', 882, 486, 11, 'rgba(255,224,138,' + a + ')', 'right', UI.pixelFont, 'bold');
   }
-  if (!Input.touchMode) drawText('ESC pular', 890, 40, 10.5, 'rgba(170,162,145,0.5)', 'right', UI.uiFont);
+  if (!Input.touchMode) drawText('ESC pular', 890, 40, 10, '#8a9098', 'right', UI.pixelFont);
 
   drawPointer();
 }
@@ -5995,142 +6113,93 @@ function pauseLayout() {
   return { acts, rects: acts.map((a, i) => ({ x: W / 2 - w / 2, y: startY + i * (h + gap), w, h })) };
 }
 function updatePaused() {
+  if (Input.hit('Escape') || Input.hit('Enter')) { Game.state = 'play'; return; }
+  if (Input.hit('KeyR')) { startLevel(Game.levelIndex); return; }
+  if (Input.hit('KeyM')) { enterMenu(); return; }
   if (Input.touchMode && Input.mouse.clicked) {
-    const { acts, rects } = pauseLayout();
-    for (let i = 0; i < rects.length; i++) {
-      if (pointInRect(Input.mouse.x, Input.mouse.y, rects[i])) { acts[i].act(); return; }
+    const bw = 260, bh = 44, bx = W / 2 - bw / 2;
+    const opts = [{ y: H / 2 - 24, a: 'resume' }, { y: H / 2 + 26, a: 'restart' }, { y: H / 2 + 76, a: 'menu' }];
+    for (const b of opts) {
+      if (pointInRect(Input.mouse.x, Input.mouse.y, { x: bx, y: b.y, w: bw, h: bh })) {
+        if (b.a === 'resume') Game.state = 'play';
+        else if (b.a === 'restart') startLevel(Game.levelIndex);
+        else enterMenu();
+        return;
+      }
     }
+    // toque fora dos botões tambem continua (conveniencia)
     Game.state = 'play';
-    AudioSys.uiSelect();
-    return;
-  }
-  if (Input.hit('Escape') || Input.hit('Enter')) {
-    Game.state = 'play';
-    AudioSys.uiSelect();
-  } else if (Input.hit('KeyR')) {
-    AudioSys.uiSelect();
-    restartLevel();
-  } else if (Input.hit('Backspace')) {
-    AudioSys.uiMove();
-    enterMenu();
-  }
-}
-
-function drawPaused() {
-  ctx.fillStyle = 'rgba(2,4,6,0.72)';
-  ctx.fillRect(0, 0, W, H);
-  drawText('PAUSADO', W / 2, 236, 46, '#ead9a4', 'center', UI.serif, 'bold');
-  if (Input.touchMode) {
-    const { acts, rects } = pauseLayout();
-    for (let i = 0; i < acts.length; i++) {
-      const r = rects[i];
-      ctx.save();
-      ctx.fillStyle = 'rgba(12,14,18,0.92)';
-      roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-      ctx.strokeStyle = 'rgba(232,201,106,0.55)';
-      ctx.lineWidth = 1.4;
-      roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
-      ctx.restore();
-      drawText(acts[i].label, W / 2, r.y + 28, 16, '#f4e8c4', 'center', UI.uiFont, 'bold');
-    }
-    drawText('toque fora dos botões para continuar', W / 2, 470, 11.5, 'rgba(180,172,156,0.6)', 'center');
-  } else {
-    drawText('ESC / ENTER  continuar', W / 2, 300, 15, 'rgba(210,202,186,0.85)', 'center');
-    drawText('R  reiniciar fase', W / 2, 328, 15, 'rgba(210,202,186,0.85)', 'center');
-    drawText('BACKSPACE  voltar ao menu', W / 2, 356, 15, 'rgba(210,202,186,0.85)', 'center');
-    drawText('M  som   •   T  dublagem', W / 2, 384, 13, 'rgba(180,172,156,0.55)', 'center');
-  }
-  drawPointer();
-}
-
-/* ---------------- morte ---------------- */
-function updateDead() {
-  if (Input.hit('Enter') || Input.hit('Space') || Input.mouse.clicked) {
-    AudioSys.uiSelect();
-    restartLevel();
-  } else if (Input.hit('Escape')) {
-    AudioSys.uiMove();
-    enterMenu();
   }
 }
 
 function drawDead() {
-  ctx.fillStyle = 'rgba(20,2,2,0.72)';
+  ctx.fillStyle = 'rgba(20,4,4,0.58)';
   ctx.fillRect(0, 0, W, H);
-  drawVignette(0.9);
-  drawText('A MATA TE CONSUMIU', W / 2, 238, 42, '#d6533e', 'center', UI.serif, 'bold');
-  drawText('Ela não devolve o que pega.', W / 2, 274, 16, 'rgba(220,200,190,0.7)', 'center', UI.serif, '', 0.9);
-  drawText(Input.touchMode ? 'TOQUE  tentar de novo' : 'ENTER  tentar de novo', W / 2, 342, 15, 'rgba(230,220,200,0.9)', 'center');
-  if (!Input.touchMode) drawText('ESC  voltar ao menu', W / 2, 368, 15, 'rgba(230,220,200,0.55)', 'center');
-  drawPointer();
-}
-
-/* ---------------- desbloqueio ---------------- */
-function updateUnlock() {
-  if (Input.hit('Enter') || Input.hit('Space') || Input.mouse.clicked) {
-    const nxt = Game.unlockNext;
-    AudioSys.uiSelect();
-    Game.unlockNext = null;
-    if (nxt) nxt(); else enterMenu();
+  drawPanelBox(W / 2 - 250, H / 2 - 110, 500, 220, { radius: 2, bg: 'rgba(34,20,20,0.96)', border: '#c46a5a' });
+  drawText('VOCÊ CAIU', W / 2, H / 2 - 40, 38, '#ff7a6a', 'center', UI.pixelFont, 'bold');
+  drawText('Mas a floresta ainda precisa de você.', W / 2, H / 2 + 2, 13, '#e9e2d0', 'center', UI.pixelFont);
+  if (Input.touchMode) {
+    const bw = 260, bh = 44, bx = W / 2 - bw / 2;
+    const opts = [{ y: H / 2 + 24, label: 'RECOMEÇAR FASE', a: 'restart' }, { y: H / 2 + 74, label: 'ACAMPAMENTO', a: 'menu' }];
+    for (const b of opts) {
+      drawPanelBox(bx, b.y, bw, bh, { radius: 2, bg: 'rgba(46,30,30,0.96)', border: '#a87068', rivets: false });
+      drawText(b.label, W / 2, b.y + 28, 13, '#f2f2ea', 'center', UI.pixelFont, 'bold');
+    }
+  } else {
+    drawText('ENTER  recomeçar fase     M  menu', W / 2, H / 2 + 52, 12, '#d8dde2', 'center', UI.pixelFont);
   }
+  drawPointer();
 }
 
 function drawUnlock() {
-  const id = Game.unlockChar;
-  const ch = CHARACTERS[id];
-  if (!ch) return;
+  const u = Game.unlock; if (!u) return;
   const t = Game.time;
-  drawBackdrop(Game.levelDef ? Game.levelDef.theme : 'gold', t * 5, t);
-  ctx.fillStyle = 'rgba(4,5,7,0.6)';
-  ctx.fillRect(0, 0, W, H);
-  drawVignette(0.75);
+  drawBackdrop('forest', t * 4, t);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0,0,W,H);
+  drawVignette(0.7);
   Tex.filmGrain(t, 0.05);
 
-  const x = W / 2 - 300, y = 108, w = 600, h = 324;
+  const pop = Math.min(1, u.t * 2.4);
+  const ch = CHARACTERS[u.id];
   ctx.save();
-  ctx.fillStyle = 'rgba(10,11,14,0.94)';
-  roundRect(x, y, w, h, 14); ctx.fill();
-  ctx.strokeStyle = 'rgba(232,201,106,0.55)';
-  ctx.lineWidth = 2;
-  roundRect(x, y, w, h, 14); ctx.stroke();
-  ctx.restore();
+  ctx.globalAlpha = pop;
+  drawPanelBox(W/2 - 250, 72, 500, 390, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText(u.trex ? 'VISUAL SECRETO!' : 'RESGATADO!', W / 2, 126, 34, '#ffe08a', 'center', UI.pixelFont, 'bold');
 
-  drawText(id === 'trex' ? 'VISUAL SECRETO DESBLOQUEADO' : 'PERSONAGEM RESGATADO', W / 2, y + 34, 12, '#e8c96a', 'center', UI.uiFont, 'bold');
-  drawPortrait(id, W / 2, y + 108, 50, t);
-  drawText(ch.name.toUpperCase(), W / 2, y + 194, 34, ch.color, 'center', UI.serif, 'bold');
-  drawText(ch.desc, W / 2, y + 226, 14, 'rgba(220,212,196,0.8)', 'center', UI.uiFont);
-  drawText(id === 'trex' ? 'Pressione Q para vestir a fantasia.' : 'Pressione Q durante o jogo para trocar.', W / 2, y + 252, 13, 'rgba(200,192,176,0.6)', 'center');
-  drawText(Input.touchMode ? 'TOQUE para continuar' : 'ENTER continuar', W / 2, y + 296, 13, '#e8c96a', 'center', UI.uiFont, 'bold');
-  drawPointer();
-}
+  // retrato grande
+  drawPortrait(u.id, W / 2, 230, 74, t);
 
-/* ---------------- créditos ---------------- */
-function updateCredits() {
-  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('Escape') || Input.mouse.clicked) {
-    AudioSys.uiSelect();
-    enterMenu();
+  drawText(ch.name.toUpperCase(), W / 2, 338, 28, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText(ch.desc, W / 2, 366, 13, '#d8dde2', 'center', UI.pixelFont);
+  if (u.trex) {
+    drawText('As 15 estrelas despertaram a lenda.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
+  } else {
+    drawText('Novo personagem disponível!  (Q para trocar)', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
   }
+  const a = 0.45 + 0.55 * Math.sin(t * 5);
+  drawText(Input.touchMode ? 'TOQUE para continuar' : 'ENTER para continuar', W / 2, 432, 12, 'rgba(255,224,138,' + a + ')', 'center', UI.pixelFont, 'bold');
+  ctx.restore();
+  drawPointer();
 }
 
 function drawCredits() {
   const t = Game.time;
   drawBackdrop('forest', t * 5, t);
-  ctx.fillStyle = 'rgba(6,8,10,0.55)';
+  ctx.fillStyle = 'rgba(4,6,10,0.58)';
   ctx.fillRect(0, 0, W, H);
-  drawVignette(0.8);
-  Tex.filmGrain(t, 0.05);
+  drawVignette(0.72);
   drawBackButton();
 
-  drawText('FIM DO EPISÓDIO', W / 2, 176, 46, '#ead9a4', 'center', UI.serif, 'bold');
-  drawText('"As lendas continuam."', W / 2, 214, 17, 'rgba(220,212,196,0.75)', 'center', UI.serif);
-  drawText('Obrigado por jogar.', W / 2, 268, 20, 'rgba(232,201,106,0.9)', 'center', UI.serif);
-  drawText('Renato Garcia  •  Roma  •  Tiagão  •  Léo  •  Renan', W / 2, 306, 12, 'rgba(200,192,176,0.6)', 'center', UI.uiFont);
-  drawText('Estrelas coletadas: ' + totalStars() + ' / 15', W / 2, 340, 13, 'rgba(232,216,170,0.8)', 'center', UI.uiFont, 'bold');
-  if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita você.', W / 2, 364, 13, '#9fd35a', 'center', UI.uiFont);
-  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 470, 13, 'rgba(170,162,145,0.6)', 'center');
+  drawPanelBox(W / 2 - 300, 120, 600, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText('FIM DO EPISÓDIO', W / 2, 176, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('"As lendas continuam."', W / 2, 216, 14, '#ffd27a', 'center', UI.pixelFont);
+  drawText('Obrigado por jogar.', W / 2, 266, 16, '#f2f2ea', 'center', UI.pixelFont);
+  drawText('Pedricoph  *  Roma  *  Samuelzera  *  Guga  *  Boto BC', W / 2, 306, 10, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('Estrelas coletadas: ' + totalStars() + ' / 15', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
+  if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita voce.', W / 2, 366, 11, '#9fd36a', 'center', UI.pixelFont);
+  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 452, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
 }
-
 /* ---------------- controles de toque ---------------- */
 function drawTouchControls() {
   if (!Input.touchMode || Game.state !== 'play') return;

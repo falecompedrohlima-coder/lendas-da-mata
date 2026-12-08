@@ -4,31 +4,31 @@
 
 const CHARACTERS = {
   renato: {
-    name: 'Renato Garcia', short: 'Renato', color: '#c9a227', skin: '#c79a76',
+    name: 'Pedricoph', short: 'Pedricoph', color: '#c9a227', skin: '#c79a76',
     coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 300,
     dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
     melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
   },
   roma: {
-    name: 'Roma', short: 'Roma', color: '#5b8dd6', skin: '#b98a64',
+    name: 'Moonskull', short: 'Moonskull', color: '#5b8dd6', skin: '#b98a64',
     coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 342,
     dmg: 22, ammo: 32, grenades: 3, pellets: 1, fireRate: 0.14, bulletSpeed: 1350,
     melee: 48, desc: 'Rápido e ágil. Mais munição e cadência alta.'
   },
   tiagao: {
-    name: 'Tiagão', short: 'Tiagão', color: '#d6533e', skin: '#c99a72',
+    name: 'Samuelzera', short: 'Samuelzera', color: '#d6533e', skin: '#c99a72',
     coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 266,
     dmg: 15, ammo: 18, grenades: 2, pellets: 3, fireRate: 0.52, bulletSpeed: 1080,
     melee: 60, desc: 'Tanque. Espingarda de três balas e muita vida.'
   },
   leo: {
-    name: 'Léo', short: 'Léo', color: '#e0b83a', skin: '#c08a63',
+    name: 'Guga', short: 'Guga', color: '#e0b83a', skin: '#c08a63',
     coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 316,
     dmg: 24, ammo: 22, grenades: 3, pellets: 1, fireRate: 0.16, bulletSpeed: 1300,
     melee: 50, double: true, desc: 'Pulo duplo. Alcança qualquer plataforma.'
   },
   renan: {
-    name: 'Renan', short: 'Renan', color: '#9b6fd4', skin: '#c2946f',
+    name: 'Boto BC', short: 'Boto BC', color: '#9b6fd4', skin: '#c2946f',
     coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 296,
     dmg: 24, ammo: 24, grenades: 5, pellets: 1, fireRate: 0.16, bulletSpeed: 1280,
     melee: 52, desc: 'Especialista em explosivos. Cinco granadas.'
@@ -90,11 +90,11 @@ function charStats(charId, skinId) {
 
 const SPEAKERS = {
   narrator: { name: '', color: '#b9b0a0', narrator: true },
-  renato:   { name: 'Renato Garcia', color: '#c9a227', char: 'renato' },
-  roma:     { name: 'Roma', color: '#6ea2e8', char: 'roma' },
-  tiagao:   { name: 'Tiagão', color: '#e2684f', char: 'tiagao' },
-  leo:      { name: 'Léo', color: '#e8c44f', char: 'leo' },
-  renan:    { name: 'Renan', color: '#a97fe0', char: 'renan' },
+  renato:   { name: 'Pedricoph', color: '#c9a227', char: 'renato' },
+  roma:     { name: 'Moonskull', color: '#6ea2e8', char: 'roma' },
+  tiagao:   { name: 'Samuelzera', color: '#e2684f', char: 'tiagao' },
+  leo:      { name: 'Guga', color: '#e8c44f', char: 'leo' },
+  renan:    { name: 'Boto BC', color: '#a97fe0', char: 'renan' },
   criatura: { name: 'A Criatura', color: '#8fbf6a', monster: true },
   bruxa:    { name: 'A Bruxa', color: '#b06ae0', monster: true },
   velho:    { name: 'O Velho Satânico', color: '#e2633a', monster: true },
@@ -106,9 +106,9 @@ const SPEAKERS = {
 const STORY = {
   prologo: [
     { s: 'narrator', t: 'Interior do Paraná. Estrada velha, mata fechada, sinal morto desde o km 12.' },
-    { s: 'narrator', t: 'Renato, Roma, Tiagão, Léo e Renan vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
-    { s: 'renato', t: 'Fica perto da câmera, Roma. Se alguma coisa responder, eu quero a reação gravada.' },
-    { s: 'roma', t: 'Renato... essa árvore tá sangrando. Isso não é resina.' },
+    { s: 'narrator', t: 'Pedricoph, Moonskull, Samuelzera, Guga e Boto BC vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
+    { s: 'renato', t: 'Fica perto da câmera, Moonskull. Se alguma coisa responder, eu quero a reação gravada.' },
+    { s: 'roma', t: 'Pedricoph... essa árvore tá sangrando. Isso não é resina.' },
     { s: 'leo', t: 'Gente. As luzes do equipamento apagaram. Todas.' },
     { s: 'tiagao', t: 'Eu tô ouvindo passos. Muitos. E não é eco.' },
     { s: 'narrator', t: 'A entidade respondeu. E o que veio com ela não era humano.' },
@@ -120,20 +120,20 @@ const STORY = {
   l1i: [
     { s: 'renato', t: 'Meu peito... aquela coisa me acertou em cheio. Eu devia estar morto.' },
     { s: 'narrator', t: 'A árvore que o salvou tem marcas de mãos. Muitas mãos. Como se cada vítima tivesse tentado segurar alguém.' },
-    { s: 'renato', t: 'Eles estão vivos. Eu sei que estão. Eu ouvi a voz do Roma antes do silêncio.' },
+    { s: 'renato', t: 'Eles estão vivos. Eu sei que estão. Eu ouvi a voz do Moonskull antes do silêncio.' },
     { s: 'renato', t: 'Então é isso. Eu vou entrar nessa mata, criatura por criatura, e tirar cada um deles de lá.' },
     { s: 'renato', t: 'Uma faca, uma pistola velha e a raiva de quem já perdeu tudo. Chega.' }
   ],
   l1o: [
-    { s: 'narrator', t: 'O Corpo Seco se desfez em folhas e poeira. No tronco oco, Roma estava preso, pálido, mas respirando.' },
-    { s: 'roma', t: 'Renato... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
+    { s: 'narrator', t: 'O Corpo Seco se desfez em folhas e poeira. No tronco oco, Moonskull estava preso, pálido, mas respirando.' },
+    { s: 'roma', t: 'Pedricoph... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
     { s: 'renato', t: 'Eu sei. E vou buscar todos. Um por um.' },
     { s: 'roma', t: 'Então não vou ficar aqui esperando. Me dá uma arma. Eu vou com você.' },
-    { s: 'narrator', t: 'ROMA RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
+    { s: 'narrator', t: 'MOONSKULL RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
   ],
   l2i: [
     { s: 'narrator', t: 'O covil fica sob a mata. Pedra úmida, ossos no chão e um cheiro doce de podridão.' },
-    { s: 'roma', t: 'Tiagão gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
+    { s: 'roma', t: 'Samuelzera gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
     { s: 'renato', t: 'Fica atrás de mim. Essa coisa é rápida. Se ela pular, rola pra fora do caminho.' },
     { s: 'narrator', t: 'OBJETIVO: sobreviva ao Covil da Criatura e liberte Tiagão.' }
   ],
@@ -142,24 +142,24 @@ const STORY = {
     { s: 'tiagao', t: 'Vocês vieram... vocês vieram mesmo. Achei que ia virar comida de coisa.' },
     { s: 'renato', t: 'Ninguém fica pra trás. Nem você, grandão.' },
     { s: 'tiagao', t: 'Então me empresta uma espingarda. Eu não corro rápido, mas eu seguro a linha.' },
-    { s: 'narrator', t: 'TIAGÃO RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
+    { s: 'narrator', t: 'SAMUELZERA RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
   ],
   l3i: [
     { s: 'narrator', t: 'A floresta muda de cor antes do amanhecer. Aqui as árvores sussurram nomes de quem ainda não morreu.' },
-    { s: 'roma', t: 'Léo foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
+    { s: 'roma', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
     { s: 'tiagao', t: 'Bruxa. Minha avó contava que ela coleciona vozes. Quem ela pega esquece até o próprio nome.' },
     { s: 'renato', t: 'Então a gente chega antes dela terminar a coleção. Sobe!' }
   ],
   l3o: [
     { s: 'narrator', t: 'O último feitiço se desfez no ar. Léo caiu de uma jaula de ossos, tossindo fumaça roxa.' },
-    { s: 'leo', t: 'Eu ainda sei meu nome. Renato. Roma. Tiagão. Eu ainda sei.' },
+    { s: 'leo', t: 'Eu ainda sei meu nome. Pedricoph. Moonskull. Samuelzera. Eu ainda sei.' },
     { s: 'renato', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito. Pegou o jeito da bruxa?' },
     { s: 'leo', t: 'Peguei o jeito de cair. Duas vezes antes de bater no chão. Me deixa ir na frente.' },
-    { s: 'narrator', t: 'LÉO RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
+    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
   ],
   l4i: [
     { s: 'narrator', t: 'O chão racha e o ar fica quente. Aqui não é mais floresta. Aqui é o que existe embaixo dela.' },
-    { s: 'leo', t: 'Renan tá no centro. Eu sinto a voz dele queimando no ar.' },
+    { s: 'leo', t: 'Boto BC tá no centro. Eu sinto a voz dele queimando no ar.' },
     { s: 'tiagao', t: 'O Velho não vai entregar ele. Vai querer a gente no lugar. É assim que ele conta.' },
     { s: 'renato', t: 'Então a gente faz ele contar errado. Vamos.' }
   ],
@@ -168,12 +168,12 @@ const STORY = {
     { s: 'renan', t: 'Vocês não vão acreditar... eu gravei tudo. O ritual, as criaturas, o nome verdadeiro delas.' },
     { s: 'renato', t: 'Depois. Primeiro a gente sai daqui.' },
     { s: 'renan', t: 'Não dá. Falta uma. A Mãe do Ouro. Ela guarda a saída. E ela cobra em ouro... ou em memória.' },
-    { s: 'narrator', t: 'RENAN RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
+    { s: 'narrator', t: 'BOTO BC RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
   ],
   l5i: [
     { s: 'narrator', t: 'Nas profundezas, o ouro brilha como se estivesse vivo. Cada veio pulsa devagar, como uma coisa respirando.' },
     { s: 'renan', t: 'Silêncio daqui pra frente. Ela escuta o metal, escuta a ganância.' },
-    { s: 'roma', t: 'Renato. Se a gente não voltar... a gravação fica.' },
+    { s: 'roma', t: 'Pedricoph. Se a gente não voltar... a gravação fica.' },
     { s: 'renato', t: 'Então a gente volta. E assiste junto. Ninguém termina essa história sozinho.' }
   ],
   final: [
@@ -181,7 +181,7 @@ const STORY = {
     { s: 'tiagao', t: 'O sol. Eu nunca fiquei tão feliz de ver esse sol rachando.' },
     { s: 'leo', t: 'E as fitas? Ninguém vai acreditar na gente.' },
     { s: 'renan', t: 'Ninguém precisa acreditar. A gente sabe o que aconteceu. E o que ficou lá embaixo.' },
-    { s: 'roma', t: 'E a árvore que te salvou, Renato? Ainda tá lá?' },
+    { s: 'roma', t: 'E a árvore que te salvou, Pedricoph? Ainda tá lá?' },
     { s: 'renato', t: 'Ainda. E agora ela tem mais cinco marcas de mão. Nós cinco.' },
     { s: 'narrator', t: 'A mata fechou atrás deles sem fazer barulho. Mas antes do motor da van ligar, todos ouviram a mesma coisa: uma voz de criança rindo entre as árvores.' },
     { s: 'narrator', t: 'FIM DO EPISÓDIO. Obrigado por jogar. As lendas continuam.' }
