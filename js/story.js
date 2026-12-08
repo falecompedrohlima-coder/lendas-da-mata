@@ -1,0 +1,189 @@
+/* ============================================================
+   STORY — personagens, falas e roteiro das cutscenes
+   ============================================================ */
+
+const CHARACTERS = {
+  renato: {
+    name: 'Renato Garcia', short: 'Renato', color: '#c9a227', skin: '#c79a76',
+    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 300,
+    dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
+    melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
+  },
+  roma: {
+    name: 'Roma', short: 'Roma', color: '#5b8dd6', skin: '#b98a64',
+    coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 342,
+    dmg: 22, ammo: 32, grenades: 3, pellets: 1, fireRate: 0.14, bulletSpeed: 1350,
+    melee: 48, desc: 'Rápido e ágil. Mais munição e cadência alta.'
+  },
+  tiagao: {
+    name: 'Tiagão', short: 'Tiagão', color: '#d6533e', skin: '#c99a72',
+    coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 266,
+    dmg: 15, ammo: 18, grenades: 2, pellets: 3, fireRate: 0.52, bulletSpeed: 1080,
+    melee: 60, desc: 'Tanque. Espingarda de três balas e muita vida.'
+  },
+  leo: {
+    name: 'Léo', short: 'Léo', color: '#e0b83a', skin: '#c08a63',
+    coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 316,
+    dmg: 24, ammo: 22, grenades: 3, pellets: 1, fireRate: 0.16, bulletSpeed: 1300,
+    melee: 50, double: true, desc: 'Pulo duplo. Alcança qualquer plataforma.'
+  },
+  renan: {
+    name: 'Renan', short: 'Renan', color: '#9b6fd4', skin: '#c2946f',
+    coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 296,
+    dmg: 24, ammo: 24, grenades: 5, pellets: 1, fireRate: 0.16, bulletSpeed: 1280,
+    melee: 52, desc: 'Especialista em explosivos. Cinco granadas.'
+  },
+  trex: {
+    name: 'T-Rex', short: 'T-Rex', color: '#6f9e3a', skin: '#6f9e3a',
+    coat: '#4f7a28', pants: '#3c5c1e', hair: '#3c5c1e', hp: 130, speed: 322,
+    dmg: 34, ammo: 20, grenades: 3, pellets: 1, fireRate: 0.3, bulletSpeed: 1150,
+    melee: 95, desc: 'Fantasia de T-Rex. Mordida devastadora. (15 estrelas)'
+  }
+};
+
+/* Visuais da Loja. As cores sao aplicadas apenas no desenho, sem alterar os
+   atributos de combate de cada cacador. */
+const SKINS = [
+  {
+    id: 'classico', name: 'Caçador Clássico', price: 0,
+    desc: 'O traje original da equipe. Couro gasto e muita história.',
+    colors: null, accent: null
+  },
+  {
+    id: 'noturno', name: 'Manto Noturno', price: 120,
+    desc: 'Verde de mata fechada e azul de madrugada.',
+    colors: { coat: '#243b3a', pants: '#181f22', hair: '#0d0c0a' }, accent: '#7fd0c0'
+  },
+  {
+    id: 'sangue', name: 'Couro Sangue', price: 260,
+    desc: 'Casaco vermelho-escuro endurecido no fogo.',
+    colors: { coat: '#6a1f1c', pants: '#2a1614', hair: '#160d0a' }, accent: '#e05a4a'
+  },
+  {
+    id: 'dourado', name: 'Filho do Ouro', price: 420,
+    desc: 'Tecido dourado dos antigos caçadores da mata.',
+    colors: { coat: '#7a6420', pants: '#2b2414', hair: '#1a1408' }, accent: '#ffe07a'
+  },
+  {
+    id: 'espectral', name: 'Pele Espectral', price: 650,
+    desc: 'Pálido como o que anda entre as árvores.',
+    colors: { coat: '#3a4a52', pants: '#1a2228', hair: '#0c1014', skin: '#9fb8b0' }, accent: '#9fd7ff'
+  }
+];
+
+function findSkin(id) {
+  for (const s of SKINS) if (s.id === id) return s;
+  return null;
+}
+function currentSkin() {
+  return findSkin(typeof saveData !== 'undefined' ? saveData.skin : null) || SKINS[0];
+}
+function charStats(charId, skinId) {
+  const base = CHARACTERS[charId];
+  if (!base) return base;
+  const skin = skinId === undefined
+    ? currentSkin()
+    : (findSkin(skinId) || SKINS[0]);
+  if (!skin || !skin.colors || charId === 'trex') return base;
+  return Object.assign({}, base, skin.colors, { accent: skin.accent });
+}
+
+const SPEAKERS = {
+  narrator: { name: '', color: '#b9b0a0', narrator: true },
+  renato:   { name: 'Renato Garcia', color: '#c9a227', char: 'renato' },
+  roma:     { name: 'Roma', color: '#6ea2e8', char: 'roma' },
+  tiagao:   { name: 'Tiagão', color: '#e2684f', char: 'tiagao' },
+  leo:      { name: 'Léo', color: '#e8c44f', char: 'leo' },
+  renan:    { name: 'Renan', color: '#a97fe0', char: 'renan' },
+  criatura: { name: 'A Criatura', color: '#8fbf6a', monster: true },
+  bruxa:    { name: 'A Bruxa', color: '#b06ae0', monster: true },
+  velho:    { name: 'O Velho Satânico', color: '#e2633a', monster: true },
+  maedouro: { name: 'A Mãe do Ouro', color: '#e8c04a', monster: true },
+  arvore:   { name: 'A Árvore', color: '#7a8f5a', monster: true },
+  trex:     { name: 'T-Rex', color: '#9fd35a', char: 'trex' }
+};
+
+const STORY = {
+  prologo: [
+    { s: 'narrator', t: 'Interior do Paraná. Estrada velha, mata fechada, sinal morto desde o km 12.' },
+    { s: 'narrator', t: 'Renato, Roma, Tiagão, Léo e Renan vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
+    { s: 'renato', t: 'Fica perto da câmera, Roma. Se alguma coisa responder, eu quero a reação gravada.' },
+    { s: 'roma', t: 'Renato... essa árvore tá sangrando. Isso não é resina.' },
+    { s: 'leo', t: 'Gente. As luzes do equipamento apagaram. Todas.' },
+    { s: 'tiagao', t: 'Eu tô ouvindo passos. Muitos. E não é eco.' },
+    { s: 'narrator', t: 'A entidade respondeu. E o que veio com ela não era humano.' },
+    { s: 'renato', t: 'CORRE! Todo mundo pra trilha! CORRE!' },
+    { s: 'narrator', t: 'Entre gritos, galhos que se moviam e olhos acesos na escuridão, um a um... o grupo foi capturado.' },
+    { s: 'narrator', t: 'Restou Renato. E quando a entidade ergueu a mão para apagá-lo...' },
+    { s: 'narrator', t: '...uma árvore antiga se partiu ao meio e o arremessou para longe. Ele sobreviveu. Não por sorte.' }
+  ],
+  l1i: [
+    { s: 'renato', t: 'Meu peito... aquela coisa me acertou em cheio. Eu devia estar morto.' },
+    { s: 'narrator', t: 'A árvore que o salvou tem marcas de mãos. Muitas mãos. Como se cada vítima tivesse tentado segurar alguém.' },
+    { s: 'renato', t: 'Eles estão vivos. Eu sei que estão. Eu ouvi a voz do Roma antes do silêncio.' },
+    { s: 'renato', t: 'Então é isso. Eu vou entrar nessa mata, criatura por criatura, e tirar cada um deles de lá.' },
+    { s: 'renato', t: 'Uma faca, uma pistola velha e a raiva de quem já perdeu tudo. Chega.' }
+  ],
+  l1o: [
+    { s: 'narrator', t: 'O Corpo Seco se desfez em folhas e poeira. No tronco oco, Roma estava preso, pálido, mas respirando.' },
+    { s: 'roma', t: 'Renato... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
+    { s: 'renato', t: 'Eu sei. E vou buscar todos. Um por um.' },
+    { s: 'roma', t: 'Então não vou ficar aqui esperando. Me dá uma arma. Eu vou com você.' },
+    { s: 'narrator', t: 'ROMA RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
+  ],
+  l2i: [
+    { s: 'narrator', t: 'O covil fica sob a mata. Pedra úmida, ossos no chão e um cheiro doce de podridão.' },
+    { s: 'roma', t: 'Tiagão gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
+    { s: 'renato', t: 'Fica atrás de mim. Essa coisa é rápida. Se ela pular, rola pra fora do caminho.' },
+    { s: 'narrator', t: 'OBJETIVO: sobreviva ao Covil da Criatura e liberte Tiagão.' }
+  ],
+  l2o: [
+    { s: 'narrator', t: 'A criatura caiu de lado, as patas ainda se contorcendo. Tiagão estava preso a uma parede de casulos.' },
+    { s: 'tiagao', t: 'Vocês vieram... vocês vieram mesmo. Achei que ia virar comida de coisa.' },
+    { s: 'renato', t: 'Ninguém fica pra trás. Nem você, grandão.' },
+    { s: 'tiagao', t: 'Então me empresta uma espingarda. Eu não corro rápido, mas eu seguro a linha.' },
+    { s: 'narrator', t: 'TIAGÃO RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
+  ],
+  l3i: [
+    { s: 'narrator', t: 'A floresta muda de cor antes do amanhecer. Aqui as árvores sussurram nomes de quem ainda não morreu.' },
+    { s: 'roma', t: 'Léo foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
+    { s: 'tiagao', t: 'Bruxa. Minha avó contava que ela coleciona vozes. Quem ela pega esquece até o próprio nome.' },
+    { s: 'renato', t: 'Então a gente chega antes dela terminar a coleção. Sobe!' }
+  ],
+  l3o: [
+    { s: 'narrator', t: 'O último feitiço se desfez no ar. Léo caiu de uma jaula de ossos, tossindo fumaça roxa.' },
+    { s: 'leo', t: 'Eu ainda sei meu nome. Renato. Roma. Tiagão. Eu ainda sei.' },
+    { s: 'renato', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito. Pegou o jeito da bruxa?' },
+    { s: 'leo', t: 'Peguei o jeito de cair. Duas vezes antes de bater no chão. Me deixa ir na frente.' },
+    { s: 'narrator', t: 'LÉO RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
+  ],
+  l4i: [
+    { s: 'narrator', t: 'O chão racha e o ar fica quente. Aqui não é mais floresta. Aqui é o que existe embaixo dela.' },
+    { s: 'leo', t: 'Renan tá no centro. Eu sinto a voz dele queimando no ar.' },
+    { s: 'tiagao', t: 'O Velho não vai entregar ele. Vai querer a gente no lugar. É assim que ele conta.' },
+    { s: 'renato', t: 'Então a gente faz ele contar errado. Vamos.' }
+  ],
+  l4o: [
+    { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo do trono apagou. Renan estava acorrentado às próprias câmeras, todas ainda gravando.' },
+    { s: 'renan', t: 'Vocês não vão acreditar... eu gravei tudo. O ritual, as criaturas, o nome verdadeiro delas.' },
+    { s: 'renato', t: 'Depois. Primeiro a gente sai daqui.' },
+    { s: 'renan', t: 'Não dá. Falta uma. A Mãe do Ouro. Ela guarda a saída. E ela cobra em ouro... ou em memória.' },
+    { s: 'narrator', t: 'RENAN RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
+  ],
+  l5i: [
+    { s: 'narrator', t: 'Nas profundezas, o ouro brilha como se estivesse vivo. Cada veio pulsa devagar, como uma coisa respirando.' },
+    { s: 'renan', t: 'Silêncio daqui pra frente. Ela escuta o metal, escuta a ganância.' },
+    { s: 'roma', t: 'Renato. Se a gente não voltar... a gravação fica.' },
+    { s: 'renato', t: 'Então a gente volta. E assiste junto. Ninguém termina essa história sozinho.' }
+  ],
+  final: [
+    { s: 'narrator', t: 'A Mãe do Ouro se desfez em poeira dourada. A caverna inteira estremeceu, e a saída se abriu como uma ferida de luz.' },
+    { s: 'tiagao', t: 'O sol. Eu nunca fiquei tão feliz de ver esse sol rachando.' },
+    { s: 'leo', t: 'E as fitas? Ninguém vai acreditar na gente.' },
+    { s: 'renan', t: 'Ninguém precisa acreditar. A gente sabe o que aconteceu. E o que ficou lá embaixo.' },
+    { s: 'roma', t: 'E a árvore que te salvou, Renato? Ainda tá lá?' },
+    { s: 'renato', t: 'Ainda. E agora ela tem mais cinco marcas de mão. Nós cinco.' },
+    { s: 'narrator', t: 'A mata fechou atrás deles sem fazer barulho. Mas antes do motor da van ligar, todos ouviram a mesma coisa: uma voz de criança rindo entre as árvores.' },
+    { s: 'narrator', t: 'FIM DO EPISÓDIO. Obrigado por jogar. As lendas continuam.' }
+  ]
+};

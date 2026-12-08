@@ -1,0 +1,94 @@
+<script>
+/* Ponte de dublagem para o APK Android (TextToSpeech nativo).
+   O WebView do Android nao tem a Web Speech API, entao oferecemos uma
+   implementacao minima compativel com o que o jogo usa. */
+(function () {
+  if (!window.AndroidTTS) return;
+  var listeners = {};
+  function emit(name) {
+    var list = listeners[name] || [];
+    for (var i = 0; i < list.length; i++) {
+      try { list[i]({}); } catch (e) {}
+    }
+  }
+  function Utterance(text) {
+    this.text = text || '';
+    this.lang = 'pt-BR';
+    this.rate = 1;
+    this.pitch = 1;
+    this.volume = 1;
+    this.voice = null;
+    this.onend = null;
+    this.onerror = null;
+  }
+  // Em alguns WebViews a API nativa existe mas nao fala; sobrescrevemos
+  // com defineProperty para garantir que o jogo use a ponte AndroidTTS.
+  try {
+    Object.defineProperty(window, 'SpeechSynthesisUtterance',
+      { value: Utterance, configurable: true, writable: true });
+  } catch (e) {
+    window.SpeechSynthesisUtterance = Utterance;
+  }
+  var synth = {
+    speaking: false,
+    pending: false,
+    paused: false,
+    onend: null,
+    onerror: null,
+    onvoiceschanged: null,
+    speak: function (u) {
+      if (!u) return;
+      this.speaking = true;
+      try {
+        AndroidTTS.speak(String(u.text || ''), u.lang || 'pt-BR', u.rate || 1, u.pitch || 1);
+      } catch (e) {
+        this.speaking = false;
+      }
+    },
+    cancel: function () {
+      try { AndroidTTS.stop(); } catch (e) {}
+      this.speaking = false;
+    },
+    pause: function () {
+      try { AndroidTTS.stop(); } catch (e) {}
+      this.paused = true;
+      this.speaking = false;
+    },
+    resume: function () { this.paused = false; },
+    getVoices: function () {
+      return [{
+        name: 'Android Text-to-Speech (pt-BR)',
+        lang: 'pt-BR',
+        voiceURI: 'android-tts-pt-br',
+        'default': true,
+        localService: true
+      }];
+    },
+    addEventListener: function (name, fn) {
+      (listeners[name] = listeners[name] || []).push(fn);
+    },
+    removeEventListener: function (name, fn) {
+      var list = listeners[name] || [];
+      var i = list.indexOf(fn);
+      if (i >= 0) list.splice(i, 1);
+    }
+  };
+  window.speechSynthesis = synth;
+  try {
+    Object.defineProperty(window, 'speechSynthesis',
+      { value: synth, configurable: true, writable: true });
+  } catch (e) {
+    window.speechSynthesis = synth;
+  }
+  window.__androidTTSEnd = function () {
+    synth.speaking = false;
+    emit('end');
+    if (typeof synth.onend === 'function') synth.onend({});
+  };
+  window.__androidTTSError = function () {
+    synth.speaking = false;
+    emit('error');
+    if (typeof synth.onerror === 'function') synth.onerror({});
+  };
+})();
+</script>

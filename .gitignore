@@ -1,0 +1,4 @@
+﻿# Keystore de assinatura (não publicar)
+apk/debug.keystore
+# Ferramentas temporárias locais
+*.tmp
