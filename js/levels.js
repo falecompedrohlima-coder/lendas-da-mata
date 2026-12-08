@@ -17,8 +17,8 @@ const LEVELS = [
     intro: 'l1i',
     outro: 'l1o',
     rescue: 'roma',
-    objective: 'Atravesse a mata e derrote o Corpo Seco para salvar Roma.',
-    legend: 'O Corpo Seco é o que sobra de um homem que morreu em pecado: casca endurecida, fome de vingança e ossos que não descansam.',
+    objective: 'Atravesse a mata e derrote o Corpo Seco para salvar Moonskull.',
+    legend: 'O Corpo Seco é uma figura cadavérica, alta e esquelética, com pele acinzentada esticada sobre os ossos. Anda pesado pela mata e ataca de perto.',
     platforms: [
       G(0, 900), G(1040, 860), G(2000, 1400),
       P(380, 340, 170), P(650, 255, 150), P(880, 330, 120),
@@ -39,7 +39,7 @@ const LEVELS = [
       { x: 430, y: 312, type: 'coin', amount: 2 },
       { x: 1880, y: 222, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'O Corpo Seco', hp: 560, w: 120, h: 158, speed: 46, attacks: ['spikes', 'dash', 'summon'], palette: '#8a6636', eyes: '#e0a43c' },
+    boss: { name: 'O Corpo Seco', hp: 560, w: 120, h: 168, speed: 34, attacks: ['claw', 'lunge', 'slam'], palette: '#7f7a74', eyes: '#6a5a4a' },
     arena: { start: 2500, wall: 2470 }
   },
   {
@@ -50,8 +50,8 @@ const LEVELS = [
     intro: 'l2i',
     outro: 'l2o',
     rescue: 'tiagao',
-    objective: 'Sobreviva às investidas da Criatura e liberte Samuelzera.',
-    legend: 'A Criatura dorme sob a mata. Ela não caça por fome: coleciona caçadores em casulos e escuta o eco das paredes.',
+    objective: 'Desvie das investidas da Criatura e liberte Samuelzera.',
+    legend: 'A Criatura é um monstro quadrúpede, corcunda, de corpo esbranquiçado e musculoso, garras afiadas e cabeça deformada. Investe em linha reta para atropelar.',
     platforms: [
       G(0, 640), G(780, 760), G(1660, 780), G(2560, 1040),
       P(290, 330, 150), P(540, 240, 140), P(900, 320, 150), P(1160, 230, 150),
@@ -69,7 +69,7 @@ const LEVELS = [
       { x: 330, y: 302, type: 'coin', amount: 2 },
       { x: 1900, y: 302, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Criatura', hp: 700, w: 138, h: 132, speed: 58, attacks: ['dash', 'ring', 'leap'], palette: '#6d8a4a', eyes: '#d6ff6a' },
+    boss: { name: 'A Criatura', hp: 700, w: 168, h: 118, speed: 62, attacks: ['charge', 'pounce', 'claw'], palette: '#d8d2c8', eyes: '#c44a3a' },
     arena: { start: 2700, wall: 2670 }
   },
   {
@@ -81,7 +81,7 @@ const LEVELS = [
     outro: 'l3o',
     rescue: 'leo',
     objective: 'Suba pelas plataformas instáveis e quebre o feitiço da Bruxa.',
-    legend: 'A Bruxa troca nomes por vozes. Quem entra no domínio dela esquece quem foi antes de o sol nascer.',
+    legend: 'A Bruxa é uma senhora corcunda de pele pálida e cabelos bagunçados, com saia amarela rasgada e um lampião de luz verde-amarelada. Flutua e ataca do alto.',
     platforms: [
       G(0, 540), G(680, 520), G(1340, 640), G(2120, 560), G(2820, 980),
       P(300, 330, 140, { amp: 45, speed: 1.1, phase: 0 }),
@@ -108,7 +108,7 @@ const LEVELS = [
       { x: 640, y: 222, type: 'coin', amount: 2 },
       { x: 1980, y: 292, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Bruxa', hp: 820, w: 104, h: 150, speed: 50, attacks: ['orbs', 'blink', 'rain'], palette: '#8a55b8', eyes: '#e6b8ff', floating: true },
+    boss: { name: 'A Bruxa', hp: 820, w: 104, h: 150, speed: 48, attacks: ['orbs', 'blink', 'rain'], palette: '#7a5a52', eyes: '#d8ef7a', floating: true },
     arena: { start: 2900, wall: 2870 }
   },
   {
@@ -120,7 +120,7 @@ const LEVELS = [
     outro: 'l4o',
     rescue: 'renan',
     objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Boto BC.',
-    legend: 'O Velho Satânico negocia almas em vida. Ele abriu a caverna e cobra a saída em fogo e memória.',
+    legend: 'O Velho Satânico domina este território em chamas. Ele exige movimento constante, desvios rápidos e uso contínuo das suas armas para cair.',
     platforms: [
       G(0, 510), G(660, 540), G(1350, 570), G(2070, 530), G(2750, 1250),
       P(280, 330, 150), P(540, 240, 140), P(850, 330, 150), P(1120, 230, 150),
@@ -146,7 +146,7 @@ const LEVELS = [
       { kind: 'vent', x: 1760, period: 3.6, phase: 2.1 },
       { kind: 'vent', x: 2450, period: 3.2, phase: 0.7 }
     ],
-    boss: { name: 'O Velho Satânico', hp: 950, w: 134, h: 170, speed: 52, attacks: ['pillars', 'summon', 'ring'], palette: '#8f3524', eyes: '#ffb03a' },
+    boss: { name: 'O Velho Satânico', hp: 950, w: 134, h: 174, speed: 52, attacks: ['pillars', 'summon', 'ring', 'wave'], palette: '#6a2a1a', eyes: '#ffb03a' },
     arena: { start: 3100, wall: 3070 }
   },
   {
@@ -158,7 +158,7 @@ const LEVELS = [
     outro: 'final',
     rescue: null,
     objective: 'Derrote a Mãe do Ouro e abra a saída. Este é o último episódio.',
-    legend: 'A Mãe do Ouro guarda a saída. Seu ouro pulsa como carne e cobra memória de quem tenta levar o que é dela.',
+    legend: 'A Mãe do Ouro guarda a saída da caverna. Seu ouro pulsa como carne e pune quem tenta fugir com o que é dela.',
     platforms: [
       G(0, 600), G(760, 620), G(1540, 660), G(2360, 620), G(3140, 1060),
       P(320, 330, 150), P(600, 240, 140), P(900, 320, 150), P(1180, 230, 150),
@@ -178,7 +178,7 @@ const LEVELS = [
       { x: 640, y: 212, type: 'coin', amount: 2 },
       { x: 1800, y: 202, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'wave', 'orbs'], palette: '#c79a2e', eyes: '#fff0a0' },
+    boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'wave', 'orbs', 'pillars'], palette: '#c79a2e', eyes: '#fff0a0' },
     arena: { start: 3300, wall: 3270 }
   }
 ];
