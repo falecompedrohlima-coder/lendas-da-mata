@@ -35,7 +35,6 @@
     z-index: 1;
     background: #04060a;
     cursor: none;
-    box-shadow: 0 0 140px rgba(0,0,0,.95);
     touch-action: none;
   }
   #boot {
@@ -76,21 +75,29 @@
 <body>
 <div id="boot">Carregando o jogo...</div>
 <script>
-/* Rede de seguranca: se alguma coisa falhar no boot, mostra o erro em vez
-   de deixar a tela preta (principalmente dentro do APK/WebView). */
+/* Rede de seguranca: se alguma coisa falhar no boot/primeiros quadros, mostra
+   o erro na tela em vez de deixar tudo preto (principalmente no APK/WebView). */
 (function () {
-  function show(msg) {
-    if (window.__gameBooted) return;
-    var b = document.getElementById('boot');
+  window.__framesDrawn = 0;
+  window.__lastErr = '';
+  function bootEl() { return document.getElementById('boot'); }
+  window.__showBootError = function (msg) {
+    var b = bootEl();
     if (!b) return;
     b.style.display = 'flex';
     b.textContent = 'Nao foi possivel iniciar o jogo.\n\n' + msg;
-  }
+  };
+  window.__hideBoot = function () {
+    var b = bootEl();
+    if (b) b.style.display = 'none';
+  };
   window.addEventListener('error', function (e) {
-    show((e && e.message) ? e.message : 'Erro desconhecido');
+    window.__lastErr = (e && (e.message || e.error)) ? String(e.message || e.error) : 'Erro desconhecido';
+    if ((window.__framesDrawn || 0) < 3) window.__showBootError(window.__lastErr);
   });
   window.addEventListener('unhandledrejection', function (e) {
-    show('Promise: ' + ((e && e.reason) ? e.reason : 'erro'));
+    window.__lastErr = 'Promise: ' + ((e && e.reason) ? String(e.reason) : 'erro');
+    if ((window.__framesDrawn || 0) < 3) window.__showBootError(window.__lastErr);
   });
 })();
 </script>
@@ -820,7 +827,10 @@ const W = 960, H = 540;
 const GRAV = 2100, JUMP = 780, MAXFALL = 960;
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
+/* Canvas com as opcoes PADRAO. Evitamos 'desynchronized' e 'alpha:false':
+   em GPUs de celulares de entrada (WebView Android) esses modos podem
+   desenhar o jogo sem ele aparecer na tela, resultando em tela preta. */
+const ctx = canvas.getContext('2d');
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -5599,6 +5609,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
+  drawText('v1.3', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -7394,9 +7405,20 @@ function frame(now) {
   lastFrame = now;
   if (dt > 0.05) dt = 0.05;
   if (dt < 0) dt = 0;
-  Game.time += dt;
-  update(dt);
-  draw();
+  try {
+    Game.time += dt;
+    update(dt);
+    draw();
+    window.__framesDrawn = (window.__framesDrawn || 0) + 1;
+    /* Só esconde o "Carregando..." depois do primeiro quadro desenhado de
+       verdade. Se o canvas falhar, a mensagem continua visível. */
+    if (window.__framesDrawn === 1 && window.__hideBoot) window.__hideBoot();
+  } catch (e) {
+    window.__lastErr = String(e && (e.stack || e.message || e));
+    if ((window.__framesDrawn || 0) < 3 && window.__showBootError) {
+      window.__showBootError(window.__lastErr);
+    }
+  }
   Input.endFrame();
   requestAnimationFrame(frame);
 }
@@ -7404,15 +7426,75 @@ function frame(now) {
 function boot() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(resizeCanvas, 150);
+  });
   Input.init();
   AudioSys.muted = !!saveData.muted;
   AudioSys.tts = !!saveData.tts;
   Game.unlocked = computeUnlocked();
   enterMenu();
-  const bootEl = document.getElementById('boot');
-  if (bootEl) bootEl.style.display = 'none';
   window.__gameBooted = true;
+  /* Alguns WebViews informam o tamanho da tela só depois do primeiro layout. */
+  setTimeout(resizeCanvas, 120);
+  setTimeout(resizeCanvas, 800);
   requestAnimationFrame(frame);
+  watchCanvas();
+}
+
+/* Se o canvas ficar totalmente preto (GPU/WebView problemáticos), tenta
+   forçar uma camada de composição e, se ainda assim não houver nada,
+   avisa na tela em vez de deixar o jogador no escuro. */
+function canvasLooksEmpty() {
+  try {
+    for (let gy = 0; gy < 4; gy++) {
+      for (let gx = 0; gx < 5; gx++) {
+        const d = ctx.getImageData(
+          Math.floor(W * (gx + 0.5) / 5),
+          Math.floor(H * (gy + 0.5) / 4), 1, 1).data;
+        if (d[0] + d[1] + d[2] > 10) return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function watchCanvas() {
+  setTimeout(function () {
+    if (!canvas) return;
+    if (!canvasLooksEmpty()) return;
+    try { canvas.style.transform = 'translateZ(0)'; } catch (e) {}
+    /* Pede ao APK para renderizar por software (contorna GPU/WebView ruim). */
+    try {
+      if (window.AndroidGame && AndroidGame.softwareMode) AndroidGame.softwareMode();
+    } catch (e) {}
+    try { draw(); } catch (e) {}
+    setTimeout(function () {
+      if (canvasLooksEmpty()) {
+        window.__blackCanvas = true;
+        if (window.__showBootError) {
+          window.__showBootError('O jogo ligou, mas o desenho nao aparece neste aparelho.\n'
+            + 'Envie um print desta tela para podermos corrigir.\n\n'
+            + (navigator.userAgent || ''));
+        }
+        /* Se o modo software resolver, tira o aviso sozinho. */
+        let tries = 0;
+        const iv = setInterval(function () {
+          tries++;
+          if (!canvasLooksEmpty()) {
+            window.__blackCanvas = false;
+            if (window.__hideBoot) window.__hideBoot();
+            clearInterval(iv);
+          } else if (tries > 12) {
+            clearInterval(iv);
+          }
+        }, 500);
+      }
+    }, 800);
+  }, 1600);
 }
 
 boot();

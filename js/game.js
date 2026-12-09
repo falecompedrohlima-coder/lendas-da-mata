@@ -586,9 +586,20 @@ function frame(now) {
   lastFrame = now;
   if (dt > 0.05) dt = 0.05;
   if (dt < 0) dt = 0;
-  Game.time += dt;
-  update(dt);
-  draw();
+  try {
+    Game.time += dt;
+    update(dt);
+    draw();
+    window.__framesDrawn = (window.__framesDrawn || 0) + 1;
+    /* Só esconde o "Carregando..." depois do primeiro quadro desenhado de
+       verdade. Se o canvas falhar, a mensagem continua visível. */
+    if (window.__framesDrawn === 1 && window.__hideBoot) window.__hideBoot();
+  } catch (e) {
+    window.__lastErr = String(e && (e.stack || e.message || e));
+    if ((window.__framesDrawn || 0) < 3 && window.__showBootError) {
+      window.__showBootError(window.__lastErr);
+    }
+  }
   Input.endFrame();
   requestAnimationFrame(frame);
 }
@@ -596,15 +607,75 @@ function frame(now) {
 function boot() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(resizeCanvas, 150);
+  });
   Input.init();
   AudioSys.muted = !!saveData.muted;
   AudioSys.tts = !!saveData.tts;
   Game.unlocked = computeUnlocked();
   enterMenu();
-  const bootEl = document.getElementById('boot');
-  if (bootEl) bootEl.style.display = 'none';
   window.__gameBooted = true;
+  /* Alguns WebViews informam o tamanho da tela só depois do primeiro layout. */
+  setTimeout(resizeCanvas, 120);
+  setTimeout(resizeCanvas, 800);
   requestAnimationFrame(frame);
+  watchCanvas();
+}
+
+/* Se o canvas ficar totalmente preto (GPU/WebView problemáticos), tenta
+   forçar uma camada de composição e, se ainda assim não houver nada,
+   avisa na tela em vez de deixar o jogador no escuro. */
+function canvasLooksEmpty() {
+  try {
+    for (let gy = 0; gy < 4; gy++) {
+      for (let gx = 0; gx < 5; gx++) {
+        const d = ctx.getImageData(
+          Math.floor(W * (gx + 0.5) / 5),
+          Math.floor(H * (gy + 0.5) / 4), 1, 1).data;
+        if (d[0] + d[1] + d[2] > 10) return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function watchCanvas() {
+  setTimeout(function () {
+    if (!canvas) return;
+    if (!canvasLooksEmpty()) return;
+    try { canvas.style.transform = 'translateZ(0)'; } catch (e) {}
+    /* Pede ao APK para renderizar por software (contorna GPU/WebView ruim). */
+    try {
+      if (window.AndroidGame && AndroidGame.softwareMode) AndroidGame.softwareMode();
+    } catch (e) {}
+    try { draw(); } catch (e) {}
+    setTimeout(function () {
+      if (canvasLooksEmpty()) {
+        window.__blackCanvas = true;
+        if (window.__showBootError) {
+          window.__showBootError('O jogo ligou, mas o desenho nao aparece neste aparelho.\n'
+            + 'Envie um print desta tela para podermos corrigir.\n\n'
+            + (navigator.userAgent || ''));
+        }
+        /* Se o modo software resolver, tira o aviso sozinho. */
+        let tries = 0;
+        const iv = setInterval(function () {
+          tries++;
+          if (!canvasLooksEmpty()) {
+            window.__blackCanvas = false;
+            if (window.__hideBoot) window.__hideBoot();
+            clearInterval(iv);
+          } else if (tries > 12) {
+            clearInterval(iv);
+          }
+        }, 500);
+      }
+    }, 800);
+  }, 1600);
 }
 
 boot();

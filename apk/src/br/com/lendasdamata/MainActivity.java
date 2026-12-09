@@ -16,6 +16,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -38,6 +39,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
+    private final StringBuilder consoleLog = new StringBuilder();
+    private volatile boolean gameChecked = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -80,6 +83,9 @@ public class MainActivity extends Activity {
             @Override
             public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
                 Log.d("LendasWeb", m.message() + " @" + m.lineNumber());
+                if (consoleLog.length() < 2000) {
+                    consoleLog.append(m.message()).append(" @").append(m.lineNumber()).append('\n');
+                }
                 return true;
             }
         });
@@ -118,10 +124,63 @@ public class MainActivity extends Activity {
         });
 
         web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+        web.addJavascriptInterface(new GameBridge(), "AndroidGame");
 
         setContentView(web);
         hideSystemUi();
         loadGame();
+        startWatchdog();
+        try {
+            Toast.makeText(this, "Matadores de Lendas v1.3", Toast.LENGTH_SHORT).show();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * Depois de alguns segundos, confere se o jogo realmente desenhou quadros.
+     * Se nao desenhou (WebView sem canvas, renderer travado etc.), mostra uma
+     * tela de diagnostico legivel em vez de deixar a tela preta.
+     */
+    private void startWatchdog() {
+        web.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (web == null || gameChecked) return;
+                web.evaluateJavascript(
+                        "(function(){try{return 'B'+(window.__gameBooted?1:0)"
+                                + "+'F'+(window.__framesDrawn||0)"
+                                + "+'K'+(window.__blackCanvas?1:0)"
+                                + "+'E'+(window.__lastErr?1:0);}catch(e){return 'JSERR';}})()",
+                        value -> {
+                            if (web == null) return;
+                            String v = value == null ? "" : value.replace("\"", "");
+                            gameChecked = true;
+                            boolean booted = v.contains("B1");
+                            boolean black = v.contains("K1");
+                            int frames = 0;
+                            try {
+                                int i = v.indexOf('F');
+                                int j = v.indexOf('K', i);
+                                if (i >= 0 && j > i) {
+                                    frames = Integer.parseInt(v.substring(i + 1, j).trim());
+                                }
+                            } catch (Exception ignored) {
+                            }
+                            if (booted && frames >= 3 && !black) return;
+                            if (black) {
+                                try {
+                                    web.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                                } catch (Exception ignored) {
+                                }
+                                return;
+                            }
+                            String detail = "WebView: " + (web.getSettings().getUserAgentString()) + "\n"
+                                    + "Estado: " + v + "\n"
+                                    + "Console: " + (consoleLog.length() == 0 ? "(vazio)" : consoleLog.toString());
+                            showFatalPage("O jogo nao conseguiu desenhar nesta tela.\n\n" + detail);
+                        });
+            }
+        }, 8000);
     }
 
     /**
@@ -162,7 +221,9 @@ public class MainActivity extends Activity {
                 + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<style>html,body{height:100%;margin:0;background:#04060a;color:#e8c96a;"
                 + "font:600 18px sans-serif;display:flex;align-items:center;justify-content:center;"
-                + "text-align:center;padding:24px;box-sizing:border-box}</style></head>"
+                + "text-align:center;padding:24px;box-sizing:border-box}"
+                + "div{white-space:pre-wrap;word-break:break-word;max-height:100%;overflow:auto;"
+                + "font-size:13px;text-align:left}</style></head>"
                 + "<body><div>" + safe + "</div></body></html>";
         web.loadDataWithBaseURL(BASE_URL, page, "text/html", "utf-8", null);
     }
@@ -292,6 +353,29 @@ public class MainActivity extends Activity {
             web = null;
         }
         super.onDestroy();
+    }
+
+    /** Ponte de diagnostico/contorno: o JS pode pedir renderizacao por software. */
+    public class GameBridge {
+        @JavascriptInterface
+        public void softwareMode() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (web == null) return;
+                    try {
+                        web.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                        Log.w("LendasWeb", "canvas preto: ativando renderizacao por software");
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            return "1.3";
+        }
     }
 
     /** Ponte de dublagem: o shim em JS usa window.AndroidTTS.speak(...). */

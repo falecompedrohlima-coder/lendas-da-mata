@@ -35,7 +35,6 @@
     z-index: 1;
     background: #04060a;
     cursor: none;
-    box-shadow: 0 0 140px rgba(0,0,0,.95);
     touch-action: none;
   }
   #boot {
@@ -76,21 +75,29 @@
 <body>
 <div id="boot">Carregando o jogo...</div>
 <script>
-/* Rede de seguranca: se alguma coisa falhar no boot, mostra o erro em vez
-   de deixar a tela preta (principalmente dentro do APK/WebView). */
+/* Rede de seguranca: se alguma coisa falhar no boot/primeiros quadros, mostra
+   o erro na tela em vez de deixar tudo preto (principalmente no APK/WebView). */
 (function () {
-  function show(msg) {
-    if (window.__gameBooted) return;
-    var b = document.getElementById('boot');
+  window.__framesDrawn = 0;
+  window.__lastErr = '';
+  function bootEl() { return document.getElementById('boot'); }
+  window.__showBootError = function (msg) {
+    var b = bootEl();
     if (!b) return;
     b.style.display = 'flex';
     b.textContent = 'Nao foi possivel iniciar o jogo.\n\n' + msg;
-  }
+  };
+  window.__hideBoot = function () {
+    var b = bootEl();
+    if (b) b.style.display = 'none';
+  };
   window.addEventListener('error', function (e) {
-    show((e && e.message) ? e.message : 'Erro desconhecido');
+    window.__lastErr = (e && (e.message || e.error)) ? String(e.message || e.error) : 'Erro desconhecido';
+    if ((window.__framesDrawn || 0) < 3) window.__showBootError(window.__lastErr);
   });
   window.addEventListener('unhandledrejection', function (e) {
-    show('Promise: ' + ((e && e.reason) ? e.reason : 'erro'));
+    window.__lastErr = 'Promise: ' + ((e && e.reason) ? String(e.reason) : 'erro');
+    if ((window.__framesDrawn || 0) < 3) window.__showBootError(window.__lastErr);
   });
 })();
 </script>

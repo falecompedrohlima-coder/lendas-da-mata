@@ -5,7 +5,10 @@ const W = 960, H = 540;
 const GRAV = 2100, JUMP = 780, MAXFALL = 960;
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
+/* Canvas com as opcoes PADRAO. Evitamos 'desynchronized' e 'alpha:false':
+   em GPUs de celulares de entrada (WebView Android) esses modos podem
+   desenhar o jogo sem ele aparecer na tela, resultando em tela preta. */
+const ctx = canvas.getContext('2d');
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
