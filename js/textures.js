@@ -139,8 +139,8 @@ function texStampWrapped(size, x, y, fn) {
 
 /* ---------------- chão / terra ---------------- */
 const TEX_GROUND = {
-  forest: { lo: [15, 13, 9], base: [39, 32, 21], hi: [84, 69, 44], moss: [57, 72, 37], mossAmt: 0.62, seed: 101, relief: 4.0 },
-  cave: { lo: [12, 16, 21], base: [34, 42, 50], hi: [79, 96, 101], moss: [45, 84, 88], mossAmt: 0.26, seed: 211, relief: 3.6 },
+  forest: { lo: [14, 11, 7], base: [38, 29, 18], hi: [96, 76, 50], moss: [52, 92, 38], mossAmt: 0.72, seed: 101, relief: 4.0 },
+  cave: { lo: [14, 10, 13], base: [48, 38, 40], hi: [108, 88, 82], moss: [160, 64, 38], mossAmt: 0.16, seed: 211, relief: 4.6 },
   witch: { lo: [14, 10, 19], base: [39, 30, 44], hi: [79, 61, 90], moss: [63, 49, 78], mossAmt: 0.34, seed: 307, relief: 3.8 },
   infernal: { lo: [12, 5, 4], base: [44, 23, 16], hi: [96, 48, 31], moss: [89, 54, 30], mossAmt: 0.16, seed: 401, relief: 4.2 },
   gold: { lo: [13, 11, 6], base: [46, 39, 23], hi: [109, 89, 44], moss: [85, 71, 36], mossAmt: 0.16, seed: 509, relief: 3.7 }
@@ -258,7 +258,7 @@ Tex.bark = theme => texPattern('bark_' + theme, () => texBarkCanvas(theme));
 
 /* ---------------- pedra / rocha ---------------- */
 const TEX_ROCK = {
-  cave: { lo: [9, 13, 17], base: [40, 50, 58], hi: [99, 115, 119], vein: [92, 190, 205], seed: 701, relief: 5.8 },
+  cave: { lo: [13, 7, 12], base: [52, 26, 36], hi: [116, 64, 80], vein: [255, 96, 66], seed: 701, relief: 6.0 },
   infernal: { lo: [10, 4, 3], base: [46, 25, 18], hi: [112, 58, 36], vein: [255, 112, 44], seed: 709, relief: 6.2 },
   gold: { lo: [12, 10, 5], base: [49, 41, 24], hi: [121, 99, 51], vein: [255, 214, 120], seed: 719, relief: 5.6 },
   forest: { lo: [11, 13, 9], base: [44, 50, 35], hi: [99, 112, 77], vein: [150, 190, 120], seed: 727, relief: 5.4 },
@@ -605,7 +605,7 @@ Tex.goldSurface = () => texPattern('goldSurface', texGoldCanvas);
 /* ---------------- iluminação, névoa e grão de filme ---------------- */
 Tex.lightBg = {
   forest:   { col: [2, 7, 5],   a: 0.47, lamp: [255, 224, 158] },
-  cave:     { col: [2, 6, 10],  a: 0.54, lamp: [150, 226, 236] },
+  cave:     { col: [19, 6, 14], a: 0.46, lamp: [255, 200, 170] },
   witch:    { col: [7, 2, 13],  a: 0.49, lamp: [214, 172, 255] },
   mansion:  { col: [8, 7, 5],   a: 0.50, lamp: [255, 214, 150] },
   hospital: { col: [3, 7, 10],  a: 0.52, lamp: [180, 235, 245] },
@@ -814,8 +814,8 @@ function texTopDetails(x, y, w, theme) {
   const rng = mulberry32(seed + 3);
   ctx.save();
   if (theme === 'forest' || theme === 'witch') {
-    const c1 = theme === 'witch' ? '#5b4374' : '#4a6330';
-    const c2 = theme === 'witch' ? '#8f6bb0' : '#758f47';
+    const c1 = theme === 'witch' ? '#5b4374' : '#3f7a2e';
+    const c2 = theme === 'witch' ? '#8f6bb0' : '#78b24a';
     for (let i = 0; i < w / 13; i++) {
       const px = x + 4 + rng() * (w - 8);
       const hh = 3 + rng() * 8;
@@ -827,7 +827,7 @@ function texTopDetails(x, y, w, theme) {
       ctx.stroke();
     }
     /* folhinhas */
-    const leaf = theme === 'witch' ? 'rgba(160,120,200,0.35)' : 'rgba(130,170,90,0.35)';
+    const leaf = theme === 'witch' ? 'rgba(160,120,200,0.35)' : 'rgba(120,190,80,0.4)';
     for (let i = 0; i < w / 46; i++) {
       const px = x + 6 + rng() * (w - 12);
       ctx.fillStyle = leaf;
@@ -836,7 +836,7 @@ function texTopDetails(x, y, w, theme) {
       ctx.fill();
     }
   } else {
-    const c = theme === 'infernal' ? 'rgba(255,120,50,0.5)' : theme === 'gold' ? 'rgba(255,220,120,0.5)' : 'rgba(140,200,210,0.35)';
+    const c = theme === 'infernal' ? 'rgba(255,120,50,0.5)' : theme === 'gold' ? 'rgba(255,220,120,0.5)' : theme === 'cave' ? 'rgba(240,110,80,0.45)' : 'rgba(140,200,210,0.35)';
     for (let i = 0; i < w / 30; i++) {
       const px = x + rng() * w;
       ctx.fillStyle = c;

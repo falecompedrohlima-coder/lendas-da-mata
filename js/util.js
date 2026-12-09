@@ -260,22 +260,25 @@ function totalStars() {
 function computeUnlocked() {
   const list = [];
   const reached = Math.max(0, Math.min(saveData.chapter, CHAPTER_UNLOCKS.length - 1));
-  for (let i = 0; i <= reached; i++) list.push(CHAPTER_UNLOCKS[i]);
-  if (totalStars() >= 15) list.push('trex');
+  for (let i = 0; i <= reached; i++) {
+    const id = CHAPTER_UNLOCKS[i];
+    if (id && list.indexOf(id) === -1) list.push(id);
+  }
+  if (totalStars() >= 15 && list.indexOf('trex') === -1) list.push('trex');
   return list;
 }
 
 /* ---------------- paletas / cenários ---------------- */
 const PALETTES = {
   forest: {
-    sky: ['#040a07', '#0a1610', '#13221a'], ground: '#191f16', top: '#2f4a28',
-    edge: '#3d5c33', rock: '#232a1d', accent: '#7fae6a', fog: 'rgba(130,175,140,0.05)',
-    glow: '#a9c98f', lava: null
+    sky: ['#03110c', '#082019', '#0d2b21'], ground: '#171310', top: '#2a4a22',
+    edge: '#3c6b2f', rock: '#292017', accent: '#7fae6a', fog: 'rgba(120,170,140,0.05)',
+    glow: '#cfe8a0', lava: null
   },
   cave: {
-    sky: ['#04060a', '#0a1014', '#121a20'], ground: '#181e24', top: '#33464f',
-    edge: '#46606b', rock: '#202932', accent: '#69d3e0', fog: 'rgba(120,200,220,0.04)',
-    glow: '#69d3e0', lava: null
+    sky: ['#0b0614', '#150a1d', '#200d24'], ground: '#190d16', top: '#48202e',
+    edge: '#6a2d3c', rock: '#241420', accent: '#e05a4a', fog: 'rgba(175,70,95,0.055)',
+    glow: '#ff6a50', lava: null
   },
   witch: {
     sky: ['#070310', '#110820', '#1b0f2c'], ground: '#1b1324', top: '#3a2850',
@@ -321,7 +324,7 @@ function getBackdrop(theme) {
 
   if (theme === 'forest' || theme === 'witch') {
     const cols = theme === 'forest'
-      ? ['#0b1710', '#0f1e14', '#14261a']
+      ? ['#06170f', '#0a2015', '#0e2b1b']
       : ['#0e0718', '#150b22', '#1d102c'];
     for (let L = 0; L < 3; L++) {
       const items = [];
@@ -337,14 +340,54 @@ function getBackdrop(theme) {
       bd.layers.push({ kind: theme === 'forest' ? 'pine' : 'trunk', f: 0.14 + L * 0.13, color: cols[L], items });
     }
     bd.moon = { x: 760, y: 92, r: 46 };
+
+    /* camada da mata fechada: troncos grossos, moitas e capim (fase 1) */
+    bd.forestTrunks = [];
+    for (let i = 0; i < 9; i++) {
+      bd.forestTrunks.push({
+        x: i * 190 + rng() * 110,
+        w: 44 + rng() * 52,
+        h: 330 + rng() * 190,
+        tilt: (rng() - 0.5) * 0.07
+      });
+    }
+    bd.forestBushes = [];
+    for (let i = 0; i < 16; i++) {
+      bd.forestBushes.push({
+        x: i * 118 + rng() * 86,
+        s: 0.75 + rng() * 0.85,
+        red: rng() < 0.34
+      });
+    }
+    bd.forestGrass = [];
+    for (let i = 0; i < 62; i++) {
+      bd.forestGrass.push({ x: rng() * 1500, h: 6 + rng() * 15, lean: (rng() - 0.5) * 6 });
+    }
+    bd.forestPebbles = [];
+    for (let i = 0; i < 44; i++) {
+      bd.forestPebbles.push({ x: rng() * 1500, y: 463 + rng() * 9, r: 1 + rng() * 2.6 });
+    }
   } else if (theme === 'cave') {
     for (let L = 0; L < 3; L++) {
       const items = [];
       for (let i = 0; i < 18; i++) items.push({ x: rng() * 1500, w: 18 + rng() * 60, h: 50 + rng() * 160 });
-      bd.layers.push({ kind: 'stalactite', f: 0.12 + L * 0.14, color: ['#0c1217', '#101920', '#16222a'][L], items });
+      bd.layers.push({ kind: 'stalactite', f: 0.12 + L * 0.14, color: ['#150a18', '#1d0c1e', '#271024'][L], items });
     }
     bd.crystals = [];
     for (let i = 0; i < 14; i++) bd.crystals.push({ x: rng() * 1500, y: 300 + rng() * 140, h: 18 + rng() * 46, ph: rng() * 7 });
+    bd.caveSpires = [];
+    for (let i = 0; i < 16; i++) {
+      bd.caveSpires.push({
+        x: i * 118 + rng() * 70,
+        w: 34 + rng() * 72,
+        h: 80 + rng() * 190,
+        tilt: (rng() - 0.5) * 0.22
+      });
+    }
+    bd.caveEmbers = [];
+    for (let i = 0; i < 54; i++) {
+      bd.caveEmbers.push({ x: rng() * 1500, y: 448 + rng() * 22, s: 0.6 + rng() * 1.6, ph: rng() * 7 });
+    }
   } else if (theme === 'infernal') {
     for (let L = 0; L < 3; L++) {
       const items = [];
@@ -441,6 +484,9 @@ function drawBackdrop(theme, camX, time) {
     }
   }
 
+  if (theme === 'forest' && bd.forestTrunks) drawForestNear(camX, time, bd);
+  if (theme === 'cave' && bd.caveSpires) drawCaveNear(camX, time, bd);
+
   if (bd.crystals) {
     for (const c of bd.crystals) {
       const x = ((c.x - camX * 0.42) % 1500 + 1500) % 1500 - 170;
@@ -467,7 +513,7 @@ function drawBackdrop(theme, camX, time) {
   // névoa de profundidade (afasta as silhuetas)
   const hazeCol = theme === 'infernal' ? '132,58,32'
     : theme === 'witch' ? '86,54,110'
-    : theme === 'cave' ? '52,86,98'
+    : theme === 'cave' ? '110,44,60'
     : theme === 'gold' ? '112,92,40' : '58,86,62';
   const depth = ctx.createLinearGradient(0, H * 0.42, 0, H);
   depth.addColorStop(0, 'rgba(' + hazeCol + ',0)');
@@ -559,6 +605,220 @@ function drawBackdrop(theme, camX, time) {
     }
     ctx.globalAlpha = 1;
   }
+}
+
+function drawCaveNear(camX, time, bd) {
+  const span = 1500;
+
+  /* paredes de rocha recortadas em roxo e vermelho */
+  for (const sp of bd.caveSpires) {
+    let x = ((sp.x - camX * 0.48) % span + span) % span - 180;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -120 || xx > W + 120) continue;
+      ctx.save();
+      ctx.translate(xx, 480);
+      ctx.rotate(sp.tilt);
+      const g = ctx.createLinearGradient(-sp.w * 0.5, 0, sp.w * 0.5, 0);
+      g.addColorStop(0, '#120813');
+      g.addColorStop(0.45, '#2a1124');
+      g.addColorStop(0.72, '#3d172c');
+      g.addColorStop(1, '#1a0a17');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-sp.w * 0.5, 0);
+      ctx.lineTo(-sp.w * 0.3, -sp.h * 0.45);
+      ctx.lineTo(-sp.w * 0.16, -sp.h * 0.9);
+      ctx.lineTo(-sp.w * 0.04, -sp.h);
+      ctx.lineTo(sp.w * 0.12, -sp.h * 0.66);
+      ctx.lineTo(sp.w * 0.3, -sp.h * 0.82);
+      ctx.lineTo(sp.w * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      /* brilho rubro na aresta */
+      ctx.strokeStyle = 'rgba(214,84,86,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-sp.w * 0.16, -sp.h * 0.9);
+      ctx.lineTo(-sp.w * 0.04, -sp.h);
+      ctx.stroke();
+      /* rachaduras escuras */
+      ctx.strokeStyle = 'rgba(8,2,8,0.6)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const lx = -sp.w * 0.28 + i * sp.w * 0.24;
+        ctx.beginPath();
+        ctx.moveTo(lx, -4);
+        ctx.lineTo(lx + (i % 2 ? 4 : -4), -sp.h * 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* brasas espalhadas pelo chao */
+  for (const e of bd.caveEmbers) {
+    let x = ((e.x - camX * 0.9) % span + span) % span - 160;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -6 || xx > W + 6) continue;
+      const flick = 0.45 + 0.45 * Math.sin(time * 3 + e.ph);
+      ctx.globalAlpha = 0.35 + flick * 0.5;
+      ctx.fillStyle = e.s > 1.2 ? '#ffb06a' : '#e05a3a';
+      ctx.fillRect(xx, e.y, e.s, e.s * 1.6);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  /* brilho quente rente ao chao */
+  const gg = ctx.createLinearGradient(0, 440, 0, 466);
+  gg.addColorStop(0, 'rgba(190,50,40,0)');
+  gg.addColorStop(1, 'rgba(220,70,45,' + (0.12 + 0.05 * Math.sin(time * 2.1)) + ')');
+  ctx.fillStyle = gg;
+  ctx.fillRect(0, 440, W, 30);
+}
+
+function drawForestNear(camX, time, bd) {
+  const span = 1500;
+
+  /* troncos grossos avermelhados, como na cena da fase 1 */
+  for (const tr of bd.forestTrunks) {
+    let x = ((tr.x - camX * 0.52) % span + span) % span - 180;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -160 || xx > W + 160) continue;
+      ctx.save();
+      ctx.translate(xx, 474);
+      ctx.rotate(tr.tilt);
+      const g = ctx.createLinearGradient(-tr.w * 0.5, 0, tr.w * 0.5, 0);
+      g.addColorStop(0, '#120706');
+      g.addColorStop(0.22, '#2c120e');
+      g.addColorStop(0.46, '#4d2017');
+      g.addColorStop(0.62, '#5d2a1c');
+      g.addColorStop(0.82, '#30130f');
+      g.addColorStop(1, '#0f0605');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-tr.w * 0.5, 0);
+      ctx.lineTo(-tr.w * 0.4, -tr.h * 0.5);
+      ctx.lineTo(-tr.w * 0.34, -tr.h);
+      ctx.lineTo(tr.w * 0.34, -tr.h);
+      ctx.lineTo(tr.w * 0.42, -tr.h * 0.5);
+      ctx.lineTo(tr.w * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      /* sulcos da casca */
+      ctx.strokeStyle = 'rgba(8,4,3,0.55)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 5; i++) {
+        const off = -tr.w * 0.3 + i * tr.w * 0.15;
+        ctx.beginPath();
+        ctx.moveTo(off, -6);
+        ctx.quadraticCurveTo(off + (i % 2 ? 4 : -4), -tr.h * 0.45, off + (i % 2 ? -3 : 3), -tr.h * 0.92);
+        ctx.stroke();
+      }
+      /* brilho quente na casca */
+      ctx.strokeStyle = 'rgba(200,110,70,0.16)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-tr.w * 0.18, -10);
+      ctx.quadraticCurveTo(-tr.w * 0.24, -tr.h * 0.4, -tr.w * 0.16, -tr.h * 0.85);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* moitas de folhas verdes e vermelhas */
+  for (const bu of bd.forestBushes) {
+    let x = ((bu.x - camX * 0.72) % span + span) % span - 170;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -110 || xx > W + 110) continue;
+      drawForestBush(xx, 470, bu.s, bu.red);
+    }
+  }
+
+  /* pedrinhas claras do chão */
+  for (const p of bd.forestPebbles) {
+    let x = ((p.x - camX * 0.86) % span + span) % span - 160;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -10 || xx > W + 10) continue;
+      ctx.fillStyle = 'rgba(150,146,128,0.5)';
+      ctx.beginPath(); ctx.ellipse(xx, p.y, p.r, p.r * 0.7, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(210,208,190,0.28)';
+      ctx.beginPath(); ctx.ellipse(xx - p.r * 0.3, p.y - p.r * 0.25, p.r * 0.55, p.r * 0.35, 0, 0, 7); ctx.fill();
+    }
+  }
+
+  /* capim alto */
+  for (const gr of bd.forestGrass) {
+    let x = ((gr.x - camX * 0.94) % span + span) % span - 150;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -8 || xx > W + 8) continue;
+      const yy = 469;
+      ctx.fillStyle = 'rgba(42,96,38,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(xx - 1.4, yy);
+      ctx.lineTo(xx + gr.lean * 0.3, yy - gr.h);
+      ctx.lineTo(xx + 1.2, yy);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(78,142,58,0.75)';
+      ctx.beginPath();
+      ctx.moveTo(xx + 1, yy);
+      ctx.lineTo(xx + 2.6 + gr.lean, yy - gr.h * 0.75);
+      ctx.lineTo(xx + 3, yy);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+}
+
+function drawForestBush(x, baseY, s, red) {
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(s, s);
+  const blobs = [
+    [0, -20, 28, 19], [-22, -12, 21, 15], [22, -13, 23, 16],
+    [-10, -31, 20, 15], [12, -29, 18, 13], [0, -9, 26, 12]
+  ];
+  const cols = ['#173f1f', '#1f5126', '#28612c', '#2f7133'];
+  for (let i = 0; i < blobs.length; i++) {
+    const bl = blobs[i];
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.beginPath();
+    ctx.ellipse(bl[0], bl[1], bl[2], bl[3], (i - 2.5) * 0.08, 0, 7);
+    ctx.fill();
+  }
+  /* luz nas folhas */
+  ctx.fillStyle = 'rgba(86,158,66,0.4)';
+  for (let i = 0; i < 9; i++) {
+    const lx = -20 + (i * 5.4) % 42;
+    const ly = -26 - (i % 4) * 4;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 3.4, 1.7, i * 0.7, 0, 7);
+    ctx.fill();
+  }
+  /* folhas vermelhas (a moita da referencia) */
+  if (red) {
+    ctx.fillStyle = '#8e2c24';
+    for (let i = 0; i < 13; i++) {
+      const rx = -22 + (i * 7.3) % 46;
+      const ry = -18 - (i * 11) % 26;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 2.8, 1.6, i * 0.9, 0, 7);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(212,74,54,0.9)';
+    for (let i = 0; i < 7; i++) {
+      const rx = -18 + (i * 9.7) % 38;
+      const ry = -22 - (i * 13) % 22;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 1.8, 1.1, i * 0.5, 0, 7);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 function drawPine(x, it, pal) {

@@ -5,7 +5,7 @@
 const CHARACTERS = {
   renato: {
     name: 'Pedricoph', short: 'Pedricoph', color: '#c9a227', skin: '#c79a76',
-    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 360,
+    coat: '#2f4a6e', pants: '#39465c', hair: '#5b3620', hp: 100, speed: 360,
     dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
     melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
   },

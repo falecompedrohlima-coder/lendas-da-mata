@@ -35,7 +35,7 @@ const LEVELS = [
       { x: 1180, y: 210, type: 'hp' }, { x: 2520, y: 220, type: 'grenade' },
       { x: 470, y: 242, type: 'coin', amount: 2 }, { x: 1985, y: 152, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'O Corpo Seco', hp: 560, w: 120, h: 168, speed: 34, attacks: ['claw', 'lunge', 'slam'], palette: '#7f7a74', eyes: '#6a5a4a' },
+    boss: { name: 'O Corpo Seco', hp: 560, w: 120, h: 168, speed: 52, attacks: ['claw', 'lunge', 'leap'], palette: '#7f7a74', eyes: '#6a5a4a' },
     arena: { start: 2860, wall: 2830 }
   },
   {
@@ -65,7 +65,7 @@ const LEVELS = [
       { x: 1540, y: 210, type: 'hp' }, { x: 2200, y: 220, type: 'grenade' },
       { x: 300, y: 312, type: 'coin', amount: 2 }, { x: 2240, y: 232, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Criatura', hp: 700, w: 168, h: 118, speed: 62, attacks: ['charge', 'pounce', 'claw'], palette: '#d8d2c8', eyes: '#c44a3a' },
+    boss: { name: 'A Criatura', hp: 700, w: 168, h: 118, speed: 62, attacks: ['charge', 'wave', 'orbs', 'pounce'], palette: '#d8d2c8', eyes: '#c44a3a' },
     arena: { start: 3000, wall: 2970 }
   },
   {
@@ -94,7 +94,7 @@ const LEVELS = [
       { x: 1220, y: 220, type: 'hp' }, { x: 2360, y: 300, type: 'grenade' },
       { x: 350, y: 322, type: 'coin', amount: 2 }, { x: 2140, y: 302, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['claw', 'lunge', 'slam'], palette: '#5a3a2a', eyes: '#d8b070' },
+    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['shoot', 'summon', 'lunge'], palette: '#5a3a2a', eyes: '#d8b070' },
     arena: { start: 3200, wall: 3170 }
   },
   {
@@ -131,7 +131,7 @@ const LEVELS = [
       { x: 1220, y: 200, type: 'hp' }, { x: 2700, y: 200, type: 'grenade' },
       { x: 560, y: 222, type: 'coin', amount: 2 }, { x: 2220, y: 132, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Bruxa', hp: 820, w: 104, h: 150, speed: 48, attacks: ['orbs', 'blink', 'rain'], palette: '#7a5a52', eyes: '#d8ef7a', floating: true },
+    boss: { name: 'A Bruxa', hp: 820, w: 104, h: 150, speed: 48, attacks: ['rain', 'orbs', 'dive'], palette: '#7a5a52', eyes: '#d8ef7a', floating: true, fly: true },
     arena: { start: 3320, wall: 3290 }
   },
   {
@@ -168,7 +168,7 @@ const LEVELS = [
       { kind: 'vent', x: 2260, period: 2.7, phase: 1.9 },
       { kind: 'vent', x: 2860, period: 2.9, phase: 0.4 }
     ],
-    boss: { name: 'Cabeça de Bode', hp: 980, w: 134, h: 174, speed: 58, attacks: ['dash', 'leap', 'wave', 'pillars'], palette: '#5a2a1e', eyes: '#ff9a3a' },
+    boss: { name: 'Cabeça de Bode', hp: 980, w: 134, h: 174, speed: 58, attacks: ['blink', 'rain', 'wave', 'pillars'], palette: '#5a2a1e', eyes: '#ff9a3a' },
     arena: { start: 3320, wall: 3290 }
   },
   {
@@ -236,7 +236,7 @@ const LEVELS = [
       { kind: 'vent', x: 2040, period: 2.7, phase: 0.6 },
       { kind: 'vent', x: 2600, period: 2.9, phase: 2.2 }
     ],
-    boss: { name: 'O Velho Satânico', hp: 1000, w: 134, h: 174, speed: 52, attacks: ['pillars', 'summon', 'ring', 'wave'], palette: '#6a2a1a', eyes: '#ffb03a' },
+    boss: { name: 'O Velho Satânico', hp: 1000, w: 134, h: 174, speed: 52, attacks: ['blink', 'pillars', 'summon', 'rain'], palette: '#6a2a1a', eyes: '#ffb03a' },
     arena: { start: 3420, wall: 3390 }
   },
   {
@@ -266,7 +266,7 @@ const LEVELS = [
       { x: 2080, y: 220, type: 'grenade' },
       { x: 560, y: 252, type: 'coin', amount: 2 }, { x: 2360, y: 312, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'O Espantalho', hp: 1080, w: 118, h: 170, speed: 44, attacks: ['spikes', 'summon', 'claw', 'dash'], palette: '#7a5a2a', eyes: '#ffcc66' },
+    boss: { name: 'O Espantalho', hp: 1080, w: 118, h: 170, speed: 44, attacks: ['claw', 'crows', 'summon'], palette: '#7a5a2a', eyes: '#ffcc66' },
     arena: { start: 3400, wall: 3370 }
   },
   {
@@ -297,7 +297,7 @@ const LEVELS = [
       { x: 2400, y: 200, type: 'grenade' },
       { x: 560, y: 232, type: 'coin', amount: 2 }, { x: 2440, y: 212, type: 'coin', amount: 2 }
     ],
-    boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'wave', 'orbs', 'pillars'], palette: '#c79a2e', eyes: '#fff0a0' },
+    boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'orbs', 'pillars'], palette: '#c79a2e', eyes: '#fff0a0' },
     arena: { start: 3600, wall: 3570 }
   }
 ];

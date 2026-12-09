@@ -442,7 +442,7 @@ function drawArenaBarrier() {
 
   const theme = Game.levelDef ? Game.levelDef.theme : 'forest';
   const col = theme === 'forest' ? '120,190,90'
-    : theme === 'cave' ? '90,210,230'
+    : theme === 'cave' ? '235,90,80'
     : theme === 'witch' ? '190,120,255'
     : theme === 'infernal' ? '255,120,60' : '255,210,100';
   const cx = wall.x + wall.w / 2;

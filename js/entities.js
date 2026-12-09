@@ -178,11 +178,17 @@ function updatePlayer(dt) {
     AudioSys.throwGrenade();
   }
 
-  /* troca de personagem */
+  /* troca de personagem: sempre acha o proximo personagem DIFERENTE.
+     (antes, ids repetidos na lista de desbloqueio travavam a troca) */
   if (Input.hit('KeyQ') && Game.unlocked.length > 1) {
-    const i = Game.unlocked.indexOf(p.charId);
-    const next = Game.unlocked[(i + 1) % Game.unlocked.length];
-    switchCharacter(p, next);
+    const list = Game.unlocked;
+    const i = list.indexOf(p.charId);
+    let next = null;
+    for (let k = 1; k <= list.length; k++) {
+      const cand = list[((i + k) % list.length + list.length) % list.length];
+      if (cand !== p.charId && CHARACTERS[cand]) { next = cand; break; }
+    }
+    if (next) switchCharacter(p, next);
   }
 
   /* queda em abismo */
@@ -984,13 +990,21 @@ function drawHuman(p, s) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.fillRect(-8, -46, 16, 1.2);
   } else if (p.charId === 'renato') {
+    /* bone vermelho e barba, como o cacador da fase 1 */
     ctx.fillStyle = s.hair;
-    ctx.beginPath(); ctx.arc(0, -44, 8, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = dark(0.72);
-    ctx.beginPath(); ctx.arc(0, -44.5, 9, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
-    /* barba por fazer */
-    ctx.fillStyle = 'rgba(20,14,10,0.28)';
-    ctx.beginPath(); ctx.arc(0, -39.5, 5.4, 0.15, Math.PI - 0.15); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -43, 8, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b5342c';
+    ctx.beginPath(); ctx.arc(0, -45, 9, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+    /* aba do bone */
+    ctx.fillStyle = '#8f2822';
+    ctx.beginPath();
+    ctx.ellipse(p.facing > 0 ? 4 : -4, -46, 9.5, 2.6, 0, 0, 7);
+    ctx.fill();
+    /* barba cheia */
+    ctx.fillStyle = 'rgba(64,38,20,0.92)';
+    ctx.beginPath(); ctx.arc(0, -39, 6.2, 0.08, Math.PI - 0.08); ctx.fill();
+    ctx.fillStyle = 'rgba(96,58,30,0.6)';
+    ctx.beginPath(); ctx.arc(0, -39.6, 4.2, 0.18, Math.PI - 0.18); ctx.fill();
   } else if (p.charId === 'tiagao') {
     ctx.fillStyle = s.hair;
     ctx.beginPath(); ctx.arc(0, -43, 8.6, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
@@ -1500,6 +1514,25 @@ function drawProjectile(pr) {
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(pr.x, GROUND, 30 + pr.r * 0.3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
     ctx.beginPath(); ctx.arc(pr.x, GROUND, 16, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+  } else if (pr.kind === 'crow') {
+    const flap = Math.sin(Game.time * 12 + (pr.flap || 0));
+    const ang = Math.atan2(pr.vy, pr.vx);
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = pr.color;
+    ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.6, 0, 0, 7); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, 0);
+    ctx.quadraticCurveTo(-6, -8 * flap - 2, -13, -4 * flap);
+    ctx.quadraticCurveTo(-6, 2, -2, 1);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(2, 0);
+    ctx.quadraticCurveTo(6, -8 * flap - 2, 13, -4 * flap);
+    ctx.quadraticCurveTo(6, 2, 2, 1);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffb35a';
+    ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(12, 1.6); ctx.lineTo(6, 2); ctx.closePath(); ctx.fill();
   } else if (pr.kind === 'orb') {
     const g = ctx.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, pr.r * 3.2);
     g.addColorStop(0, '#ffffff');

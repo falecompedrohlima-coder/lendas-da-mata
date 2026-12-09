@@ -556,7 +556,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.3', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.4', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -623,19 +623,22 @@ function drawMenu() {
 }
 
 /* ---------------- lendas: seleção de fases ---------------- */
-function lendasRows() {
-  const rows = [];
-  const h = 46, gap = 4, startY = 88, w = 482, x = 30;
-  for (let i = 0; i < LEVELS.length; i++) {
-    rows.push({ x, y: startY + i * (h + gap), w, h, i });
-  }
-  return rows;
+function lendasNodes() {
+  const pts = [
+    { x: 92,  y: 300 },
+    { x: 178, y: 356 },
+    { x: 270, y: 282 },
+    { x: 366, y: 340 },
+    { x: 462, y: 262 },
+    { x: 566, y: 198 },
+    { x: 664, y: 288 },
+    { x: 758, y: 342 },
+    { x: 858, y: 244 }
+  ];
+  return pts.map((p, i) => ({ x: p.x, y: p.y, r: 16, i }));
 }
-function lendasPanel() { return { x: 526, y: 80, w: 404, h: 420 }; }
-function lendasPlayRect() {
-  const p = lendasPanel();
-  return { x: p.x + 16, y: p.y + 366, w: p.w - 32, h: 44 };
-}
+function lendasPanel() { return { x: 24, y: 446, w: 648, h: 78 }; }
+function lendasPlayRect() { return { x: 700, y: 452, w: 234, h: 60 }; }
 function drawStarsMask(mask, x, y, size) {
   for (let s = 0; s < 3; s++) {
     ctx.save();
@@ -648,22 +651,28 @@ function drawStarsMask(mask, x, y, size) {
 }
 
 function updateLendas() {
-  const rows = lendasRows();
+  const nodes = lendasNodes();
   const n = LEVELS.length;
-  Game.chapterIndex = clamp(Game.chapterIndex || 0, 0, n - 1);
   const unlockedMax = Math.min(saveData.chapter, n - 1);
   const m = Input.mouse;
 
+  Game.chapterIndex = clamp(Game.chapterIndex || 0, 0, n - 1);
+
   if (backActivated()) { AudioSys.uiMove(); enterMenu(); return; }
 
-  for (const r of rows) {
-    if (pointInRect(m.x, m.y, r)) {
-      if (Game.chapterIndex !== r.i) { Game.chapterIndex = r.i; AudioSys.uiMove(); }
+  for (const node of nodes) {
+    if (Math.hypot(m.x - node.x, m.y - node.y) <= node.r + 12) {
+      if (Game.chapterIndex !== node.i) { Game.chapterIndex = node.i; AudioSys.uiMove(); }
       if (m.clicked) { AudioSys.uiMove(); return; }
     }
   }
-  if (Input.hit('ArrowUp') || Input.hit('KeyW')) { Game.chapterIndex = (Game.chapterIndex + n - 1) % n; AudioSys.uiMove(); }
-  if (Input.hit('ArrowDown') || Input.hit('KeyS')) { Game.chapterIndex = (Game.chapterIndex + 1) % n; AudioSys.uiMove(); }
+
+  if (Input.hit('ArrowLeft') || Input.hit('ArrowUp') || Input.hit('KeyA') || Input.hit('KeyW')) {
+    Game.chapterIndex = (Game.chapterIndex + n - 1) % n; AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowRight') || Input.hit('ArrowDown') || Input.hit('KeyD') || Input.hit('KeyS')) {
+    Game.chapterIndex = (Game.chapterIndex + 1) % n; AudioSys.uiMove();
+  }
 
   const start = () => {
     if (Game.chapterIndex <= unlockedMax) { AudioSys.uiSelect(); startChapter(Game.chapterIndex); }
@@ -673,135 +682,501 @@ function updateLendas() {
   if (Input.hit('Enter') || Input.hit('Space') || Input.hit('KeyE')) start();
 }
 
+/* ---------------- lendas: cenario do mapa ---------------- */
+function drawLendasSky(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, 250);
+  g.addColorStop(0, '#050e17');
+  g.addColorStop(0.52, '#0a1d28');
+  g.addColorStop(1, '#12323a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, 260);
+
+  for (let i = 0; i < 48; i++) {
+    const sx = (i * 197 + 23) % W;
+    const sy = 10 + (i * 89) % 130;
+    ctx.globalAlpha = 0.22 + 0.5 * Math.abs(Math.sin(t * 1.2 + i * 0.7));
+    ctx.fillStyle = i % 7 === 0 ? '#cfe8ff' : '#8ea6b4';
+    ctx.fillRect(sx, sy, 1.7, 1.7);
+  }
+  ctx.globalAlpha = 1;
+
+  /* lua */
+  const mx = 836, my = 66, mr = 38;
+  const mg = ctx.createRadialGradient(mx, my, 6, mx, my, mr * 3.2);
+  mg.addColorStop(0, 'rgba(220,238,238,0.26)');
+  mg.addColorStop(0.45, 'rgba(190,215,220,0.10)');
+  mg.addColorStop(1, 'rgba(190,215,220,0)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(mx, my, mr * 3.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e2ebe2';
+  ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(148,168,158,0.22)';
+  ctx.beginPath(); ctx.arc(mx - 11, my - 9, 8, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx + 14, my + 11, 11, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx + 1, my - 19, 5, 0, 7); ctx.fill();
+
+  /* arvore seca na frente da lua */
+  ctx.save();
+  ctx.strokeStyle = '#1a1410';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(884, 172); ctx.lineTo(884, 132); ctx.stroke();
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(884, 150); ctx.lineTo(866, 138); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(884, 144); ctx.lineTo(902, 126); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(884, 158); ctx.lineTo(899, 152); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(866, 138); ctx.lineTo(858, 127); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(902, 126); ctx.lineTo(910, 116); ctx.stroke();
+  ctx.restore();
+}
+
+function drawLendasPines(yBase, color, offset, height) {
+  ctx.fillStyle = color;
+  for (let i = 0; i < 42; i++) {
+    const x = ((i * 53 + offset) % 1040) - 30;
+    const h = height + ((i * 37) % 30);
+    const w = 10 + ((i * 13) % 12);
+    ctx.beginPath();
+    ctx.moveTo(x, yBase);
+    ctx.lineTo(x + w / 2, yBase - h);
+    ctx.lineTo(x + w, yBase);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawLendasGround() {
+  ctx.fillStyle = '#22401f';
+  ctx.beginPath();
+  ctx.moveTo(0, 182);
+  ctx.lineTo(240, 170);
+  ctx.lineTo(520, 152);
+  ctx.lineTo(770, 138);
+  ctx.lineTo(W, 132);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  /* manchas de grama mais clara */
+  ctx.fillStyle = 'rgba(60,102,44,0.45)';
+  const patches = [
+    [60, 250, 90, 26], [190, 220, 130, 30], [340, 300, 120, 26],
+    [470, 210, 110, 24], [610, 260, 140, 28], [720, 210, 120, 24],
+    [300, 400, 160, 30], [560, 390, 150, 28], [140, 420, 120, 24]
+  ];
+  for (const [x, y, w, h] of patches) {
+    ctx.beginPath(); ctx.ellipse(x, y, w, h, -0.08, 0, 7); ctx.fill();
+  }
+
+  /* arbustos */
+  ctx.fillStyle = 'rgba(18,36,16,0.85)';
+  const bushes = [[150, 236], [252, 318], [430, 392], [520, 330], [700, 232], [812, 300]];
+  for (const [x, y] of bushes) {
+    ctx.beginPath(); ctx.ellipse(x, y, 14, 9, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 11, y + 2, 10, 7, 0, 0, 7); ctx.fill();
+  }
+}
+
+function drawLendasCliff(t) {
+  ctx.save();
+  ctx.fillStyle = '#56351f';
+  ctx.beginPath();
+  ctx.moveTo(626, H);
+  ctx.lineTo(668, 396);
+  ctx.lineTo(742, 362);
+  ctx.lineTo(840, 344);
+  ctx.lineTo(W, 336);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#6b4428';
+  ctx.beginPath();
+  ctx.moveTo(626, H);
+  ctx.lineTo(668, 396);
+  ctx.lineTo(742, 362);
+  ctx.lineTo(840, 344);
+  ctx.lineTo(W, 336);
+  ctx.lineTo(W, 352);
+  ctx.lineTo(846, 360);
+  ctx.lineTo(752, 380);
+  ctx.lineTo(690, 418);
+  ctx.lineTo(662, H);
+  ctx.closePath();
+  ctx.fill();
+
+  /* fissuras */
+  ctx.strokeStyle = 'rgba(30,18,10,0.7)';
+  ctx.lineWidth = 2;
+  const cracks = [[706, 430, 726, 480], [790, 400, 812, 470], [868, 388, 860, 452], [660, 470, 700, 520]];
+  for (const [x1, y1, x2, y2] of cracks) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  /* agua */
+  ctx.fillStyle = '#0b2233';
+  ctx.beginPath();
+  ctx.moveTo(700, H);
+  ctx.lineTo(760, 430);
+  ctx.lineTo(880, 404);
+  ctx.lineTo(W, 396);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(140,200,225,0.35)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const yy = 448 + i * 16 + Math.sin(t * 1.6 + i) * 2;
+    ctx.beginPath();
+    ctx.moveTo(742 + i * 12, yy);
+    ctx.quadraticCurveTo(770 + i * 14, yy - 4, 806 + i * 18, yy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function lendasPathPoints() {
+  return [{ x: 54, y: 404 }].concat(lendasNodes());
+}
+
+function drawLendasPath() {
+  const pts = lendasPathPoints();
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 - 9;
+      ctx.quadraticCurveTo(mx, my, b.x, b.y);
+    }
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(26,18,10,0.8)';
+  ctx.lineWidth = 15;
+  trace(); ctx.stroke();
+  ctx.strokeStyle = '#7b5f36';
+  ctx.lineWidth = 9;
+  trace(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(206,176,116,0.45)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 8]);
+  trace(); ctx.stroke();
+  ctx.restore();
+}
+
+function lendasDeadTrees(x, y) {
+  const base = y + 44;
+  ctx.save();
+  ctx.strokeStyle = '#2a2016';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 12, base); ctx.lineTo(x - 12, base - 24); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x - 12, base - 16); ctx.lineTo(x - 22, base - 26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 12, base - 20); ctx.lineTo(x - 4, base - 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 13, base); ctx.lineTo(x + 13, base - 18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 13, base - 12); ctx.lineTo(x + 21, base - 21); ctx.stroke();
+  ctx.fillStyle = '#4a3a22';
+  for (let i = 0; i < 5; i++) ctx.fillRect(x - 18 + i * 8, base - 2 - (i % 2), 6, 2);
+  ctx.restore();
+}
+
+function lendasCave(x, y) {
+  const base = y + 44;
+  ctx.save();
+  ctx.fillStyle = '#3c4348';
+  ctx.beginPath();
+  ctx.moveTo(x - 23, base); ctx.lineTo(x - 16, base - 20);
+  ctx.lineTo(x - 4, base - 27); ctx.lineTo(x + 10, base - 23);
+  ctx.lineTo(x + 21, base); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#0a0d10';
+  ctx.beginPath(); ctx.ellipse(x, base - 6, 9, 8, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#2a3034';
+  ctx.beginPath(); ctx.moveTo(x + 14, base); ctx.lineTo(x + 19, base - 11); ctx.lineTo(x + 25, base); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function lendasMansion(x, y) {
+  const base = y + 44, w = 46, h = 22;
+  ctx.save();
+  ctx.fillStyle = '#6a6250'; ctx.fillRect(x - w / 2, base - h, w, h);
+  ctx.fillStyle = '#4a4436'; ctx.fillRect(x - w / 2 - 4, base - h - 4, w + 8, 5);
+  ctx.fillStyle = '#33302a';
+  ctx.beginPath(); ctx.moveTo(x - w / 2 - 6, base - h - 4); ctx.lineTo(x, base - h - 15); ctx.lineTo(x + w / 2 + 6, base - h - 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8c96a';
+  ctx.fillRect(x - 15, base - h + 6, 6, 7);
+  ctx.fillRect(x + 9, base - h + 6, 6, 7);
+  ctx.fillStyle = '#241f18'; ctx.fillRect(x - 3, base - 10, 6, 10);
+  ctx.restore();
+}
+
+function lendasWitchHut(x, y) {
+  const base = y + 44;
+  ctx.save();
+  ctx.fillStyle = '#4a3a30';
+  ctx.beginPath();
+  ctx.moveTo(x - 16, base); ctx.lineTo(x - 14, base - 18);
+  ctx.lineTo(x + 12, base - 18); ctx.lineTo(x + 15, base); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2c211c';
+  ctx.beginPath(); ctx.moveTo(x - 20, base - 18); ctx.lineTo(x - 1, base - 33); ctx.lineTo(x + 18, base - 18); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b479e0';
+  ctx.fillRect(x - 6, base - 13, 6, 6);
+  ctx.restore();
+}
+
+function lendasRitual(x, y, t) {
+  const base = y + 44;
+  ctx.save();
+  ctx.fillStyle = '#241a16';
+  ctx.beginPath(); ctx.ellipse(x, base - 6, 24, 8, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(190,60,40,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(x, base - 6, 15, 5, 0, 0, 7); ctx.stroke();
+  const fl = 0.6 + 0.4 * Math.sin(t * 6);
+  ctx.fillStyle = 'rgba(240,90,40,' + fl + ')';
+  for (let i = 0; i < 3; i++) {
+    const cx = x - 18 + i * 18;
+    ctx.fillRect(cx - 1, base - 12, 2, 5);
+    ctx.beginPath(); ctx.ellipse(cx, base - 14, 1.6, 3.2, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function lendasHospital(x, y) {
+  const base = y + 44, w = 52, h = 26;
+  ctx.save();
+  ctx.fillStyle = '#5c6268'; ctx.fillRect(x - w / 2, base - h, w, h);
+  ctx.fillStyle = '#44494e'; ctx.fillRect(x - w / 2, base - h, w, 4);
+  ctx.fillStyle = '#2a2e32';
+  for (let i = 0; i < 4; i++) ctx.fillRect(x - 20 + i * 11, base - h + 9, 6, 6);
+  ctx.fillStyle = '#b9c0c6'; ctx.fillRect(x - 2, base - h - 9, 4, 10); ctx.fillRect(x - 5, base - h - 6, 10, 4);
+  ctx.fillStyle = '#e8c96a'; ctx.fillRect(x - 20, base - h + 19, 5, 4);
+  ctx.restore();
+}
+
+function lendasSatanic(x, y, t) {
+  const base = y + 44;
+  ctx.save();
+  ctx.fillStyle = '#3a2420'; ctx.fillRect(x - 14, base - 16, 28, 16);
+  ctx.fillStyle = '#241414';
+  ctx.beginPath(); ctx.moveTo(x - 18, base - 16); ctx.lineTo(x, base - 28); ctx.lineTo(x + 18, base - 16); ctx.closePath(); ctx.fill();
+  const fl = 0.5 + 0.5 * Math.sin(t * 5);
+  ctx.fillStyle = 'rgba(226,70,40,' + (0.5 + fl * 0.4) + ')';
+  ctx.fillRect(x - 8, base - 11, 5, 5);
+  ctx.fillRect(x + 4, base - 11, 5, 5);
+  ctx.fillStyle = 'rgba(120,40,30,0.45)';
+  ctx.beginPath(); ctx.ellipse(x, base, 20, 6, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function lendasCorn(x, y) {
+  const base = y + 44;
+  ctx.save();
+  ctx.strokeStyle = '#7d7a2c';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const cx = x - 22 + i * 11;
+    ctx.beginPath(); ctx.moveTo(cx, base); ctx.lineTo(cx, base - 18); ctx.stroke();
+    ctx.fillStyle = '#a89a3a';
+    ctx.beginPath(); ctx.ellipse(cx, base - 20, 3, 5, 0, 0, 7); ctx.fill();
+  }
+  /* espantalho */
+  ctx.strokeStyle = '#4a3a24'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + 14, base); ctx.lineTo(x + 14, base - 22); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 3, base - 16); ctx.lineTo(x + 25, base - 16); ctx.stroke();
+  ctx.fillStyle = '#8a7a4a';
+  ctx.beginPath(); ctx.arc(x + 14, base - 26, 4, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2c2418';
+  ctx.beginPath(); ctx.moveTo(x + 8, base - 28); ctx.lineTo(x + 20, base - 28); ctx.lineTo(x + 14, base - 34); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function lendasGoldCave(x, y, t) {
+  const base = y + 44;
+  ctx.save();
+  ctx.fillStyle = '#4a4038';
+  ctx.beginPath();
+  ctx.moveTo(x - 22, base); ctx.lineTo(x - 14, base - 20);
+  ctx.lineTo(x + 2, base - 26); ctx.lineTo(x + 18, base - 18);
+  ctx.lineTo(x + 22, base); ctx.closePath(); ctx.fill();
+  const pulse = 0.55 + 0.45 * Math.sin(t * 2.2);
+  const gg = ctx.createRadialGradient(x, base - 8, 2, x, base - 8, 28);
+  gg.addColorStop(0, 'rgba(255,210,90,' + (0.55 * pulse) + ')');
+  gg.addColorStop(1, 'rgba(255,170,40,0)');
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.arc(x, base - 8, 28, 0, 7); ctx.fill();
+  ctx.fillStyle = '#120d08';
+  ctx.beginPath(); ctx.ellipse(x, base - 5, 9, 9, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = 'rgba(255,214,110,' + (0.7 * pulse) + ')';
+  ctx.fillRect(x - 4, base - 10, 3, 3);
+  ctx.fillRect(x + 3, base - 7, 2, 2);
+  ctx.restore();
+}
+
+function drawLendasCampfire(x, y, t) {
+  const f = 0.5 + 0.5 * Math.sin(t * 6.5);
+  const g = ctx.createRadialGradient(x, y - 6, 2, x, y - 6, 62);
+  g.addColorStop(0, 'rgba(255,180,70,0.30)');
+  g.addColorStop(1, 'rgba(255,120,20,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y - 6, 62, 0, 7); ctx.fill();
+
+  ctx.strokeStyle = '#3a2412';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x - 12, y + 2); ctx.lineTo(x + 12, y - 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 10, y - 3); ctx.lineTo(x + 11, y + 3); ctx.stroke();
+
+  ctx.fillStyle = '#ff8a2a';
+  ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.quadraticCurveTo(x, y - 20 - f * 7, x + 7, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd25a';
+  ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.quadraticCurveTo(x, y - 12 - f * 4, x + 3, y); ctx.closePath(); ctx.fill();
+}
+
+function drawLendasScenery(t) {
+  lendasDeadTrees(92, 300);
+  lendasCave(178, 356);
+  lendasMansion(270, 282);
+  lendasWitchHut(366, 340);
+  lendasRitual(462, 262, t);
+  lendasHospital(566, 198);
+  lendasSatanic(664, 288, t);
+  lendasCorn(758, 342);
+  lendasGoldCave(858, 244, t);
+  drawLendasCampfire(54, 404, t);
+}
+
+function drawLendaNode(nd, unlockedMax, sel, t) {
+  const level = LEVELS[nd.i];
+  const locked = nd.i > unlockedMax;
+  const done = nd.i < saveData.chapter;
+  const isSel = nd.i === sel;
+  const x = nd.x, y = nd.y;
+  const name = level ? level.name.toUpperCase() : '???';
+
+  ctx.save();
+  ctx.font = 'bold 9px ' + UI.pixelFont;
+  const tw = ctx.measureText(name).width;
+  ctx.restore();
+  const lw = Math.max(58, tw + 14);
+  drawPanelBox(x - lw / 2, y - 45, lw, 16, {
+    radius: 2,
+    bg: isSel ? 'rgba(58,46,18,0.94)' : 'rgba(7,11,14,0.82)',
+    border: isSel ? '#e8c96a' : 'rgba(110,120,124,0.36)',
+    rivets: false
+  });
+  drawText(name, x, y - 33, 9, locked ? '#8e969c' : (isSel ? '#ffe9a8' : '#e6ecec'),
+    'center', UI.pixelFont, 'bold');
+
+  if (isSel) {
+    ctx.save();
+    ctx.globalAlpha = 0.32 + 0.24 * Math.sin(t * 4);
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, nd.r + 7, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.ellipse(x, y + nd.r + 3, nd.r * 0.9, 5, 0, 0, 7); ctx.fill();
+  const bg = ctx.createRadialGradient(x - 4, y - 5, 2, x, y, nd.r);
+  bg.addColorStop(0, locked ? '#333a40' : (isSel ? '#fff2bc' : (done ? '#4f7a40' : '#5a4f2c')));
+  bg.addColorStop(1, locked ? '#20262b' : (isSel ? '#e8c96a' : (done ? '#31502c' : '#3d3620')));
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(x, y, nd.r, 0, 7); ctx.fill();
+  ctx.strokeStyle = locked ? '#5a6167' : (isSel ? '#fff0b0' : (done ? '#8fd06a' : '#c9a850'));
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, nd.r, 0, 7); ctx.stroke();
+  ctx.restore();
+
+  if (locked) {
+    ctx.save();
+    ctx.fillStyle = '#828a90';
+    ctx.fillRect(x - 4, y - 1, 8, 6);
+    ctx.strokeStyle = '#828a90';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(x, y - 2, 3, Math.PI, 0); ctx.stroke();
+    ctx.restore();
+  } else {
+    const num = (nd.i + 1 < 10 ? '0' : '') + (nd.i + 1);
+    drawText(num, x, y + 4, 11, isSel ? '#2a2410' : (done ? '#eaffdc' : '#ffe6a8'),
+      'center', UI.pixelFont, 'bold');
+  }
+}
+
 function drawLendas() {
   const t = Game.time;
-  drawBackdrop('witch', t * 6, t);
-  drawVignette(0.8);
-  Tex.filmGrain(t, 0.05);
-  drawBackButton();
-  drawText('LENDAS', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
-  drawText('Escolha um episódio. Cada criatura guarda sua própria história.', 140, 58, 11, 'rgba(190,180,160,0.55)', 'left');
-  drawWallet(W - 24, 18);
-
-  const rows = lendasRows();
-  const unlockedMax = Math.min(saveData.chapter, LEVELS.length - 1);
-  const sel = clamp((Number(Game.chapterIndex) || 0), 0, LEVELS.length - 1);
+  const n = LEVELS.length;
+  const unlockedMax = Math.min(saveData.chapter, n - 1);
+  const sel = clamp((Number(Game.chapterIndex) || 0), 0, n - 1);
   Game.chapterIndex = sel;
-  for (const r of rows) {
-    const lvl = LEVELS[r.i];
-    const locked = r.i > unlockedMax;
-    const isSel = r.i === sel;
-    const done = r.i < saveData.chapter;
-    drawPanelBox(r.x, r.y, r.w, r.h, {
-      radius: 2,
-      bg: isSel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)',
-      border: isSel ? '#e8c96a' : '#707880',
-      rivets: false
-    });
-    if (isSel) {
-      ctx.save();
-      ctx.fillStyle = '#ffbf3a';
-      ctx.fillRect(r.x + 4, r.y + 8, 3, r.h - 16);
-      ctx.restore();
-    }
 
-    const num = (r.i + 1 < 10 ? '0' : '') + (r.i + 1);
-    drawText(num, r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
-    drawText(locked ? '???  -  LENDA OCULTA' : lvl.name.toUpperCase(), r.x + 66, r.y + 27, 14, locked ? '#8a9098' : '#f2f2ea', 'left', UI.pixelFont, 'bold');
-    if (!locked) {
-      drawText(lvl.objective, r.x + 66, r.y + 46, 10, '#aab0b8', 'left', UI.pixelFont);
-      drawStarsMask(saveData.stars[lvl.id] || 0, r.x + r.w - 106, r.y + 25, 8);
-      drawText(done ? 'CONCLUÍDO' : 'DISPONÍVEL', r.x + r.w - 22, r.y + 50, 9, done ? '#9fd36a' : '#ffe08a', 'right', UI.pixelFont, 'bold');
-    } else {
-      drawText('Termine o episódio anterior para revelar.', r.x + 66, r.y + 46, 10, '#7c828a', 'left', UI.pixelFont);
-    }
-    if (isSel) drawText('>', r.x + 10, r.y + 32, 12, '#ffe08a', 'left', UI.pixelFont, 'bold');
-  }
+  drawLendasSky(t);
+  drawLendasPines(196, '#0c1a13', 0, 32);
+  drawLendasPines(206, '#13251a', 27, 22);
+  drawLendasGround();
+  drawLendasScenery(t);
+  drawLendasCliff(t);
+  drawLendasPath();
+  for (const nd of lendasNodes()) drawLendaNode(nd, unlockedMax, sel, t);
+
+  drawVignette(0.38);
+
+  /* faixa do titulo */
+  const bw = 430, bx = (W - bw) / 2, by = 12, bh = 42;
+  drawPanelBox(bx, by, bw, bh, {
+    radius: 3, bg: 'rgba(5,9,14,0.82)',
+    border: 'rgba(120,190,200,0.35)', rivets: false
+  });
+  drawText('Embarque nessa aventura aterrorizante!', W / 2, by + 27, 14,
+    '#ecfbff', 'center', UI.pixelFont, 'bold');
+
+  drawBackButton();
+  drawWallet(W - 24, 18);
+  drawText('LENDAS', 18, 70, 11, 'rgba(200,215,220,0.55)', 'left', UI.pixelFont, 'bold');
 
   /* painel da lenda selecionada */
   const p = lendasPanel();
   const lvl = LEVELS[sel] || LEVELS[0];
   const locked = sel > unlockedMax;
   const done = sel < saveData.chapter;
-  drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawPanelBox(p.x, p.y, p.w, p.h, { radius: 4, bg: 'rgba(8,11,15,0.86)', border: 'rgba(120,128,132,0.45)' });
 
-  drawText('LENDA ' + (sel + 1) + ' DE ' + LEVELS.length, p.x + 20, p.y + 28, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  drawText('LENDA ' + (sel + 1) + ' DE ' + n, p.x + 18, p.y + 18, 9, '#ffd27a', 'left', UI.pixelFont, 'bold');
+  drawText(lvl ? lvl.name.toUpperCase() : '???', p.x + 18, p.y + 40, 15,
+    locked ? '#9aa1a7' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
+
   const bossName = (lvl && lvl.boss && lvl.boss.name) ? lvl.boss.name : '???';
-  drawText(locked ? '???' : bossName.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? 'Criatura desconhecida' : lvl.name, p.x + 20, p.y + 78, 11, locked ? '#7c828a' : '#b8c0c8', 'left', UI.pixelFont);
+  drawText(locked ? 'Criatura desconhecida' : bossName, p.x + 18, p.y + 58, 10,
+    locked ? '#7c828a' : '#b8c0c8', 'left', UI.pixelFont);
 
-  /* sigilo da criatura */
-  const sx = p.x + p.w - 54, sy = p.y + 56, sr = 30;
-  ctx.save();
-  ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.clip();
-  const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
-  sg.addColorStop(0, locked ? '#16161a' : '#241a12');
-  sg.addColorStop(1, '#06070a');
-  ctx.fillStyle = sg; ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
-  if (!locked) {
-    const eye = lvl.boss.eyes || '#e0a43c';
-    for (const s of [-1, 1]) {
-      const ex = sx + s * 10;
-      const eg = ctx.createRadialGradient(ex, sy, 1, ex, sy, 14);
-      eg.addColorStop(0, eye);
-      eg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = eg;
-      ctx.beginPath(); ctx.arc(ex, sy, 14, 0, 7); ctx.fill();
-      ctx.fillStyle = eye;
-      ctx.beginPath(); ctx.ellipse(ex, sy, 6, 2.4, s * 0.18, 0, 7); ctx.fill();
-      ctx.fillStyle = '#120c08';
-      ctx.beginPath(); ctx.arc(ex, sy, 1.6, 0, 7); ctx.fill();
-    }
-  } else {
-    drawText('?', sx, sy + 10, 34, 'rgba(140,132,118,0.5)', 'center', UI.serif, 'bold');
-  }
-  ctx.restore();
-  ctx.save();
-  ctx.strokeStyle = locked ? 'rgba(120,112,100,0.3)' : 'rgba(232,201,106,0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
-  ctx.strokeStyle = '#4a5058';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(p.x + 16, p.y + 92); ctx.lineTo(p.x + p.w - 16, p.y + 92); ctx.stroke();
-  ctx.restore();
-
-  const legend = locked
-    ? 'A mata guarda esta lenda. Termine o episódio anterior para revelar a criatura e sua história.'
-    : lvl.legend;
-  drawText('A LENDA', p.x + 20, p.y + 116, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  let ly = p.y + 136;
-  for (const ln of wrapText(legend, p.w - 40, '12px ' + UI.pixelFont)) {
-    drawText(ln, p.x + 20, ly, 12, '#d8dde2', 'left', UI.pixelFont);
-    ly += 17;
-  }
-
-  drawText('MISSÃO', p.x + 20, p.y + 220, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  ly = p.y + 240;
-  for (const ln of wrapText(locked ? 'Sobreviva e liberte os caçadores perdidos.' : lvl.objective, p.w - 40, '11px ' + UI.pixelFont)) {
-    drawText(ln, p.x + 20, ly, 11, '#b8c0c8', 'left', UI.pixelFont);
-    ly += 16;
-  }
-
-  const rescueChar = lvl.rescue ? CHARACTERS[lvl.rescue] : null;
-  drawText('RESGATE', p.x + 20, p.y + 292, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? '???' : (rescueChar ? rescueChar.name : 'Nenhum (sobreviva!)'), p.x + 20, p.y + 312, 13, locked ? '#8a9098' : (rescueChar ? rescueChar.color : '#b8c0c8'), 'left', UI.pixelFont, 'bold');
   const mask = saveData.stars[lvl.id] || 0;
-  drawText('ESTRELAS  ' + bitCount(mask) + '/3', p.x + p.w - 20, p.y + 292, 10, '#ffd27a', 'right', UI.pixelFont, 'bold');
-  drawStarsMask(mask, p.x + p.w - 90, p.y + 312, 9);
+  drawText('ESTRELAS ' + bitCount(mask) + '/3', p.x + p.w - 18, p.y + 22, 9, '#ffd27a', 'right', UI.pixelFont, 'bold');
+  drawStarsMask(mask, p.x + p.w - 86, p.y + 40, 8);
 
-  const status = locked ? 'BLOQUEADA' : done ? 'CONCLUÍDA' : 'DISPONÍVEL';
-  drawText(status, p.x + 20, p.y + 354, 10, locked ? '#8a9098' : done ? '#9fd36a' : '#ffe08a', 'left', UI.pixelFont, 'bold');
+  const status = locked ? 'BLOQUEADA' : done ? 'CONCLUIDA' : 'DISPONIVEL';
+  drawText(status, p.x + 18, p.y + 72, 9, locked ? '#8a9098' : done ? '#9fd36a' : '#ffe08a', 'left', UI.pixelFont, 'bold');
 
   const btn = lendasPlayRect();
-  drawPanelBox(btn.x, btn.y, btn.w, btn.h, { radius: 2, bg: locked ? '#1a1d20' : '#3a3320', border: locked ? '#646a72' : '#e8c96a', rivets: false });
-  drawText(locked ? 'BLOQUEADA' : done ? 'JOGAR DE NOVO' : 'JOGAR', btn.x + btn.w / 2, btn.y + 28,
-    14, locked ? '#8a9098' : '#fff0c8', 'center', UI.pixelFont, 'bold');
+  drawPanelBox(btn.x, btn.y, btn.w, btn.h, {
+    radius: 4,
+    bg: locked ? '#1a1d20' : '#3a3320',
+    border: locked ? '#646a72' : '#e8c96a',
+    rivets: false
+  });
+  drawText(locked ? 'BLOQUEADA' : done ? 'JOGAR DE NOVO' : 'JOGAR',
+    btn.x + btn.w / 2, btn.y + 37, 14, locked ? '#8a9098' : '#fff0c8',
+    'center', UI.pixelFont, 'bold');
 
-  drawText(Input.touchMode ? 'toque em uma lenda  •  JOGAR para começar' : '↑ ↓ escolher  •  ENTER jogar  •  ESC voltar',
-    W / 2, 524, 11, 'rgba(170,162,145,0.55)', 'center');
+  drawText(Input.touchMode
+      ? 'toque em uma lenda  ·  toque em JOGAR para comecar'
+      : 'setas escolhem  ·  ENTER jogar  ·  ESC voltar',
+    W / 2, 532, 10, 'rgba(210,214,210,0.55)', 'center');
   drawPointer();
 }
 

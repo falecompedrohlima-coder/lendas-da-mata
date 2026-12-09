@@ -14,10 +14,13 @@ function spawnBoss() {
     attacks: cfg.attacks.slice(),
     palette: cfg.palette, eyes: cfg.eyes,
     floating: !!cfg.floating,
+    fly: !!cfg.fly,
     t: 0, intro: 1.8, hitFlash: 0,
     action: null, actionTimer: 1.5, lastAttack: null,
     dir: -1, enraged: false, dead: false, deadT: 0,
-    dy: 0, dvy: 0, bob: 0, alpha: 1
+    dy: 0, dvy: 0, bob: 0, alpha: 1,
+    ghostly: def.id === 'hospital',
+    ghostVisible: true, ghostT: 2.2, diving: false
   };
   Game.bossActive = true;
   Game.banner = { title: cfg.name, sub: 'CHEFE DA FASE', t: 3.4, danger: true };
@@ -34,7 +37,8 @@ function spawnBoss() {
 
 /* posição visual do chefe (o corpo flutuante da Bruxa fica acima do pé lógico) */
 function bossVisualY(b) {
-  return b.y + b.dy - (b.floating ? 26 + Math.sin(b.bob) * 10 : 0);
+  if (b.fly) return b.y + b.dy - (b.diving ? 6 : 158 + Math.sin(b.bob) * 14);
+  return b.y + b.dy - (b.floating ? (b.diving ? 4 : 26 + Math.sin(b.bob) * 10) : 0);
 }
 
 function updateBoss(dt) {
@@ -45,6 +49,24 @@ function updateBoss(dt) {
   b.hitFlash = Math.max(0, b.hitFlash - dt);
   if (b.dead) { b.deadT += dt; return; }
   if (b.intro > 0) { b.intro -= dt; if (b.intro <= 0) AudioSys.roar(); return; }
+
+  /* Fantasma do hospital: alterna entre intangible (atravessa o cenário)
+     e visível (único momento em que pode ser ferido). */
+  if (b.ghostly) {
+    b.ghostT -= dt;
+    if (b.ghostT <= 0) {
+      b.ghostVisible = !b.ghostVisible;
+      b.ghostT = b.ghostVisible ? 2.0 : 2.8;
+      if (b.ghostVisible) {
+        spawnBurst(b.x, bossVisualY(b) - b.h / 2, 18, b.eyes, { max: 220, lifeMax: 0.5 });
+        AudioSys.blink();
+      }
+    }
+    if (!b.action || b.action.name !== 'blink') {
+      const target = b.ghostVisible ? 1 : 0.22;
+      b.alpha = approach(b.alpha, target, dt * 3.2);
+    }
+  }
 
   const p = Game.player;
   if (!p) return;
@@ -68,6 +90,7 @@ function updateBoss(dt) {
   if (b.action) {
     runBossAction(b, dt);
     if (b.action && b.action.t > b.action.dur) {
+      b.diving = false;
       b.action = null;
       b.actionTimer = b.enraged ? 0.9 : 1.25;
     }
@@ -93,7 +116,8 @@ function pickBossAction(b) {
   const durs = {
     spikes: 1.7, dash: 1.6, summon: 1.3, ring: 1.5, orbs: 1.7,
     blink: 1.7, rain: 2.5, pillars: 1.9, wave: 1.7, leap: 2.1,
-    claw: 1.1, lunge: 1.2, slam: 1.4, charge: 1.35, pounce: 1.9
+    claw: 1.1, lunge: 1.2, slam: 1.4, charge: 1.35, pounce: 1.9,
+    shoot: 1.8, dive: 2.5, crows: 1.7
   };
   b.action = { name, t: 0, dur: durs[name] || 1.6, fired: false, fired2: false, spawnT: 0, landed: false, jumping: false };
 }
@@ -247,8 +271,11 @@ function runBossAction(b, dt) {
       if (!a.fired && a.t > 0.35) {
         a.fired = true;
         b.dir = sign(px - b.x) || b.dir;
-        const reach = b.w * 0.72;
-        const box = { x: b.x + b.dir * reach - 34, y: b.y - b.h + 18, w: 68, h: b.h - 20 };
+        let reachF = 0.72, boxW = 68;
+        if (b.name && b.name.indexOf('Espantalho') >= 0) { reachF = 1.35; boxW = 118; }
+        else if (b.name && b.name.indexOf('Corpo Seco') >= 0) { reachF = 0.98; boxW = 90; }
+        const reach = b.w * reachF;
+        const box = { x: b.x + b.dir * reach - boxW / 2, y: b.y - b.h + 18, w: boxW, h: b.h - 20 };
         if (overlap(box, p.box())) hurtPlayer(18, b.x);
         spawnBurst(b.x + b.dir * (b.w * 0.45), b.y - b.h * 0.45, 8, '#cfc7b8', { max: 160, lifeMax: 0.35, grav: 500 });
         AudioSys.dash();
@@ -303,6 +330,61 @@ function runBossAction(b, dt) {
       }
       break;
 
+    case 'shoot':
+      if (a.shotIdx == null) a.shotIdx = 0;
+      if (a.shotIdx === 0 && a.t > 0.4) {
+        b.dir = sign(px - b.x) || b.dir;
+        a.shotIdx = 1;
+      }
+      if (a.shotIdx >= 1 && a.shotIdx <= 3 && a.t > 0.4 + a.shotIdx * 0.22) {
+        const ang = Math.atan2((p.y + p.h * 0.4) - (bossVisualY(b) - b.h * 0.62), px - b.x);
+        spawnBullet(b.x + b.dir * (b.w * 0.3), bossVisualY(b) - b.h * 0.62, ang + rnd(-0.035, 0.035), 780, 11, false, {
+          kind: 'bullet', r: 3.2, color: '#ffd27a', life: 1.6
+        });
+        spawnBurst(b.x + b.dir * (b.w * 0.42), bossVisualY(b) - b.h * 0.62, 5, '#ffe6a2', { max: 120, lifeMax: 0.22 });
+        AudioSys.shoot();
+        a.shotIdx++;
+      }
+      /* depois dos tiros ele recarrega: janela ideal para contra-atacar */
+      break;
+
+    case 'dive':
+      if (!a.fired && a.t > 0.5) {
+        a.fired = true;
+        b.dashDir = sign(px - b.x) || -1;
+        b.dir = b.dashDir;
+        b.diving = true;
+        for (let i = -1; i <= 1; i++) {
+          spawnBullet(b.x, bossVisualY(b) - b.h * 0.3, Math.PI / 2 + i * 0.35, 240, 10, false, {
+            kind: 'orb', r: 6, color: b.eyes, life: 2.2
+          });
+        }
+        AudioSys.dash();
+      }
+      if (b.diving) {
+        b.x += b.dashDir * 640 * dt;
+        b.x = clamp(b.x, b.minX, b.maxX);
+        const box = { x: b.x - b.w * 0.45, y: bossVisualY(b) - b.h, w: b.w * 0.9, h: b.h };
+        if (overlap(box, p.box())) hurtPlayer(18, b.x);
+      }
+      if (a.t > 1.55) b.diving = false;
+      break;
+
+    case 'crows':
+      if (!a.fired && a.t > 0.45) {
+        a.fired = true;
+        for (let i = -1; i <= 1; i++) {
+          const sx = b.x + i * 58;
+          const sy = bossVisualY(b) - b.h * 0.72 - Math.abs(i) * 16;
+          const ang = Math.atan2((p.y + p.h * 0.4) - sy, px - sx) + i * 0.1;
+          spawnBullet(sx, sy, ang, 350, 12, false, {
+            kind: 'crow', r: 7, color: '#241a2a', life: 2.8, flap: rnd(0, 6)
+          });
+        }
+        AudioSys.cast();
+      }
+      break;
+
     case 'pounce':
       if (!a.fired && a.t > 0.45) {
         a.fired = true;
@@ -334,6 +416,8 @@ function runBossAction(b, dt) {
 function damageBoss(dmg) {
   const b = Game.boss;
   if (!b || b.dead) return;
+  /* o Fantasma só pode ser ferido quando está totalmente visível */
+  if (b.ghostly && b.alpha < 0.85) return;
   b.hp = Math.max(0, b.hp - dmg);
   b.hitFlash = 0.1;
   Game.hitStop = Math.max(Game.hitStop || 0, 0.03);
@@ -343,6 +427,7 @@ function damageBoss(dmg) {
   if (b.hp <= 0) {
     b.dead = true;
     b.action = null;
+    b.diving = false;
     b.deadT = 0;
     AudioSys.bossDie();
     AudioSys.droneStop();
@@ -363,7 +448,8 @@ function drawBoss() {
   if (!b) return;
   const theme = Game.levelDef.theme;
   let y = b.y + b.dy;
-  if (b.floating) y -= 26 + Math.sin(b.bob) * 10;
+  if (b.fly) y -= b.diving ? 6 : 158 + Math.sin(b.bob) * 14;
+  else if (b.floating) y -= b.diving ? 4 : 26 + Math.sin(b.bob) * 10;
   const alpha = b.alpha;
   const flash = b.hitFlash > 0;
 
@@ -386,7 +472,7 @@ function drawBoss() {
   else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
   else drawBossOuro(b, y, flash);
 
-  if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave'].indexOf(b.action.name) !== -1)) {
+  if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
     ctx.globalAlpha *= 0.8;
     const g = ctx.createRadialGradient(b.x, y - b.h * 0.6, 4, b.x, y - b.h * 0.6, b.w);
@@ -413,184 +499,502 @@ function bossEye(b, x, y, r, flash, alpha = 1) {
 }
 
 function drawBossCorpo(b, y, flash) {
-  // Humanoide alto, esquelético e cadavérico, macacão velho rasgado (sem camisa)
-  const bone = flash ? '#ffffff' : '#b7b0a4';
-  const bone2 = flash ? '#ffffff' : '#8f887f';
-  const skin = flash ? '#ffffff' : '#8a8f8a';
-  const cloth = flash ? '#ffffff' : '#5a5646';
-  const cloth2 = flash ? '#ffffff' : '#3f3d33';
+  /* O Corpo Seco: cadaver alto, pele cinza-esverdeada, macacao azul-escuro,
+     bracos muito longos e rosto encovado (referencia da fase 1). */
+  const skin = flash ? '#ffffff' : '#97a596';
+  const skinHi = flash ? '#ffffff' : '#b9c6b5';
+  const skinSh = flash ? '#ffffff' : '#6b7a6c';
+  const dead = flash ? '#ffffff' : '#cdd3c4';
+  const deadSh = flash ? '#ffffff' : '#9aa794';
+  const jeans = flash ? '#ffffff' : '#3b4059';
+  const jeansDark = flash ? '#ffffff' : '#272a3d';
+  const strap = flash ? '#ffffff' : '#31344a';
+
+  const speed = (b.action && b.action.name === 'lunge') ? 9 : 3.2;
+  const step = Math.sin(b.t * speed);
+  const sway = Math.sin(b.t * 1.25) * 2.4;
+  const claw = !!(b.action && b.action.name === 'claw' && b.action.t > 0.2 && b.action.t < 0.7);
+
   ctx.save();
   ctx.translate(b.x, y);
-  const sway = Math.sin(b.t * 1.6) * 2;
-  const step = Math.sin(b.t * (b.action && b.action.name === 'lunge' ? 10 : 4)) * 4;
+  ctx.rotate(Math.sin(b.t * 0.9) * 0.015);
 
-  // pernas (macacão)
+  /* pernas compridas dentro do macacao */
   for (const s of [-1, 1]) {
-    const lift = s > 0 ? step : -step;
-    ctx.fillStyle = cloth;
-    ctx.fillRect(s * 16 - 12, -52 + lift * 0.2, 18, 52 - lift * 0.2);
-    ctx.fillStyle = cloth2;
-    ctx.fillRect(s * 16 - 12, -18, 18, 6); // remendo/rasgo
-    // pés ossudos
-    ctx.fillStyle = bone2;
-    ctx.fillRect(s * 16 - 14, -4, 24, 6);
+    const lift = Math.max(0, s > 0 ? step * 7 : -step * 7);
+    const hx = s * 11;
+    ctx.fillStyle = s < 0 ? jeansDark : jeans;
+    ctx.beginPath();
+    ctx.moveTo(hx - 9, -76);
+    ctx.lineTo(hx + 9, -76);
+    ctx.lineTo(hx + 10, -20 + lift);
+    ctx.lineTo(hx - 10, -20 + lift);
+    ctx.closePath();
+    ctx.fill();
+    /* barra dobrada */
+    ctx.fillStyle = jeansDark;
+    ctx.fillRect(hx - 10, -24 + lift, 20, 5);
+    /* canela e pe descalco */
+    ctx.fillStyle = skinSh;
+    ctx.fillRect(hx - 7, -17 + lift, 14, 13);
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(hx + s * 4, -2 + lift, 12, 4.6, 0, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = deadSh;
+    for (let tdx = 0; tdx < 3; tdx++) {
+      ctx.fillRect(hx + s * 4 + (tdx - 1) * 5 + (s > 0 ? 4 : -8), -3 + lift, 3, 3);
+    }
+    /* vinco da calca */
+    ctx.strokeStyle = 'rgba(12,14,22,0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(hx, -70);
+    ctx.lineTo(hx + (s > 0 ? 1 : -1), -30 + lift);
+    ctx.stroke();
   }
-  // alças do macacão rasgado
-  ctx.strokeStyle = cloth2; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(-14, -98); ctx.lineTo(-20, -52); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(14, -98); ctx.lineTo(20, -52); ctx.stroke();
 
-  // torso esquelético (pele acinzentada esticada)
+  /* cintura do macacao */
+  ctx.fillStyle = jeans;
+  ctx.fillRect(-24, -84, 48, 16);
+  ctx.fillStyle = jeansDark;
+  ctx.fillRect(-24, -72, 48, 4);
+
+  /* torso esqueletico, pele esticada e manchada */
   const torso = () => {
     ctx.beginPath();
-    ctx.moveTo(-26, -50);
-    ctx.quadraticCurveTo(-30, -92, -18, -122);
-    ctx.lineTo(18, -122);
-    ctx.quadraticCurveTo(30, -92, 26, -50);
+    ctx.moveTo(-22, -78);
+    ctx.quadraticCurveTo(-26, -104, -19, -124);
+    ctx.lineTo(19, -124);
+    ctx.quadraticCurveTo(26, -104, 22, -78);
     ctx.closePath();
   };
-  ctx.fillStyle = skin; torso(); ctx.fill();
-  ctx.save(); torso(); ctx.clip();
-  ctx.strokeStyle = 'rgba(30,30,30,0.35)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-24, -112 + i*12); ctx.lineTo(24, -112 + i*12); ctx.stroke(); }
-  // costelas
-  ctx.strokeStyle = 'rgba(220,215,205,0.22)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, -104 + i*11, 14 - i*1.2, 0.2*Math.PI, 0.8*Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -104 + i*11, 14 - i*1.2, 1.2*Math.PI, 1.8*Math.PI); ctx.stroke(); }
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(20,20,20,0.45)'; ctx.lineWidth = 1.5; torso(); ctx.stroke();
+  ctx.fillStyle = skin;
+  torso();
+  ctx.fill();
 
-  // braços longos cadavéricos
+  ctx.save();
+  torso();
+  ctx.clip();
+  const tg = ctx.createLinearGradient(-22, 0, 22, 0);
+  tg.addColorStop(0, 'rgba(20,26,22,0.45)');
+  tg.addColorStop(0.45, 'rgba(0,0,0,0)');
+  tg.addColorStop(1, 'rgba(210,230,205,0.16)');
+  ctx.fillStyle = tg;
+  ctx.fillRect(-30, -130, 60, 60);
+  /* costelas */
+  ctx.strokeStyle = 'rgba(58,70,58,0.55)';
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < 4; i++) {
+    const ry = -116 + i * 10;
+    ctx.beginPath(); ctx.arc(0, ry, 15 - i * 1.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, ry, 15 - i * 1.4, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(220,232,216,0.25)';
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 4; i++) {
+    const ry = -117 + i * 10;
+    ctx.beginPath(); ctx.arc(0, ry, 15 - i * 1.4, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  }
+  /* manchas de decomposicao */
+  const spots = [[-10, -110, 6, 4], [7, -101, 5, 3], [-4, -90, 7, 3], [12, -84, 4, 3], [-14, -86, 4, 2]];
+  for (const sp of spots) {
+    ctx.fillStyle = 'rgba(88,104,82,0.4)';
+    ctx.beginPath(); ctx.ellipse(sp[0], sp[1], sp[2], sp[3], 0.3, 0, 7); ctx.fill();
+  }
+  /* esterno */
+  ctx.strokeStyle = 'rgba(60,70,58,0.4)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(0, -84); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(20,26,20,0.45)';
+  ctx.lineWidth = 1.6;
+  torso();
+  ctx.stroke();
+
+  /* alcas do macacao sobre o peito */
+  ctx.strokeStyle = strap;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(-15, -124); ctx.lineTo(-20, -82); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15, -124); ctx.lineTo(20, -82); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-16, -120); ctx.lineTo(-21, -86); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16, -120); ctx.lineTo(21, -86); ctx.stroke();
+  /* botoes */
+  ctx.fillStyle = '#c9b06a';
+  ctx.fillRect(-22, -86, 4, 4);
+  ctx.fillRect(18, -86, 4, 4);
+
+  /* bracos muito longos, pendurados ate os joelhos */
   for (const s of [-1, 1]) {
-    const reach = (b.action && b.action.name === 'claw' && b.dir === s && b.action.t > 0.25 && b.action.t < 0.6) ? 18 : 0;
-    ctx.strokeStyle = bone; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    const reach = (claw && b.dir === s) ? 26 : 0;
+    const swingArm = Math.sin(b.t * speed + (s > 0 ? Math.PI : 0)) * 5;
+    const shoulderX = s * 21, shoulderY = -120;
+    const elbowX = s * (38 + reach * 0.4), elbowY = -94 + sway + swingArm * 0.4;
+    const handX = s * (34 + reach), handY = -56 + sway + swingArm;
+
+    ctx.strokeStyle = s < 0 ? skinSh : skin;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(s * 24, -112);
-    ctx.quadraticCurveTo(s * (52 + reach), -90 + sway, s * (44 + reach), -56 + sway);
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.quadraticCurveTo(s * (46 + reach * 0.5), -106 + sway, elbowX, elbowY);
     ctx.stroke();
-    // mão/garra
-    ctx.strokeStyle = bone2; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = s < 0 ? skinSh : skinHi;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(elbowX, elbowY);
+    ctx.quadraticCurveTo(s * (44 + reach), -76 + sway, handX, handY);
+    ctx.stroke();
+    /* cotovelo */
+    ctx.fillStyle = skinSh;
+    ctx.beginPath(); ctx.arc(elbowX, elbowY, 4.6, 0, 7); ctx.fill();
+    /* mao grande e dedos longos */
+    ctx.fillStyle = s < 0 ? deadSh : dead;
+    ctx.beginPath(); ctx.ellipse(handX, handY + 2, 7.5, 9, s * 0.12, 0, 7); ctx.fill();
+    ctx.strokeStyle = deadSh;
+    ctx.lineWidth = 2.4;
     for (let f = -1; f <= 1; f++) {
       ctx.beginPath();
-      ctx.moveTo(s * (44 + reach), -56 + sway);
-      ctx.lineTo(s * (54 + reach) + f * 3, -46 + sway + Math.abs(f) * 2);
+      ctx.moveTo(handX + f * 3.2, handY + 7);
+      ctx.lineTo(handX + f * 4.2 + s * 1.5, handY + 17 + Math.abs(f) * 2);
+      ctx.stroke();
+    }
+    /* polegar */
+    ctx.beginPath();
+    ctx.moveTo(handX - s * 6, handY + 2);
+    ctx.lineTo(handX - s * 9, handY + 9);
+    ctx.stroke();
+  }
+
+  /* pescoco longo e fino */
+  ctx.fillStyle = skinSh;
+  ctx.fillRect(-6, -134, 12, 14);
+  ctx.fillStyle = skin;
+  ctx.fillRect(-5, -134, 9, 13);
+
+  /* cabeca alongada e encovada */
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.ellipse(0, -149, 15, 19, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = skinHi;
+  ctx.beginPath(); ctx.ellipse(-2, -156, 12, 9, -0.15, 0, 7); ctx.fill();
+  const fg = ctx.createRadialGradient(-3, -154, 2, 0, -148, 18);
+  fg.addColorStop(0, 'rgba(220,232,216,0.18)');
+  fg.addColorStop(0.55, 'rgba(0,0,0,0)');
+  fg.addColorStop(1, 'rgba(16,22,17,0.5)');
+  ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.ellipse(0, -149, 15, 19, 0, 0, 7); ctx.fill();
+  /* orbitas fundas */
+  ctx.fillStyle = '#1b1512';
+  ctx.beginPath(); ctx.ellipse(-6, -153, 4.6, 5.2, -0.15, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, -153, 4.6, 5.2, 0.15, 0, 7); ctx.fill();
+  /* olhos mortos */
+  ctx.fillStyle = '#c7c0a8';
+  ctx.beginPath(); ctx.arc(-6, -152.5, 1.7, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -152.5, 1.7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2a2018';
+  ctx.beginPath(); ctx.arc(-5.6, -152.4, 0.9, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(6.4, -152.4, 0.9, 0, 7); ctx.fill();
+  /* nariz apodrecido */
+  ctx.fillStyle = 'rgba(30,24,20,0.75)';
+  ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(-2.6, -143); ctx.lineTo(2.6, -143); ctx.closePath(); ctx.fill();
+  /* boca larga com dentes */
+  ctx.strokeStyle = 'rgba(26,20,18,0.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-8, -139);
+  ctx.quadraticCurveTo(0, -135.5, 8, -139);
+  ctx.stroke();
+  ctx.fillStyle = '#d8d3c4';
+  for (let i = -3; i <= 3; i++) {
+    ctx.fillRect(i * 2.5 - 0.9, -139.5, 1.8, 3.6);
+  }
+  /* orelhas pequenas */
+  ctx.fillStyle = skinSh;
+  ctx.beginPath(); ctx.ellipse(-15, -148, 2.6, 4.2, -0.2, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(15, -148, 2.6, 4.2, 0.2, 0, 7); ctx.fill();
+
+  /* fios ralos de cabelo */
+  ctx.strokeStyle = 'rgba(30,24,18,0.55)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const hx = -7 + i * 3.5;
+    ctx.beginPath(); ctx.moveTo(hx, -165); ctx.quadraticCurveTo(hx + 1, -161, hx + 2, -158); ctx.stroke();
+  }
+
+  /* lama nas pernas */
+  ctx.fillStyle = 'rgba(40,30,20,0.35)';
+  ctx.fillRect(-22, -14, 13, 12);
+  ctx.fillRect(9, -12, 12, 10);
+
+  ctx.restore();
+}
+
+function drawBossCriatura(b, y, flash) {
+  /* A Criatura: fera quadrupede de corpo osseo e cabeca demoniaca vermelha,
+     com chifres curvos, olho rubro e brilho vermelho (referencia da fase 2). */
+  const bone = flash ? '#ffffff' : '#d9d3c6';
+  const boneHi = flash ? '#ffffff' : '#efe9da';
+  const boneSh = flash ? '#ffffff' : '#9d978b';
+  const boneDark = flash ? '#ffffff' : '#767168';
+  const red = flash ? '#ffffff' : '#a52f28';
+  const redHi = flash ? '#ffffff' : '#d6503c';
+  const redSh = flash ? '#ffffff' : '#611713';
+  const mouth = flash ? '#ffffff' : '#2a0c0b';
+  const teeth = flash ? '#ffffff' : '#f1e8d4';
+  const claw = flash ? '#ffffff' : '#e7e0cf';
+
+  const act = b.action && b.action.name;
+  const charge = act === 'charge';
+  const pounce = act === 'pounce' && b.action.jumping;
+  const run = Math.sin(b.t * (charge ? 20 : 7.5)) * (charge ? 8 : 5);
+  const lunge = pounce ? -14 : 0;
+  const breath = Math.sin(b.t * 2.2) * 1.2;
+
+  ctx.save();
+  ctx.translate(b.x, y);
+
+  const hx = -88 + (charge ? -16 : 0);
+  const hy = -76 + lunge * 0.35 + breath;
+
+  /* brilho rubro atras da cabeca */
+  const aura = ctx.createRadialGradient(hx - 6, hy - 6, 6, hx - 6, hy - 6, 82);
+  aura.addColorStop(0, 'rgba(196,48,44,0.30)');
+  aura.addColorStop(0.55, 'rgba(150,30,40,0.14)');
+  aura.addColorStop(1, 'rgba(120,20,30,0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(hx - 6, hy - 6, 82, 0, 7); ctx.fill();
+
+  /* cauda fina */
+  ctx.strokeStyle = boneSh;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(70, -56);
+  ctx.quadraticCurveTo(92, -60 + Math.sin(b.t * 3) * 4, 102, -80 + Math.sin(b.t * 3) * 6);
+  ctx.stroke();
+
+  /* pernas longas de quadrupede */
+  const legs = [
+    { ax: 50, ay: -68, kx: 58, ky: -36, fx: 46, fy: 0, ph: 1, back: true },
+    { ax: 28, ay: -66, kx: 30, ky: -32, fx: 18, fy: 0, ph: -1, back: true },
+    { ax: -36, ay: -70, kx: -52, ky: -36, fx: -58, fy: 0, ph: -1, back: false },
+    { ax: -10, ay: -72, kx: -16, ky: -38, fx: -4, fy: 0, ph: 1, back: false }
+  ];
+  for (const L of legs) {
+    const lift = Math.max(0, L.ph * run * 0.9);
+    const fx = L.fx + L.ph * run * 0.5;
+    const fy = L.fy - lift;
+    ctx.strokeStyle = L.back ? boneSh : bone;
+    ctx.lineWidth = L.back ? 8 : 9;
+    ctx.beginPath();
+    ctx.moveTo(L.ax, L.ay);
+    ctx.lineTo(L.kx, L.ky);
+    ctx.lineTo(fx, fy);
+    ctx.stroke();
+    ctx.fillStyle = L.back ? boneDark : boneSh;
+    ctx.beginPath(); ctx.arc(L.kx, L.ky, L.back ? 4 : 4.6, 0, 7); ctx.fill();
+    /* garras */
+    ctx.strokeStyle = claw;
+    ctx.lineWidth = 2.4;
+    for (let c = -1; c <= 1; c++) {
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 1);
+      ctx.quadraticCurveTo(fx + c * 5, fy - 4, fx + c * 9 + (L.ax < 0 ? -6 : 6), fy - 1);
       ctx.stroke();
     }
   }
 
-  // pescoço
-  ctx.fillStyle = skin;
-  ctx.fillRect(-7, -136, 14, 16);
-
-  // cabeça tipo caveira
-  ctx.fillStyle = bone;
-  ctx.beginPath(); ctx.ellipse(0, -148, 18, 22, 0, 0, 7); ctx.fill();
-  // mandíbula
-  ctx.fillStyle = bone2;
-  ctx.beginPath(); ctx.moveTo(-8,-136); ctx.lineTo(8,-136); ctx.quadraticCurveTo(11,-136,11,-133); ctx.lineTo(11,-129); ctx.quadraticCurveTo(11,-126,8,-126); ctx.lineTo(-8,-126); ctx.quadraticCurveTo(-11,-126,-11,-129); ctx.lineTo(-11,-133); ctx.quadraticCurveTo(-11,-136,-8,-136); ctx.closePath(); ctx.fill();
-  // olhos escuros fundos
-  ctx.fillStyle = '#141210';
-  ctx.beginPath(); ctx.ellipse(-7, -151, 4.5, 5.5, -0.1, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(7, -151, 4.5, 5.5, 0.1, 0, 7); ctx.fill();
-  bossEye(b, -7, -150, 1.6, flash, 0.55);
-  bossEye(b, 7, -150, 1.6, flash, 0.55);
-  // nariz/cavidade
-  ctx.fillStyle = '#1a1715';
-  ctx.beginPath(); ctx.moveTo(0, -147); ctx.lineTo(-3, -140); ctx.lineTo(3, -140); ctx.closePath(); ctx.fill();
-  // dentes
-  ctx.fillStyle = '#d8d2c8';
-  for (let i = -3; i <= 3; i++) ctx.fillRect(i * 3 - 1, -136, 2, 4);
-
-  // sombra/sujeira do macacão
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.fillRect(-22, -52, 44, 10);
-  ctx.restore();
-}
-function drawBossCriatura(b, y, flash) {
-  // Monstro quadrúpede corcunda, esbranquiçado/musculoso, garras afiadas, cabeça deformada vermelho-escura
-  const bodyCol = flash ? '#ffffff' : '#d8d2c8';
-  const bodyShade = flash ? '#ffffff' : '#a8a29a';
-  const headCol = flash ? '#ffffff' : '#6a2e2a';
-  const clawCol = flash ? '#ffffff' : '#cfc8bc';
-  ctx.save();
-  ctx.translate(b.x, y);
-  const run = Math.sin(b.t * (b.action && b.action.name === 'charge' ? 18 : 8)) * 6;
-  const lunge = (b.action && b.action.name === 'pounce' && b.action.jumping) ? -10 : 0;
-
-  // pernas quadrúpedes
-  const legs = [
-    [-58, -28, -76, 0, -1], [-22, -24, -34, 0, 1],
-    [18, -24, 10, 0, -1], [54, -28, 72, 0, 1]
-  ];
-  for (const L of legs) {
-    const lift = L[4] * run;
-    ctx.strokeStyle = bodyShade; ctx.lineWidth = 10; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(L[0], L[1]); ctx.quadraticCurveTo(L[0] + (L[2]-L[0])*0.4, -10 + lift*0.2, L[2], L[3] - Math.max(0,lift*0.3)); ctx.stroke();
-    // garra
-    ctx.strokeStyle = clawCol; ctx.lineWidth = 2.5;
-    for (let f=-1; f<=1; f++) { ctx.beginPath(); ctx.moveTo(L[2], L[3] - Math.max(0,lift*0.3)); ctx.lineTo(L[2] + f*4, L[3] + 6); ctx.stroke(); }
-  }
-
-  // corpo corcunda musculoso
+  /* corpo osseo, alongado e elevado */
   const body = () => {
     ctx.beginPath();
-    ctx.moveTo(-72, -36);
-    ctx.quadraticCurveTo(-62, -78, -20, -92 + lunge);
-    ctx.quadraticCurveTo(18, -104 + lunge, 58, -72);
-    ctx.quadraticCurveTo(82, -52, 64, -34);
-    ctx.quadraticCurveTo(20, -20, -20, -20);
-    ctx.quadraticCurveTo(-64, -22, -72, -36);
+    ctx.moveTo(-58, -64);
+    ctx.quadraticCurveTo(-46, -100, -8, -104 + lunge * 0.35);
+    ctx.quadraticCurveTo(32, -108 + lunge * 0.35, 62, -84);
+    ctx.quadraticCurveTo(82, -66, 74, -46);
+    ctx.quadraticCurveTo(30, -30, -18, -34);
+    ctx.quadraticCurveTo(-52, -38, -58, -64);
     ctx.closePath();
   };
-  ctx.fillStyle = bodyCol; body(); ctx.fill();
+  ctx.fillStyle = bone;
+  body(); ctx.fill();
   ctx.save(); body(); ctx.clip();
-  ctx.fillStyle = flash ? '#ffffff' : Tex.scales();
-  ctx.globalAlpha *= 0.25;
-  ctx.fillRect(-90, -120, 180, 120);
-  ctx.globalAlpha = 1;
-  const bg = ctx.createLinearGradient(0, -100, 0, -20);
-  bg.addColorStop(0,'rgba(255,255,255,0.25)'); bg.addColorStop(0.5,'rgba(0,0,0,0)'); bg.addColorStop(1,'rgba(0,0,0,0.25)');
-  ctx.fillStyle = bg; ctx.fillRect(-90,-120,180,120);
-  // músculos
-  ctx.strokeStyle = 'rgba(80,75,70,0.25)'; ctx.lineWidth = 2;
-  for (let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-40+i*22,-78+lunge*0.5); ctx.quadraticCurveTo(-30+i*22,-56,-36+i*22,-34); ctx.stroke(); }
+  const bg = ctx.createLinearGradient(0, -108, 0, -30);
+  bg.addColorStop(0, 'rgba(255,255,255,0.22)');
+  bg.addColorStop(0.45, 'rgba(0,0,0,0)');
+  bg.addColorStop(1, 'rgba(30,26,24,0.42)');
+  ctx.fillStyle = bg; ctx.fillRect(-70, -120, 170, 100);
+  /* costelas */
+  ctx.strokeStyle = 'rgba(90,84,76,0.4)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const rx = -30 + i * 18;
+    ctx.beginPath();
+    ctx.moveTo(rx, -98);
+    ctx.quadraticCurveTo(rx + 5, -76 + lunge * 0.2, rx - 2, -52);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(232,226,210,0.3)';
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 4; i++) {
+    const rx = -24 + i * 18;
+    ctx.beginPath();
+    ctx.moveTo(rx, -100);
+    ctx.quadraticCurveTo(rx + 5, -78, rx, -58);
+    ctx.stroke();
+  }
   ctx.restore();
-  ctx.strokeStyle = 'rgba(40,35,32,0.55)'; ctx.lineWidth = 1.8; body(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(44,38,34,0.55)';
+  ctx.lineWidth = 1.8;
+  body(); ctx.stroke();
 
-  // corcunda/espinhas
-  ctx.fillStyle = bodyShade;
-  for (let i=0;i<4;i++){
-    const sx = -28 + i*18;
-    ctx.beginPath(); ctx.moveTo(sx-8,-86+lunge*0.6); ctx.lineTo(sx, -106 + lunge*0.7 - (i===1||i===2?6:0)); ctx.lineTo(sx+8,-86+lunge*0.6); ctx.closePath(); ctx.fill();
+  /* espinhos da coluna */
+  ctx.fillStyle = boneSh;
+  for (let i = 0; i < 5; i++) {
+    const sx = -24 + i * 16;
+    const sy = -102 + Math.abs(i - 2) * 2 + lunge * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(sx - 6, sy);
+    ctx.lineTo(sx, sy - 15);
+    ctx.lineTo(sx + 6, sy);
+    ctx.closePath(); ctx.fill();
   }
 
-  // cabeça deformada vermelho-escura
-  const hx = -72 + (b.action && b.action.name==='charge' ? -10 : 0);
-  const hy = -58 + lunge*0.4;
+  /* pescoco com crina vermelha */
+  ctx.fillStyle = redSh;
+  ctx.beginPath();
+  ctx.moveTo(-30, -100);
+  ctx.quadraticCurveTo(-54, -94, hx + 20, hy + 10);
+  ctx.quadraticCurveTo(hx + 2, hy + 24, -26, -72);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = red;
+  ctx.beginPath();
+  ctx.moveTo(-32, -96);
+  ctx.quadraticCurveTo(-50, -88, hx + 14, hy + 6);
+  ctx.quadraticCurveTo(hx + 4, hy + 16, -28, -80);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = redHi;
+  for (let i = 0; i < 4; i++) {
+    const sx = -46 + i * 10, sy = -94 + i * 4;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx - 8, sy - 12);
+    ctx.lineTo(sx + 3, sy - 4);
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* cabeca demoniaca */
   const head = () => {
     ctx.beginPath();
-    ctx.moveTo(hx+10, hy-24);
-    ctx.quadraticCurveTo(hx-28, hy-26, hx-38, hy-4);
-    ctx.quadraticCurveTo(hx-42, hy+16, hx-10, hy+20);
-    ctx.quadraticCurveTo(hx+18, hy+16, hx+24, hy-2);
-    ctx.quadraticCurveTo(hx+20, hy-20, hx+10, hy-24);
+    ctx.moveTo(hx + 22, hy - 26);
+    ctx.quadraticCurveTo(hx - 6, hy - 34, hx - 34, hy - 16);
+    ctx.lineTo(hx - 46, hy - 4);
+    ctx.quadraticCurveTo(hx - 48, hy + 8, hx - 34, hy + 14);
+    ctx.quadraticCurveTo(hx - 6, hy + 24, hx + 24, hy + 12);
+    ctx.quadraticCurveTo(hx + 38, hy - 2, hx + 22, hy - 26);
     ctx.closePath();
   };
-  ctx.fillStyle = headCol; head(); ctx.fill();
-  ctx.strokeStyle = 'rgba(20,8,8,0.6)'; ctx.lineWidth = 1.5; head(); ctx.stroke();
-  // mandíbula torta
-  ctx.fillStyle = '#4a1f1d';
-  ctx.beginPath(); ctx.moveTo(hx-34, hy+4); ctx.quadraticCurveTo(hx-14, hy+24, hx+10, hy+10); ctx.quadraticCurveTo(hx-14, hy+10, hx-34, hy+4); ctx.fill();
-  // dentes/garras da boca
-  ctx.fillStyle = '#efe6d8';
-  for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(hx-28+i*9, hy+6); ctx.lineTo(hx-24+i*9, hy+16); ctx.lineTo(hx-20+i*9, hy+6); ctx.closePath(); ctx.fill(); }
-  // olho deformado
-  bossEye(b, hx-12, hy-8, 3.8, flash);
-  ctx.fillStyle = flash ? '#fff' : '#8a2a24';
-  ctx.beginPath(); ctx.ellipse(hx+2, hy-14, 5, 3, 0.4, 0, 7); ctx.fill();
-  bossEye(b, hx+2, hy-14, 1.8, flash);
+  ctx.fillStyle = red;
+  head(); ctx.fill();
+  ctx.save(); head(); ctx.clip();
+  const hg = ctx.createLinearGradient(hx - 40, hy - 30, hx + 30, hy + 24);
+  hg.addColorStop(0, 'rgba(230,110,80,0.55)');
+  hg.addColorStop(0.45, 'rgba(0,0,0,0)');
+  hg.addColorStop(1, 'rgba(30,4,4,0.6)');
+  ctx.fillStyle = hg; ctx.fillRect(hx - 60, hy - 50, 110, 90);
+  /* veias */
+  ctx.strokeStyle = 'rgba(70,10,10,0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(hx + 16, hy - 22); ctx.quadraticCurveTo(hx - 6, hy - 18, hx - 20, hy + 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 8, hy + 12); ctx.quadraticCurveTo(hx - 10, hy + 10, hx - 24, hy + 2); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(36,6,6,0.65)';
+  ctx.lineWidth = 1.6; head(); ctx.stroke();
+
+  /* chifres grandes e grossos */
+  const drawHorn = (bx, by, mx, my, tx, ty, w0) => {
+    ctx.fillStyle = redSh;
+    ctx.beginPath();
+    ctx.moveTo(bx - w0, by);
+    ctx.quadraticCurveTo(mx - w0 * 0.7, my, tx, ty);
+    ctx.quadraticCurveTo(mx + w0 * 0.5, my + 4, bx + w0, by + 2);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = redHi;
+    ctx.beginPath();
+    ctx.moveTo(bx - w0 * 0.5, by - 2);
+    ctx.quadraticCurveTo(mx - w0 * 0.3, my - 2, tx + 2, ty + 4);
+    ctx.quadraticCurveTo(mx + w0 * 0.2, my, bx + w0 * 0.2, by);
+    ctx.closePath(); ctx.fill();
+  };
+  drawHorn(hx + 2, hy - 28, hx + 8, hy - 54, hx + 32, hy - 70, 11);
+  drawHorn(hx + 16, hy - 24, hx + 28, hy - 44, hx + 52, hy - 56, 8);
+  ctx.fillStyle = boneHi;
+  ctx.beginPath(); ctx.arc(hx + 32, hy - 70, 3.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx + 52, hy - 56, 2.6, 0, 7); ctx.fill();
+
+  /* olho rubro brilhante */
+  ctx.fillStyle = '#200404';
+  ctx.beginPath(); ctx.ellipse(hx - 20, hy - 12, 8, 5.4, -0.25, 0, 7); ctx.fill();
+  const eg = ctx.createRadialGradient(hx - 20, hy - 12, 1, hx - 20, hy - 12, 14);
+  eg.addColorStop(0, 'rgba(255,240,210,0.95)');
+  eg.addColorStop(0.35, 'rgba(255,110,70,0.85)');
+  eg.addColorStop(1, 'rgba(200,20,20,0)');
+  ctx.fillStyle = eg;
+  ctx.beginPath(); ctx.arc(hx - 20, hy - 12, 14, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe0b0';
+  ctx.beginPath(); ctx.arc(hx - 20, hy - 12, 2.1, 0, 7); ctx.fill();
+
+  /* boca aberta com dentes */
+  ctx.fillStyle = mouth;
+  ctx.beginPath();
+  ctx.moveTo(hx - 40, hy + 4);
+  ctx.quadraticCurveTo(hx - 20, hy + 22, hx + 10, hy + 16);
+  ctx.quadraticCurveTo(hx - 12, hy + 8, hx - 40, hy + 4);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = teeth;
+  for (let i = 0; i < 6; i++) {
+    const tx = hx - 35 + i * 8;
+    ctx.beginPath();
+    ctx.moveTo(tx, hy + 5);
+    ctx.lineTo(tx + 3.2, hy + 14);
+    ctx.lineTo(tx + 6.4, hy + 5);
+    ctx.closePath(); ctx.fill();
+  }
+  for (let i = 0; i < 5; i++) {
+    const tx = hx - 28 + i * 8;
+    ctx.beginPath();
+    ctx.moveTo(tx, hy + 17);
+    ctx.lineTo(tx + 3, hy + 9);
+    ctx.lineTo(tx + 6, hy + 17);
+    ctx.closePath(); ctx.fill();
+  }
+  /* narina */
+  ctx.fillStyle = '#3a0b0a';
+  ctx.beginPath(); ctx.ellipse(hx - 38, hy - 2, 2.4, 1.6, 0.3, 0, 7); ctx.fill();
+  /* orelha pontuda */
+  ctx.fillStyle = redSh;
+  ctx.beginPath();
+  ctx.moveTo(hx + 14, hy - 20);
+  ctx.lineTo(hx + 34, hy - 30);
+  ctx.lineTo(hx + 24, hy - 8);
+  ctx.closePath(); ctx.fill();
+
+  /* poeira levantada pelas patas */
+  if (Math.abs(run) > 4) {
+    ctx.fillStyle = 'rgba(120,70,70,0.18)';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.ellipse(-40 + i * 30, -2 - Math.abs(run) * 0.1, 10 + i * 3, 3, 0, 0, 7);
+      ctx.fill();
+    }
+  }
 
   ctx.restore();
 }
+
 function drawBossBruxa(b, y, flash) {
   // Senhora corcunda pálida, cabelos escuros bagunçados, saia longa amarelo-mostarda rasgada, blusa escura, lampião verde-amarelado
   const skin = flash ? '#ffffff' : '#d8c9b8';
