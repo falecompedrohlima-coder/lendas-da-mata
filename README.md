@@ -1,4 +1,7 @@
-# Lendas da Mata — O Resgate
+# Matadores de Lendas
+
+**Jogue agora no navegador (PC ou celular):**
+**https://falecompedrohlima-coder.github.io/lendas-da-mata/**
 
 Jogo de ação/terror folclórico em HTML5 Canvas. Roda em **computador, Linux, Android e
 iPhone/iPad**, sem instalar nada e sem assets externos.
@@ -48,11 +51,15 @@ sobrevive graças a uma árvore misteriosa e faz uma promessa: resgatar cada ami
 |---|------|-------|---------|
 | 1 | Floresta do Corpo Seco | O Corpo Seco | Roma |
 | 2 | Covil da Criatura | A Criatura | Tiagão |
-| 3 | Domínio da Bruxa | A Bruxa | Léo |
-| 4 | Território do Velho Satânico | O Velho Satânico | Renan |
-| 5 | Caverna da Mãe do Ouro | A Mãe do Ouro | Episódio final |
+| 3 | Casarão do Coronel | O Coronel | — |
+| 4 | Domínio da Bruxa | A Bruxa | Léo |
+| 5 | Ritual da Cabeça de Bode | Cabeça de Bode | — |
+| 6 | Hospital Abandonado | O Fantasma | Renan |
+| 7 | Território do Velho Satânico | O Velho Satânico | — |
+| 8 | Campo do Espantalho | O Espantalho | — |
+| 9 | Caverna da Mãe do Ouro | A Mãe do Ouro | Episódio final |
 
-Cada fase esconde **3 estrelas** (15 no total). Junte as 15 para desbloquear a
+Cada fase esconde **3 estrelas** (27 no total). Junte as **15** para desbloquear a
 fantasia de **T-Rex**.
 
 ## Acampamento e menus
