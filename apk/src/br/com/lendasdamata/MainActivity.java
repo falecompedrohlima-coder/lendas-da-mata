@@ -18,6 +18,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Locale;
 
@@ -31,6 +32,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private static final String START_URL = "https://appassets.local/LendasDaMata.html";
+    private static final String BASE_URL = "https://appassets.local/";
     private static final String ASSET = "LendasDaMata.html";
 
     private WebView web;
@@ -98,13 +100,71 @@ public class MainActivity extends Activity {
                 }
                 return super.shouldInterceptRequest(view, request);
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                Log.d("LendasWeb", "pagina carregada: " + url);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description,
+                                        String failingUrl) {
+                super.onReceivedError(view, errorCode, description, failingUrl);
+                Log.e("LendasWeb", "erro " + errorCode + ": " + description + " em " + failingUrl);
+                showFatalPage("Nao foi possivel abrir o jogo no WebView deste aparelho ("
+                        + errorCode + ").");
+            }
         });
 
         web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
 
         setContentView(web);
         hideSystemUi();
-        web.loadUrl(START_URL);
+        loadGame();
+    }
+
+    /**
+     * Carrega o HTML do jogo direto da memoria (assets), sem depender de rede
+     * nem da interceptacao de requisicoes. Isso evita a tela preta em aparelhos
+     * em que o WebView nao entrega a requisicao inicial para shouldInterceptRequest.
+     */
+    private void loadGame() {
+        String html = null;
+        try {
+            InputStream in = getAssets().open(ASSET);
+            ByteArrayOutputStream out = new ByteArrayOutputStream(Math.max(1024, in.available()));
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            in.close();
+            html = new String(out.toByteArray(), "UTF-8");
+        } catch (Exception e) {
+            Log.e("LendasWeb", "falha ao ler o HTML do jogo", e);
+        }
+
+        if (html != null && html.length() > 0) {
+            // Base URL https garante localStorage/save e mantem a origem que o
+            // shim de dublagem espera. Nao faz requisicoes de rede.
+            web.loadDataWithBaseURL(BASE_URL, html, "text/html", "utf-8", null);
+        } else {
+            web.loadUrl(START_URL);
+        }
+    }
+
+    private void showFatalPage(String message) {
+        if (web == null) return;
+        String safe = message == null ? "" : message
+                .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        String page = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                + "<style>html,body{height:100%;margin:0;background:#04060a;color:#e8c96a;"
+                + "font:600 18px sans-serif;display:flex;align-items:center;justify-content:center;"
+                + "text-align:center;padding:24px;box-sizing:border-box}</style></head>"
+                + "<body><div>" + safe + "</div></body></html>";
+        web.loadDataWithBaseURL(BASE_URL, page, "text/html", "utf-8", null);
     }
 
     private void initTts() {

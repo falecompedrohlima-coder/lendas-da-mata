@@ -91,7 +91,8 @@ function updatePlayer(dt) {
   if (left) ax -= 1;
   if (right) ax += 1;
 
-  p.vx = approach(p.vx, ax * s.speed, (p.onGround ? 2900 : 1800) * dt);
+  const accel = p.onGround ? 3600 : 2200;
+  p.vx = approach(p.vx, ax * s.speed * 1.25, accel * dt);
   if (ax !== 0) p.facing = ax;
 
   if (Input.hit('Space') || Input.hit('KeyW') || Input.hit('ArrowUp')) p.jumpBuffer = 0.14;
@@ -100,17 +101,19 @@ function updatePlayer(dt) {
 
   if (p.jumpBuffer > 0) {
     if (p.onGround || p.coyote > 0) {
-      p.vy = -JUMP; p.onGround = false; p.coyote = 0; p.jumpBuffer = 0;
+      p.vy = -(JUMP + 40); p.onGround = false; p.coyote = 0; p.jumpBuffer = 0;
       p.doubleUsed = false;
       spawnDust(p.x + p.w / 2, p.y + p.h, 6);
       AudioSys.jump();
     } else if (s.double && !p.doubleUsed) {
-      p.vy = -JUMP * 0.93; p.doubleUsed = true; p.jumpBuffer = 0;
+      p.vy = -(JUMP + 40) * 0.93; p.doubleUsed = true; p.jumpBuffer = 0;
       spawnBurst(p.x + p.w / 2, p.y + p.h, 12, '#9fd7ff');
       AudioSys.doubleJump();
     }
   }
   if (!Input.down('Space', 'KeyW', 'ArrowUp') && p.vy < -260) p.vy = -260;
+  // corrida mais responsiva: leve impulso inicial no chão
+  if (p.onGround && ax !== 0 && Math.abs(p.vx) < 60) p.vx = ax * 120;
 
   p.vy = Math.min(MAXFALL, p.vy + GRAV * dt);
   const fallSpeed = p.vy;
@@ -123,7 +126,7 @@ function updatePlayer(dt) {
   }
   p.wasOnGround = p.onGround;
 
-  p.legPhase += (p.onGround ? Math.abs(p.vx) * 0.05 : 5) * dt;
+  p.legPhase += (p.onGround ? Math.abs(p.vx) * 0.065 : 6) * dt;
 
   const cx = p.x + p.w / 2, cy = p.y + p.h * 0.42;
   p.aim = Input.touchMode
@@ -197,7 +200,7 @@ function updatePlayer(dt) {
   p.safeT -= dt;
   if (p.onGround && p.safeT <= 0) {
     p.safeT = 0.45;
-    if (p.y + p.h <= GROUND + 4 || p.onPlat) p.safe = { x: p.x, y: p.y };
+    if (p.y + p.h <= GROUND + 4 || p.onPlat) p.safe = { x: clamp(p.x, 0, Game.levelDef.width - p.w), y: p.y };
   }
 }
 
@@ -254,7 +257,7 @@ function playerShoot(p) {
     p.fireCd = 0.35;
     if (p.emptyHintT <= 0) {
       p.emptyHintT = 2.6;
-      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNIÇÃO — FACA (K) OU Q', '#ff9a6a');
+      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNICAO - FACA (K) / Q', '#ff9a6a');
     }
     return;
   }

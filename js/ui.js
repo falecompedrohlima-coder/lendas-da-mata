@@ -37,7 +37,7 @@ function gameFinished() { return saveData.chapter >= LEVELS.length; }
 function totalRescued() {
   return computeUnlocked().filter(id => id !== 'trex').length;
 }
-function isRescued(id) { return computeUnlocked().includes(id); }
+function isRescued(id) { return computeUnlocked().indexOf(id) !== -1; }
 
 function drawCoinShape(x, y, r) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -111,7 +111,7 @@ function drawWallet(rightX, topY) {
   drawStarShape(x + 142, y + 19, 9);
   ctx.fill();
   ctx.restore();
-  drawText(totalStars() + '/15', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.pixelFont, 'bold');
+  drawText(totalStars() + '/27', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.pixelFont, 'bold');
 }
 
 function backRect() { return { x: 18, y: 14, w: 112, h: 32 }; }
@@ -497,7 +497,7 @@ function menuItems() {
   }
 
   items.push({
-    label: 'Lendas', glyph: 'star', hint: totalStars() + '/15 estrelas',
+    label: 'Lendas', glyph: 'star', hint: totalStars() + '/27 estrelas',
     act: () => {
       Game.state = 'lendas';
       Game.chapterIndex = clamp(saveData.chapter, 0, LEVELS.length - 1);
@@ -624,7 +624,7 @@ function drawMenu() {
 /* ---------------- lendas: seleção de fases ---------------- */
 function lendasRows() {
   const rows = [];
-  const h = 64, gap = 9, startY = 92, w = 482, x = 30;
+  const h = 46, gap = 4, startY = 88, w = 482, x = 30;
   for (let i = 0; i < LEVELS.length; i++) {
     rows.push({ x, y: startY + i * (h + gap), w, h, i });
   }
@@ -684,7 +684,8 @@ function drawLendas() {
 
   const rows = lendasRows();
   const unlockedMax = Math.min(saveData.chapter, LEVELS.length - 1);
-  const sel = Game.chapterIndex;
+  const sel = clamp((Number(Game.chapterIndex) || 0), 0, LEVELS.length - 1);
+  Game.chapterIndex = sel;
   for (const r of rows) {
     const lvl = LEVELS[r.i];
     const locked = r.i > unlockedMax;
@@ -703,7 +704,8 @@ function drawLendas() {
       ctx.restore();
     }
 
-    drawText(String(r.i + 1).padStart(2, '0'), r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
+    const num = (r.i + 1 < 10 ? '0' : '') + (r.i + 1);
+    drawText(num, r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
     drawText(locked ? '???  -  LENDA OCULTA' : lvl.name.toUpperCase(), r.x + 66, r.y + 27, 14, locked ? '#8a9098' : '#f2f2ea', 'left', UI.pixelFont, 'bold');
     if (!locked) {
       drawText(lvl.objective, r.x + 66, r.y + 46, 10, '#aab0b8', 'left', UI.pixelFont);
@@ -717,13 +719,14 @@ function drawLendas() {
 
   /* painel da lenda selecionada */
   const p = lendasPanel();
-  const lvl = LEVELS[sel];
+  const lvl = LEVELS[sel] || LEVELS[0];
   const locked = sel > unlockedMax;
   const done = sel < saveData.chapter;
   drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
   drawText('LENDA ' + (sel + 1) + ' DE ' + LEVELS.length, p.x + 20, p.y + 28, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? '???' : lvl.boss.name.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  const bossName = (lvl && lvl.boss && lvl.boss.name) ? lvl.boss.name : '???';
+  drawText(locked ? '???' : bossName.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
   drawText(locked ? 'Criatura desconhecida' : lvl.name, p.x + 20, p.y + 78, 11, locked ? '#7c828a' : '#b8c0c8', 'left', UI.pixelFont);
 
   /* sigilo da criatura */
@@ -781,8 +784,9 @@ function drawLendas() {
     ly += 16;
   }
 
+  const rescueChar = lvl.rescue ? CHARACTERS[lvl.rescue] : null;
   drawText('RESGATE', p.x + 20, p.y + 292, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? '???' : CHARACTERS[lvl.rescue].name, p.x + 20, p.y + 312, 13, locked ? '#8a9098' : CHARACTERS[lvl.rescue].color, 'left', UI.pixelFont, 'bold');
+  drawText(locked ? '???' : (rescueChar ? rescueChar.name : 'Nenhum (sobreviva!)'), p.x + 20, p.y + 312, 13, locked ? '#8a9098' : (rescueChar ? rescueChar.color : '#b8c0c8'), 'left', UI.pixelFont, 'bold');
   const mask = saveData.stars[lvl.id] || 0;
   drawText('ESTRELAS  ' + bitCount(mask) + '/3', p.x + p.w - 20, p.y + 292, 10, '#ffd27a', 'right', UI.pixelFont, 'bold');
   drawStarsMask(mask, p.x + p.w - 90, p.y + 312, 9);
@@ -819,7 +823,7 @@ function hunterCards() {
   return cards;
 }
 function hunterUnlockHint(id) {
-  if (id === 'trex') return 'Reúna 15 estrelas';
+  if (id === 'trex') return 'Reuna 15 estrelas';
   for (let i = 0; i < LEVELS.length; i++) if (LEVELS[i].rescue === id) return 'Resgate no episódio ' + (i + 1);
   return 'Perdido na mata';
 }
@@ -903,7 +907,7 @@ function drawHunters() {
   const rescued = computeUnlocked();
   for (const c of hunterCards()) {
     const ch = CHARACTERS[c.id];
-    const unlocked = c.id === 'trex' ? rescued.includes('trex') : rescued.includes(c.id);
+    const unlocked = c.id === 'trex' ? rescued.indexOf('trex') !== -1 : rescued.indexOf(c.id) !== -1;
     drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
     drawHunterBadge(c.id, c.x + 52, c.y + 52, 29, t, !unlocked);
@@ -950,7 +954,7 @@ function shopActionRect() {
 function shopAction() {
   const skin = SKINS[Game.shopIndex];
   if (!skin) return;
-  const owned = saveData.skins.includes(skin.id);
+  const owned = saveData.skins.indexOf(skin.id) !== -1;
   if (owned) {
     saveData.skin = skin.id;
     persist();
@@ -1005,7 +1009,7 @@ function drawShop() {
 
   for (const r of shopRows()) {
     const skin = SKINS[r.i];
-    const owned = saveData.skins.includes(skin.id);
+    const owned = saveData.skins.indexOf(skin.id) !== -1;
     const equipped = saveData.skin === skin.id;
     const isSel = r.i === Game.shopIndex;
     drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: isSel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)', border: isSel ? '#e8c96a' : '#707880', rivets: false });
@@ -1032,7 +1036,7 @@ function drawShop() {
 
   const p = shopPanel();
   const skin = SKINS[Game.shopIndex];
-  const owned = saveData.skins.includes(skin.id);
+  const owned = saveData.skins.indexOf(skin.id) !== -1;
   const equipped = saveData.skin === skin.id;
   drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
@@ -1684,7 +1688,7 @@ function drawCredits() {
   drawText('"As lendas continuam."', W / 2, 216, 14, '#ffd27a', 'center', UI.pixelFont);
   drawText('Obrigado por jogar.', W / 2, 266, 16, '#f2f2ea', 'center', UI.pixelFont);
   drawText('Pedricoph  *  Roma  *  Samuelzera  *  Guga  *  Boto BC', W / 2, 306, 10, '#b8c0c8', 'center', UI.pixelFont);
-  drawText('Estrelas coletadas: ' + totalStars() + ' / 15', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
+  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
   if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita voce.', W / 2, 366, 11, '#9fd36a', 'center', UI.pixelFont);
   drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 452, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
@@ -1706,4 +1710,54 @@ function drawTouchControls() {
     drawText(b.label, b.x, b.y + size * 0.35, size, '#f4e8c4', 'center', UI.uiFont, 'bold', held ? 1 : 0.9);
   }
   ctx.restore();
+}
+
+function drawPaused() {
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.fillRect(0, 0, W, H);
+  drawPanelBox(W / 2 - 220, H / 2 - 150, 440, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText('PAUSADO', W / 2, H / 2 - 90, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  const layout = pauseLayout();
+  layout.rects.forEach((r, i) => {
+    const sel = i === 0 ? false : false;
+    drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: 'rgba(38,42,48,0.96)', border: '#8a9098', rivets: false });
+    drawText(layout.acts[i].label, r.x + r.w / 2, r.y + 28, 13, '#f2f2ea', 'center', UI.pixelFont, 'bold');
+  });
+  drawText(Input.touchMode ? 'Toque em uma opcao' : 'ENTER continuar  *  R reiniciar  *  M menu', W / 2, H / 2 + 120, 10, '#aab0b8', 'center', UI.pixelFont);
+  drawPointer();
+}
+
+function updateDead() {
+  Game.deadT = (Game.deadT || 0) + (1/60);
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('KeyR')) { restartLevel(); return; }
+  if (Input.hit('Escape') || Input.hit('KeyM')) { enterMenu(); return; }
+  if (Input.touchMode && Input.mouse.clicked) {
+    const bw = 260, bh = 44, bx = W / 2 - bw / 2;
+    const opts = [{ y: H / 2 + 24, a: 'restart' }, { y: H / 2 + 74, a: 'menu' }];
+    for (const b of opts) {
+      if (pointInRect(Input.mouse.x, Input.mouse.y, { x: bx, y: b.y, w: bw, h: bh })) {
+        if (b.a === 'restart') restartLevel(); else enterMenu();
+        return;
+      }
+    }
+  }
+}
+
+function updateUnlock() {
+  const u = Game.unlock; if (!u) { enterMenu(); return; }
+  u.t = (u.t || 0) + (1/60);
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('Escape') || (Input.touchMode && Input.mouse.clicked)) {
+    const next = u.next;
+    Game.unlock = null;
+    Game.unlockChar = null;
+    Game.unlockNext = null;
+    if (next) next(); else enterMenu();
+  }
+}
+
+function updateCredits() {
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('Escape') || (Input.touchMode && Input.mouse.clicked)) {
+    AudioSys.uiSelect();
+    enterMenu();
+  }
 }

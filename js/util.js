@@ -69,7 +69,7 @@ const Input = {
     } catch (e) {}
 
     window.addEventListener('keydown', e => {
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].indexOf(e.code) !== -1) e.preventDefault();
       if (!e.repeat) this.pressed[e.code] = true;
       this.keys[e.code] = true;
       AudioSys.resume();
@@ -216,11 +216,11 @@ function loadSave() {
 
   const validSkins = SKINS.map(s => s.id);
   let skins = Array.isArray(raw.skins)
-    ? raw.skins.filter(id => validSkins.includes(id))
+    ? raw.skins.filter(function(id){ return validSkins.indexOf(id) !== -1; })
     : [];
-  if (!skins.includes('classico')) skins.push('classico');
-  let skin = validSkins.includes(raw.skin) ? raw.skin : 'classico';
-  if (!skins.includes(skin)) skin = 'classico';
+  if (skins.indexOf('classico') === -1) skins.push('classico');
+  let skin = validSkins.indexOf(raw.skin) !== -1 ? raw.skin : 'classico';
+  if (skins.indexOf(skin) === -1) skin = 'classico';
 
   return {
     chapter: clamp(Number.isFinite(ch) ? ch : 0, 0, LEVELS.length),
@@ -249,7 +249,10 @@ function bitCount(n) {
   return c;
 }
 function totalStars() {
-  return Object.values(saveData.stars || {}).reduce((a, m) => a + bitCount(m), 0);
+  const obj = saveData.stars || {};
+  let a = 0;
+  for (const k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) a += bitCount(obj[k]); }
+  return a;
 }
 function computeUnlocked() {
   const list = [];
@@ -280,6 +283,21 @@ const PALETTES = {
     sky: ['#0c0202', '#1b0604', '#2b0a04'], ground: '#1d0f0b', top: '#4a2018',
     edge: '#6b2c1e', rock: '#271410', accent: '#ff7a3a', fog: 'rgba(255,120,60,0.05)',
     glow: '#ff8a4a', lava: '#ff5a1e'
+  },
+  mansion: {
+    sky: ['#090806', '#14110e', '#1d1814'], ground: '#1f1a16', top: '#4a3f35',
+    edge: '#66564a', rock: '#2a2521', accent: '#d4b07a', fog: 'rgba(180,150,110,0.04)',
+    glow: '#e0b46a', lava: null
+  },
+  hospital: {
+    sky: ['#05080b', '#0b1218', '#111b22'], ground: '#1a2024', top: '#52606a',
+    edge: '#6f808c', rock: '#20282d', accent: '#9ad7e6', fog: 'rgba(140,200,220,0.05)',
+    glow: '#b8f0ff', lava: null
+  },
+  farm: {
+    sky: ['#070906', '#10150f', '#182016'], ground: '#211c14', top: '#5a4a2a',
+    edge: '#7a6538', rock: '#2a2418', accent: '#d8c06a', fog: 'rgba(180,170,90,0.05)',
+    glow: '#f0d86a', lava: null
   },
   gold: {
     sky: ['#070603', '#100e07', '#1b1710'], ground: '#1a170f', top: '#4a3d1c',
@@ -340,6 +358,26 @@ function getBackdrop(theme) {
     }
     bd.crystals = [];
     for (let i = 0; i < 20; i++) bd.crystals.push({ x: rng() * 1500, y: 250 + rng() * 210, h: 16 + rng() * 54, ph: rng() * 7, gold: true });
+  } else if (theme === 'mansion') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 10; i++) items.push({ x: rng() * 1500, w: 90 + rng() * 140, h: 130 + rng() * 170, roof: 30 + rng() * 40 });
+      bd.layers.push({ kind: 'mansion', f: 0.10 + L * 0.14, color: ['#120f0d','#191412','#221b18'][L], items });
+    }
+    bd.moon = { x: 760, y: 92, r: 40 };
+  } else if (theme === 'hospital') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 11; i++) items.push({ x: rng() * 1500, w: 80 + rng() * 120, h: 140 + rng() * 180 });
+      bd.layers.push({ kind: 'hospital', f: 0.10 + L * 0.14, color: ['#0b1116','#121a20','#182228'][L], items });
+    }
+  } else if (theme === 'farm') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 16; i++) items.push({ x: rng() * 1500, w: 18 + rng() * 26, h: 100 + rng() * 150 });
+      bd.layers.push({ kind: 'corn', f: 0.12 + L * 0.14, color: ['#0f140d','#161d13','#1d2618'][L], items });
+    }
+    bd.moon = { x: 760, y: 92, r: 44 };
   }
   BackdropCache[theme] = bd;
   return bd;
@@ -393,6 +431,9 @@ function drawBackdrop(theme, camX, time) {
         else if (layer.kind === 'stalactite') drawStalactite(xx, it, pal);
         else if (layer.kind === 'peak') drawPeak(xx, it, pal);
         else if (layer.kind === 'column') drawColumn(xx, it, pal);
+        else if (layer.kind === 'mansion') drawMansion(xx, it, layer.color);
+        else if (layer.kind === 'hospital') drawHospital(xx, it, layer.color);
+        else if (layer.kind === 'corn') drawCorn(xx, it, layer.color);
       }
     }
   }
@@ -622,4 +663,29 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, rr);
   ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
+}
+
+function drawMansion(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x - it.w/2, y - it.h, it.w, it.h);
+  ctx.beginPath(); ctx.moveTo(x - it.w/2 - 10, y - it.h); ctx.lineTo(x, y - it.h - (it.roof||40)); ctx.lineTo(x + it.w/2 + 10, y - it.h); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.18; ctx.fillStyle = '#ffd98a';
+  for(let wx=0; wx<3; wx++) for(let wy=0; wy<3; wy++){ if(((wx+wy+((x|0)))%2)===0) ctx.fillRect(x - it.w/2 + 14 + wx*22, y - it.h + 24 + wy*28, 10, 14); }
+  ctx.globalAlpha = 1;
+}
+function drawHospital(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x - it.w/2, y - it.h, it.w, it.h);
+  ctx.fillRect(x - it.w*0.15, y - it.h - 24, it.w*0.3, 24);
+  ctx.globalAlpha = 0.16; ctx.fillStyle = '#b8f0ff';
+  for(let wx=0; wx<4; wx++) for(let wy=0; wy<4; wy++){ if((wx+wy)%3!==0) ctx.fillRect(x - it.w/2 + 10 + wx*18, y - it.h + 20 + wy*26, 8, 14); }
+  ctx.globalAlpha = 1;
+}
+function drawCorn(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x-2, y-it.h, 4, it.h);
+  for(let k=0;k<5;k++){ ctx.beginPath(); ctx.ellipse(x + (k%2?8:-8), y - it.h + 18 + k*22, 10, 3, (k%2?0.6:-0.6), 0, Math.PI*2); ctx.fill(); }
 }

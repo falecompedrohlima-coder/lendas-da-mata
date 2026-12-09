@@ -31,10 +31,26 @@
   }
   canvas {
     display: block;
+    position: relative;
+    z-index: 1;
     background: #04060a;
     cursor: none;
     box-shadow: 0 0 140px rgba(0,0,0,.95);
     touch-action: none;
+  }
+  #boot {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #04060a;
+    color: #e8c96a;
+    font: 600 16px "Trebuchet MS", "Segoe UI", sans-serif;
+    text-align: center;
+    white-space: pre-wrap;
   }
   #rotate {
     display: none;
@@ -58,6 +74,26 @@
 </style>
 </head>
 <body>
+<div id="boot">Carregando o jogo...</div>
+<script>
+/* Rede de seguranca: se alguma coisa falhar no boot, mostra o erro em vez
+   de deixar a tela preta (principalmente dentro do APK/WebView). */
+(function () {
+  function show(msg) {
+    if (window.__gameBooted) return;
+    var b = document.getElementById('boot');
+    if (!b) return;
+    b.style.display = 'flex';
+    b.textContent = 'Nao foi possivel iniciar o jogo.\n\n' + msg;
+  }
+  window.addEventListener('error', function (e) {
+    show((e && e.message) ? e.message : 'Erro desconhecido');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    show('Promise: ' + ((e && e.reason) ? e.reason : 'erro'));
+  });
+})();
+</script>
 <canvas id="game" width="960" height="540"></canvas>
 <div id="rotate"><span>↻</span>Gire o celular para jogar<br><small style="font-weight:400;color:#8a8172">O jogo foi feito para a tela na horizontal.</small></div>
 <script src="js/audio.js"></script>

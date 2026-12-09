@@ -134,6 +134,8 @@ function startLevel(idx) {
   Game.arenaWall = null;
   Game.clearTimer = 0;
   Game.hitStop = 0;
+  Game.slowMo = 0;
+  Game.deadT = 0;
   Game.camX = 0;
   Game.shake = 0;
   Game.flash = 0;
@@ -165,7 +167,7 @@ function finishLevel() {
   AudioSys.droneStop();
 
   const isLast = Game.levelIndex >= LEVELS.length - 1;
-  const rescueNew = !!def.rescue && !wasUnlocked.includes(def.rescue);
+  const rescueNew = !!def.rescue && wasUnlocked.indexOf(def.rescue) === -1;
   const goNext = () => {
     if (isLast) {
       saveData.chapter = LEVELS.length;
@@ -197,6 +199,7 @@ function finishLevel() {
 
 function showUnlock(id, next) {
   Game.state = 'unlock';
+  Game.unlock = { id, next, t: 0, trex: id === 'trex' };
   Game.unlockChar = id;
   Game.unlockNext = next;
   AudioSys.unlock();
@@ -204,6 +207,7 @@ function showUnlock(id, next) {
 
 function playerDie() {
   Game.state = 'dead';
+  Game.deadT = 0;
   Game.shake = 18;
   Game.flash = 0.4;
   Game.flashColor = '#6a0a0a';
@@ -253,7 +257,7 @@ function updateCamera(dt) {
     const p = Game.player;
     target = clamp(p.x + p.w / 2 - W * 0.42, 0, Game.levelDef.width - W);
   }
-  Game.camX = lerp(Game.camX, target, Math.min(1, dt * 9));
+  Game.camX = lerp(Game.camX, target, Math.min(1, dt * 12));
   Game.camX = clamp(Game.camX, 0, Game.levelDef.width - W);
 }
 
@@ -597,6 +601,9 @@ function boot() {
   AudioSys.tts = !!saveData.tts;
   Game.unlocked = computeUnlocked();
   enterMenu();
+  const bootEl = document.getElementById('boot');
+  if (bootEl) bootEl.style.display = 'none';
+  window.__gameBooted = true;
   requestAnimationFrame(frame);
 }
 

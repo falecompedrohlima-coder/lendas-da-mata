@@ -31,10 +31,26 @@
   }
   canvas {
     display: block;
+    position: relative;
+    z-index: 1;
     background: #04060a;
     cursor: none;
     box-shadow: 0 0 140px rgba(0,0,0,.95);
     touch-action: none;
+  }
+  #boot {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #04060a;
+    color: #e8c96a;
+    font: 600 16px "Trebuchet MS", "Segoe UI", sans-serif;
+    text-align: center;
+    white-space: pre-wrap;
   }
   #rotate {
     display: none;
@@ -58,6 +74,26 @@
 </style>
 </head>
 <body>
+<div id="boot">Carregando o jogo...</div>
+<script>
+/* Rede de seguranca: se alguma coisa falhar no boot, mostra o erro em vez
+   de deixar a tela preta (principalmente dentro do APK/WebView). */
+(function () {
+  function show(msg) {
+    if (window.__gameBooted) return;
+    var b = document.getElementById('boot');
+    if (!b) return;
+    b.style.display = 'flex';
+    b.textContent = 'Nao foi possivel iniciar o jogo.\n\n' + msg;
+  }
+  window.addEventListener('error', function (e) {
+    show((e && e.message) ? e.message : 'Erro desconhecido');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    show('Promise: ' + ((e && e.reason) ? e.reason : 'erro'));
+  });
+})();
+</script>
 <canvas id="game" width="960" height="540"></canvas>
 <div id="rotate"><span>↻</span>Gire o celular para jogar<br><small style="font-weight:400;color:#8a8172">O jogo foi feito para a tela na horizontal.</small></div>
 <script>
@@ -249,37 +285,37 @@ const AudioSys = {
 const CHARACTERS = {
   renato: {
     name: 'Pedricoph', short: 'Pedricoph', color: '#c9a227', skin: '#c79a76',
-    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 300,
+    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 360,
     dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
     melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
   },
   roma: {
     name: 'Moonskull', short: 'Moonskull', color: '#5b8dd6', skin: '#b98a64',
-    coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 342,
+    coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 400,
     dmg: 22, ammo: 32, grenades: 3, pellets: 1, fireRate: 0.14, bulletSpeed: 1350,
     melee: 48, desc: 'Rápido e ágil. Mais munição e cadência alta.'
   },
   tiagao: {
     name: 'Samuelzera', short: 'Samuelzera', color: '#d6533e', skin: '#c99a72',
-    coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 266,
+    coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 330,
     dmg: 15, ammo: 18, grenades: 2, pellets: 3, fireRate: 0.52, bulletSpeed: 1080,
     melee: 60, desc: 'Tanque. Espingarda de três balas e muita vida.'
   },
   leo: {
     name: 'Guga', short: 'Guga', color: '#e0b83a', skin: '#c08a63',
-    coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 316,
+    coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 385,
     dmg: 24, ammo: 22, grenades: 3, pellets: 1, fireRate: 0.16, bulletSpeed: 1300,
     melee: 50, double: true, desc: 'Pulo duplo. Alcança qualquer plataforma.'
   },
   renan: {
     name: 'Boto BC', short: 'Boto BC', color: '#9b6fd4', skin: '#c2946f',
-    coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 296,
+    coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 355,
     dmg: 24, ammo: 24, grenades: 5, pellets: 1, fireRate: 0.16, bulletSpeed: 1280,
     melee: 52, desc: 'Especialista em explosivos. Cinco granadas.'
   },
   trex: {
     name: 'T-Rex', short: 'T-Rex', color: '#6f9e3a', skin: '#6f9e3a',
-    coat: '#4f7a28', pants: '#3c5c1e', hair: '#3c5c1e', hp: 130, speed: 322,
+    coat: '#4f7a28', pants: '#3c5c1e', hair: '#3c5c1e', hp: 130, speed: 390,
     dmg: 34, ammo: 20, grenades: 3, pellets: 1, fireRate: 0.3, bulletSpeed: 1150,
     melee: 95, desc: 'Fantasia de T-Rex. Mordida devastadora. (15 estrelas)'
   }
@@ -389,32 +425,68 @@ const STORY = {
     { s: 'narrator', t: 'SAMUELZERA RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
   ],
   l3i: [
-    { s: 'narrator', t: 'A floresta muda de cor antes do amanhecer. Aqui as árvores sussurram nomes de quem ainda não morreu.' },
-    { s: 'roma', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
-    { s: 'tiagao', t: 'Bruxa. Minha avó contava que ela coleciona vozes. Quem ela pega esquece até o próprio nome.' },
-    { s: 'renato', t: 'Então a gente chega antes dela terminar a coleção. Sobe!' }
+    { s: 'narrator', t: 'Um casarão podre surge no meio da mata. A varanda range como se alguém ainda mandasse ali.' },
+    { s: 'tiagao', t: 'Esse lugar tem cheiro de terra velha e sangue seco.' },
+    { s: 'renato', t: 'Coronel. Dono de terra, dono de culpa. Fica atento.' },
+    { s: 'roma', t: 'Se ele foi amaldiçoado, não foi à toa.' }
   ],
   l3o: [
-    { s: 'narrator', t: 'O último feitiço se desfez no ar. Léo caiu de uma jaula de ossos, tossindo fumaça roxa.' },
-    { s: 'leo', t: 'Eu ainda sei meu nome. Pedricoph. Moonskull. Samuelzera. Eu ainda sei.' },
-    { s: 'renato', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito. Pegou o jeito da bruxa?' },
-    { s: 'leo', t: 'Peguei o jeito de cair. Duas vezes antes de bater no chão. Me deixa ir na frente.' },
-    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
+    { s: 'narrator', t: 'O Coronel caiu no salão quebrado. O casarão estremeceu, mas abriu caminho.' },
+    { s: 'renato', t: 'Mais uma lenda presa nessa terra.' },
+    { s: 'roma', t: 'E a mata ainda não acabou com a gente.' }
   ],
   l4i: [
-    { s: 'narrator', t: 'O chão racha e o ar fica quente. Aqui não é mais floresta. Aqui é o que existe embaixo dela.' },
-    { s: 'leo', t: 'Boto BC tá no centro. Eu sinto a voz dele queimando no ar.' },
-    { s: 'tiagao', t: 'O Velho não vai entregar ele. Vai querer a gente no lugar. É assim que ele conta.' },
-    { s: 'renato', t: 'Então a gente faz ele contar errado. Vamos.' }
+    { s: 'narrator', t: 'As árvores ficaram tortas e um riacho preto cortava a trilha. No alto, plataformas balançavam sozinhas.' },
+    { s: 'tiagao', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
+    { s: 'roma', t: 'Bruxa. Minha avó contava que ela roubava o nome da gente.' },
+    { s: 'renato', t: 'Então a gente chega antes do feitiço terminar. Rápido.' }
   ],
   l4o: [
-    { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo do trono apagou. Renan estava acorrentado às próprias câmeras, todas ainda gravando.' },
-    { s: 'renan', t: 'Vocês não vão acreditar... eu gravei tudo. O ritual, as criaturas, o nome verdadeiro delas.' },
-    { s: 'renato', t: 'Depois. Primeiro a gente sai daqui.' },
-    { s: 'renan', t: 'Não dá. Falta uma. A Mãe do Ouro. Ela guarda a saída. E ela cobra em ouro... ou em memória.' },
-    { s: 'narrator', t: 'BOTO BC RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
+    { s: 'narrator', t: 'O último feitiço se desfez em fumaça violeta. Guga caiu de joelhos, ofegando, mas rindo.' },
+    { s: 'leo', t: 'Eu vi a floresta inteira de cabeça pra baixo... mas a mira continuou firme.' },
+    { s: 'roma', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito.' },
+    { s: 'leo', t: 'Se chama pulo duplo. E medo de cair de novo.' },
+    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo durante o jogo.' }
   ],
   l5i: [
+    { s: 'narrator', t: 'O ritual queimou o chão. No centro do clarão, uma silhueta com chifres observa sem piscar.' },
+    { s: 'renato', t: 'Cabeça de Bode... então a história era real.' },
+    { s: 'roma', t: 'Não olha direto por muito tempo. Mira e atira.' },
+    { s: 'narrator', t: 'A arena de fogo se acendeu. Não havia caminho de volta.' }
+  ],
+  l5o: [
+    { s: 'narrator', t: 'A chama recuou e o símbolo no chão rachou em silêncio.' },
+    { s: 'renato', t: 'Um monstro a menos. Ainda falta gente pra tirar dessa mata.' }
+  ],
+  l6i: [
+    { s: 'narrator', t: 'O hospital abandonado fede a ferrugem e remédio velho. As portas se abrem sozinhas.' },
+    { s: 'tiagao', t: 'Eu tô ouvindo maca rolando... mas não tem ninguém empurrando.' },
+    { s: 'renato', t: 'Boto BC tá por aqui. Vamos rápido.' }
+  ],
+  l6o: [
+    { s: 'narrator', t: 'O fantasma se desfez em névoa fria. No fim do corredor, Boto BC apareceu, tremendo, mas vivo.' },
+    { s: 'renan', t: 'Eu vi o nome de todo mundo nas paredes... ainda bem que vocês chegaram.' },
+    { s: 'narrator', t: 'BOTO BC RESGATADO. O grupo está quase completo.' }
+  ],
+  l7i: [
+    { s: 'narrator', t: 'O chão racha e cospe fogo. A risada do Velho Satânico ecoa por baixo da terra.' },
+    { s: 'renan', t: 'Esse lugar quer engolir a gente inteiro.' },
+    { s: 'renato', t: 'Então a gente passa por cima.' }
+  ],
+  l7o: [
+    { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo baixou. A mata, por um segundo, ficou em silêncio.' },
+    { s: 'renato', t: 'Sem ritual. Sem culto. Acabou.' }
+  ],
+  l8i: [
+    { s: 'narrator', t: 'O milharal está seco e imóvel. No meio dele, um espantalho encara com olhos que não deveriam existir.' },
+    { s: 'leo', t: 'Se ele mexer... eu juro que eu queimo o campo inteiro.' },
+    { s: 'renato', t: 'Fica atrás de mim. Isso aqui não é boneco.' }
+  ],
+  l8o: [
+    { s: 'narrator', t: 'O espantalho desabou em palha queimada. O vento voltou a passar pelo milharal.' },
+    { s: 'roma', t: 'Nada mais vai sair desse campo.' }
+  ],
+  l9i: [
     { s: 'narrator', t: 'Nas profundezas, o ouro brilha como se estivesse vivo. Cada veio pulsa devagar, como uma coisa respirando.' },
     { s: 'renan', t: 'Silêncio daqui pra frente. Ela escuta o metal, escuta a ganância.' },
     { s: 'roma', t: 'Pedricoph. Se a gente não voltar... a gravação fica.' },
@@ -449,177 +521,295 @@ const LEVELS = [
     id: 'floresta',
     name: 'Floresta do Corpo Seco',
     theme: 'forest',
-    width: 3400,
-    intro: 'l1i',
-    outro: 'l1o',
-    rescue: 'roma',
+    width: 3600,
+    intro: 'l1i', outro: 'l1o', rescue: 'roma',
     objective: 'Atravesse a mata e derrote o Corpo Seco para salvar Moonskull.',
-    legend: 'O Corpo Seco é uma figura cadavérica, alta e esquelética, com pele acinzentada esticada sobre os ossos. Anda pesado pela mata e ataca de perto.',
+    legend: 'Em vida, foi um homem extremamente cruel que maltratava e batia na própria mãe. Após morrer, sua alma foi rejeitada tanto pelo céu quanto pelo inferno, e até mesmo a própria terra o expeliu da cova. Condenado a vagar em decomposição sem nunca encontrar descanso, ele assombra florestas e ataca qualquer um que invada seu território.',
     platforms: [
-      G(0, 900), G(1040, 860), G(2000, 1400),
-      P(380, 340, 170), P(650, 255, 150), P(880, 330, 120),
-      P(1120, 330, 160), P(1400, 240, 160), P(1650, 325, 150),
-      P(1820, 250, 150), P(2120, 330, 170), P(2380, 245, 150)
+      G(0, 620), G(760, 100), G(920, 360), G(1420, 620), G(2200, 560), G(2920, 680),
+      P(220, 350, 140), P(420, 270, 130), P(640, 200, 120),
+      P(900, 340, 150), P(1140, 250, 140), P(1320, 170, 120),
+      P(1560, 330, 140), P(1760, 250, 130), P(1960, 180, 130),
+      P(2320, 340, 150), P(2520, 260, 140), P(2740, 190, 130)
     ],
     enemies: [
-      E('walker', 560, GROUND), E('walker', 1240, GROUND),
-      E('walker', 1620, GROUND), E('walker', 2150, GROUND),
-      E('flyer', 900, 340), E('flyer', 1700, 300), E('flyer', 2280, 330),
-      E('spitter', 700, 255, 60), E('spitter', 1450, 240, 60), E('spitter', 2400, 245, 55)
+      E('walker', 340, GROUND), E('walker', 980, GROUND), E('walker', 1600, GROUND), E('walker', 2360, GROUND), E('walker', 3040, GROUND),
+      E('flyer', 520, 300), E('flyer', 1180, 260), E('flyer', 1840, 240), E('flyer', 2580, 270),
+      E('spitter', 430, 270, 60), E('spitter', 1760, 250, 55), E('spitter', 2520, 260, 55)
     ],
-    stars: [S(720, 213), S(1470, 198), S(2410, 203)],
+    stars: [S(690, 158), S(1365, 128), S(2790, 148)],
     pickups: [
-      { x: 1030, y: 424, type: 'ammo' }, { x: 1700, y: 301, type: 'ammo' },
-      { x: 700, y: 210, type: 'hp' }, { x: 1450, y: 195, type: 'hp' },
-      { x: 1120, y: 300, type: 'grenade' },
-      { x: 430, y: 312, type: 'coin', amount: 2 },
-      { x: 1880, y: 222, type: 'coin', amount: 2 }
+      { x: 820, y: 424, type: 'ammo' }, { x: 1650, y: 424, type: 'ammo' },
+      { x: 1180, y: 210, type: 'hp' }, { x: 2520, y: 220, type: 'grenade' },
+      { x: 470, y: 242, type: 'coin', amount: 2 }, { x: 1985, y: 152, type: 'coin', amount: 2 }
     ],
     boss: { name: 'O Corpo Seco', hp: 560, w: 120, h: 168, speed: 34, attacks: ['claw', 'lunge', 'slam'], palette: '#7f7a74', eyes: '#6a5a4a' },
-    arena: { start: 2500, wall: 2470 }
+    arena: { start: 2860, wall: 2830 }
   },
   {
     id: 'covil',
     name: 'Covil da Criatura',
     theme: 'cave',
-    width: 3600,
-    intro: 'l2i',
-    outro: 'l2o',
-    rescue: 'tiagao',
+    width: 3900,
+    intro: 'l2i', outro: 'l2o', rescue: 'tiagao',
     objective: 'Desvie das investidas da Criatura e liberte Samuelzera.',
-    legend: 'A Criatura é um monstro quadrúpede, corcunda, de corpo esbranquiçado e musculoso, garras afiadas e cabeça deformada. Investe em linha reta para atropelar.',
+    legend: 'Uma entidade misteriosa, agressiva e de aparência monstruosa que habita áreas isoladas de mata fechada. Conhecida por sua força descomunal e comportamento territorial, ela persegue e embosca os exploradores que se aventuram na escuridão da floresta.',
     platforms: [
-      G(0, 640), G(780, 760), G(1660, 780), G(2560, 1040),
-      P(290, 330, 150), P(540, 240, 140), P(900, 320, 150), P(1160, 230, 150),
-      P(1420, 320, 150), P(1820, 330, 160), P(2080, 240, 150), P(2340, 320, 150)
+      G(0, 520), G(640, 420), G(1180, 520), G(1840, 420), G(2380, 520), G(3040, 860),
+      P(260, 340, 120), P(520, 260, 110),
+      P(760, 340, 120), P(980, 240, 120),
+      P(1300, 340, 120), P(1540, 250, 120), P(1700, 170, 110),
+      P(1980, 340, 120), P(2200, 260, 120),
+      P(2520, 330, 130), P(2760, 240, 130), P(2920, 160, 120)
     ],
     enemies: [
-      E('walker', 200, GROUND), E('walker', 950, GROUND), E('walker', 1750, GROUND), E('walker', 2250, GROUND),
-      E('flyer', 480, 330), E('flyer', 1080, 290), E('flyer', 1500, 320), E('flyer', 1950, 300), E('flyer', 2400, 320),
-      E('spitter', 900, 320, 55), E('spitter', 1160, 230, 55), E('spitter', 2080, 240, 55)
+      E('walker', 260, GROUND), E('walker', 860, GROUND), E('walker', 1460, GROUND), E('walker', 2060, GROUND), E('walker', 2600, GROUND), E('walker', 3200, GROUND),
+      E('flyer', 420, 320), E('flyer', 1040, 280), E('flyer', 1600, 260), E('flyer', 2260, 300), E('flyer', 2820, 260),
+      E('spitter', 980, 240, 50), E('spitter', 1540, 250, 50), E('spitter', 2760, 240, 50)
     ],
-    stars: [S(610, 198), S(1220, 188), S(2140, 198)],
+    stars: [S(560, 218), S(1745, 128), S(2965, 118)],
     pickups: [
-      { x: 860, y: 424, type: 'ammo' }, { x: 2000, y: 424, type: 'ammo' },
-      { x: 1470, y: 296, type: 'hp' }, { x: 2080, y: 200, type: 'grenade' },
-      { x: 330, y: 302, type: 'coin', amount: 2 },
-      { x: 1900, y: 302, type: 'coin', amount: 2 }
+      { x: 700, y: 424, type: 'ammo' }, { x: 1900, y: 424, type: 'ammo' }, { x: 3100, y: 424, type: 'ammo' },
+      { x: 1540, y: 210, type: 'hp' }, { x: 2200, y: 220, type: 'grenade' },
+      { x: 300, y: 312, type: 'coin', amount: 2 }, { x: 2240, y: 232, type: 'coin', amount: 2 }
     ],
     boss: { name: 'A Criatura', hp: 700, w: 168, h: 118, speed: 62, attacks: ['charge', 'pounce', 'claw'], palette: '#d8d2c8', eyes: '#c44a3a' },
-    arena: { start: 2700, wall: 2670 }
+    arena: { start: 3000, wall: 2970 }
+  },
+  {
+    id: 'casarao',
+    name: 'Casarão do Coronel',
+    theme: 'mansion',
+    width: 4100,
+    intro: 'l3i', outro: 'l3o', rescue: null,
+    objective: 'Atravesse o casarão e enfrente o Coronel no salão principal.',
+    legend: 'Antigo e ganancioso barão de terras da época da escravidão que assassinou duas mulheres escravizadas para tomar suas propriedades. Como punição, uma feiticeira lançou uma maldição que lhe causou uma morte lenta e agonizante. Sua alma ficou presa para sempre em seu casarão abandonado, assombrando o local.',
+    platforms: [
+      G(0, 700), G(860, 520), G(1520, 520), G(2200, 600), G(2960, 1140),
+      P(300, 350, 150), P(560, 280, 130), P(740, 210, 120),
+      P(980, 340, 140), P(1220, 260, 140), P(1420, 340, 120),
+      P(1660, 330, 140), P(1900, 250, 140), P(2120, 330, 120),
+      P(2360, 340, 150), P(2600, 260, 140), P(2820, 340, 130)
+    ],
+    enemies: [
+      E('walker', 320, GROUND), E('walker', 980, GROUND), E('walker', 1400, GROUND), E('walker', 1760, GROUND), E('walker', 2360, GROUND), E('walker', 3120, GROUND),
+      E('spitter', 560, 280, 60), E('spitter', 1220, 260, 55), E('spitter', 1900, 250, 55), E('spitter', 2600, 260, 55),
+      E('flyer', 1100, 280), E('flyer', 2000, 260), E('flyer', 2720, 280)
+    ],
+    stars: [S(790, 168), S(1945, 208), S(2865, 298)],
+    pickups: [
+      { x: 900, y: 424, type: 'ammo' }, { x: 1700, y: 424, type: 'ammo' }, { x: 3000, y: 424, type: 'ammo' },
+      { x: 1220, y: 220, type: 'hp' }, { x: 2360, y: 300, type: 'grenade' },
+      { x: 350, y: 322, type: 'coin', amount: 2 }, { x: 2140, y: 302, type: 'coin', amount: 2 }
+    ],
+    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['claw', 'lunge', 'slam'], palette: '#5a3a2a', eyes: '#d8b070' },
+    arena: { start: 3200, wall: 3170 }
   },
   {
     id: 'bruxa',
     name: 'Domínio da Bruxa',
     theme: 'witch',
-    width: 3800,
-    intro: 'l3i',
-    outro: 'l3o',
-    rescue: 'leo',
+    width: 4200,
+    intro: 'l4i', outro: 'l4o', rescue: 'leo',
     objective: 'Suba pelas plataformas instáveis e quebre o feitiço da Bruxa.',
-    legend: 'A Bruxa é uma senhora corcunda de pele pálida e cabelos bagunçados, com saia amarela rasgada e um lampião de luz verde-amarelada. Flutua e ataca do alto.',
+    legend: 'Uma entidade sombria ligada a rituais ocultos e magia negra que habita uma casa isolada no meio da mata. Ela utiliza maldições e armadilhas sobrenaturais para proteger seu território e punir quem ousa invadir seu domínio.',
     platforms: [
-      G(0, 540), G(680, 520), G(1340, 640), G(2120, 560), G(2820, 980),
-      P(300, 330, 140, { amp: 45, speed: 1.1, phase: 0 }),
-      P(590, 250, 130),
-      P(850, 330, 150, { amp: 50, speed: 1.4, phase: 1.6 }),
-      P(1120, 240, 140),
-      P(1400, 330, 150),
-      P(1680, 230, 150, { amp: 55, speed: 1.2, phase: 3.1 }),
-      P(1950, 320, 150),
-      P(2250, 250, 150),
-      P(2500, 330, 140, { amp: 40, speed: 1.6, phase: 2.2 }),
-      P(2660, 350, 110),
-      P(2760, 240, 150)
+      G(0, 420), G(760, 320), G(1480, 340), G(2280, 320), G(3040, 1160),
+      P(260, 340, 120, { amp: 45, speed: 1.2, phase: 0.2 }),
+      P(520, 250, 120),
+      P(700, 170, 110, { amp: 35, speed: 1.5, phase: 1.1 }),
+      P(980, 330, 130, { amp: 55, speed: 1.25, phase: 2.0 }),
+      P(1220, 240, 130),
+      P(1420, 160, 120, { amp: 40, speed: 1.6, phase: 0.6 }),
+      P(1700, 330, 140),
+      P(1940, 240, 130, { amp: 50, speed: 1.35, phase: 2.6 }),
+      P(2180, 160, 120),
+      P(2460, 330, 130, { amp: 45, speed: 1.45, phase: 1.8 }),
+      P(2700, 240, 130),
+      P(2920, 160, 120, { amp: 35, speed: 1.7, phase: 0.9 })
     ],
     enemies: [
-      E('walker', 200, GROUND), E('walker', 900, GROUND), E('walker', 1500, GROUND), E('walker', 2300, GROUND), E('walker', 2520, GROUND),
-      E('flyer', 400, 300), E('flyer', 800, 260), E('flyer', 1300, 320), E('flyer', 1750, 280), E('flyer', 2300, 300), E('flyer', 2680, 280),
-      E('spitter', 590, 250, 50), E('spitter', 1120, 240, 50), E('spitter', 2250, 250, 55)
+      E('walker', 180, GROUND), E('walker', 900, GROUND), E('walker', 1640, GROUND), E('walker', 2420, GROUND), E('walker', 3200, GROUND),
+      E('flyer', 360, 280), E('flyer', 860, 220), E('flyer', 1320, 260), E('flyer', 1860, 220), E('flyer', 2360, 280), E('flyer', 2860, 220), E('flyer', 3320, 260),
+      E('spitter', 520, 250, 45), E('spitter', 1220, 240, 50), E('spitter', 1940, 240, 50), E('spitter', 2700, 240, 50)
     ],
-    stars: [S(655, 205), S(1175, 195), S(2820, 200)],
+    stars: [S(745, 128), S(1465, 118), S(2965, 118)],
     pickups: [
-      { x: 1000, y: 424, type: 'ammo' }, { x: 2400, y: 424, type: 'ammo' },
-      { x: 1440, y: 296, type: 'hp' }, { x: 2250, y: 200, type: 'grenade' },
-      { x: 640, y: 222, type: 'coin', amount: 2 },
-      { x: 1980, y: 292, type: 'coin', amount: 2 }
+      { x: 840, y: 424, type: 'ammo' }, { x: 1760, y: 424, type: 'ammo' }, { x: 3160, y: 424, type: 'ammo' },
+      { x: 1220, y: 200, type: 'hp' }, { x: 2700, y: 200, type: 'grenade' },
+      { x: 560, y: 222, type: 'coin', amount: 2 }, { x: 2220, y: 132, type: 'coin', amount: 2 }
     ],
     boss: { name: 'A Bruxa', hp: 820, w: 104, h: 150, speed: 48, attacks: ['orbs', 'blink', 'rain'], palette: '#7a5a52', eyes: '#d8ef7a', floating: true },
-    arena: { start: 2900, wall: 2870 }
+    arena: { start: 3320, wall: 3290 }
+  },
+  {
+    id: 'bode',
+    name: 'Ritual da Cabeça de Bode',
+    theme: 'infernal',
+    width: 4300,
+    intro: 'l5i', outro: 'l5o', rescue: null,
+    objective: 'Atravesse as plataformas em chamas e derrote a Cabeça de Bode.',
+    legend: 'Uma criatura antiga e demoníaca com cabeça de carneiro que surgiu após uma família quebrar um pacto feito para conseguir riquezas. O espírito maligno destruiu a residência e amaldiçoou o terreno, impedindo que qualquer pessoa consiga viver ali novamente.',
+    platforms: [
+      G(0, 520), G(700, 380), G(1260, 420), G(1860, 380), G(2420, 420), G(3020, 1280),
+      P(260, 340, 130), P(520, 250, 120), P(700, 170, 100),
+      P(960, 330, 130), P(1200, 240, 130), P(1440, 160, 110),
+      P(1700, 330, 130), P(1940, 240, 130), P(2180, 160, 110),
+      P(2520, 330, 130), P(2760, 240, 130), P(2940, 160, 110)
+    ],
+    enemies: [
+      E('walker', 240, GROUND), E('walker', 860, GROUND), E('walker', 1420, GROUND), E('walker', 2000, GROUND), E('walker', 2580, GROUND), E('walker', 3200, GROUND),
+      E('flyer', 460, 280), E('flyer', 1120, 240), E('flyer', 1640, 280), E('flyer', 2100, 240), E('flyer', 2860, 260),
+      E('spitter', 520, 250, 50), E('spitter', 1200, 240, 50), E('spitter', 1940, 240, 50), E('spitter', 2760, 240, 50)
+    ],
+    stars: [S(565, 208), S(1485, 118), S(2985, 118)],
+    pickups: [
+      { x: 760, y: 424, type: 'ammo' }, { x: 1700, y: 424, type: 'ammo' }, { x: 3100, y: 424, type: 'ammo' },
+      { x: 1200, y: 200, type: 'hp' }, { x: 2520, y: 290, type: 'hp' },
+      { x: 1940, y: 200, type: 'grenade' },
+      { x: 300, y: 312, type: 'coin', amount: 2 }, { x: 2220, y: 132, type: 'coin', amount: 2 }
+    ],
+    hazards: [
+      { kind: 'vent', x: 420, period: 2.8, phase: 0.0 },
+      { kind: 'vent', x: 980, period: 2.6, phase: 1.1 },
+      { kind: 'vent', x: 1600, period: 3.0, phase: 0.7 },
+      { kind: 'vent', x: 2260, period: 2.7, phase: 1.9 },
+      { kind: 'vent', x: 2860, period: 2.9, phase: 0.4 }
+    ],
+    boss: { name: 'Cabeça de Bode', hp: 980, w: 134, h: 174, speed: 58, attacks: ['dash', 'leap', 'wave', 'pillars'], palette: '#5a2a1e', eyes: '#ff9a3a' },
+    arena: { start: 3320, wall: 3290 }
+  },
+  {
+    id: 'hospital',
+    name: 'Hospital Abandonado',
+    theme: 'hospital',
+    width: 4400,
+    intro: 'l6i', outro: 'l6o', rescue: 'renan',
+    objective: 'Cruze os corredores do hospital abandonado e derrote o Fantasma.',
+    legend: 'Espírito ligado a um antigo hospital desativado marcado por décadas de dor, sofrimento e diversas mortes. As almas presas nos corredores escuros e no necrotério assombram o prédio em ruínas e atacam os invasores.',
+    platforms: [
+      G(0, 680), G(820, 560), G(1520, 560), G(2220, 560), G(2920, 1480),
+      P(260, 350, 150), P(520, 280, 140), P(700, 350, 120),
+      P(980, 340, 150), P(1240, 260, 140), P(1440, 340, 120),
+      P(1680, 340, 150), P(1940, 260, 140), P(2140, 340, 120),
+      P(2380, 340, 150), P(2640, 260, 140), P(2840, 340, 120)
+    ],
+    enemies: [
+      E('walker', 300, GROUND), E('walker', 980, GROUND), E('walker', 1660, GROUND), E('walker', 2360, GROUND), E('walker', 3060, GROUND),
+      E('flyer', 480, 300), E('flyer', 1120, 260), E('flyer', 1820, 280), E('flyer', 2520, 260), E('flyer', 3220, 280),
+      E('spitter', 520, 280, 55), E('spitter', 1240, 260, 55), E('spitter', 1940, 260, 55), E('spitter', 2640, 260, 55)
+    ],
+    stars: [S(565, 238), S(1985, 218), S(2885, 298)],
+    pickups: [
+      { x: 860, y: 424, type: 'ammo' }, { x: 1720, y: 424, type: 'ammo' }, { x: 3000, y: 424, type: 'ammo' },
+      { x: 1240, y: 220, type: 'hp' }, { x: 2380, y: 300, type: 'hp' },
+      { x: 1940, y: 220, type: 'grenade' },
+      { x: 320, y: 322, type: 'coin', amount: 2 }, { x: 2180, y: 312, type: 'coin', amount: 2 }
+    ],
+    boss: { name: 'O Fantasma', hp: 900, w: 110, h: 160, speed: 54, attacks: ['blink', 'orbs', 'rain', 'summon'], palette: '#8aa6b8', eyes: '#d8f6ff', floating: true },
+    arena: { start: 3460, wall: 3430 }
   },
   {
     id: 'inferno',
     name: 'Território do Velho Satânico',
     theme: 'infernal',
-    width: 4000,
-    intro: 'l4i',
-    outro: 'l4o',
-    rescue: 'renan',
-    objective: 'Desvie das chamas e derrote o Velho Satânico para salvar Boto BC.',
-    legend: 'O Velho Satânico domina este território em chamas. Ele exige movimento constante, desvios rápidos e uso contínuo das suas armas para cair.',
+    width: 4400,
+    intro: 'l7i', outro: 'l7o', rescue: null,
+    objective: 'Desvie das chamas e derrote o Velho Satânico.',
+    legend: 'Um antigo morador de um sítio isolado que praticava rituais satânicos em vida. Após sua morte, vizinhos invadiram e saquearam sua casa, mas todos os envolvidos acabaram morrendo amaldiçoados. Seu espírito vingativo permanece protegendo a propriedade.',
     platforms: [
-      G(0, 510), G(660, 540), G(1350, 570), G(2070, 530), G(2750, 1250),
-      P(280, 330, 150), P(540, 240, 140), P(850, 330, 150), P(1120, 230, 150),
-      P(1420, 320, 150), P(1700, 240, 150), P(1980, 330, 150), P(2260, 240, 150),
-      P(2500, 320, 150), P(2780, 240, 150)
+      G(0, 480), G(620, 420), G(1180, 420), G(1740, 420), G(2300, 420), G(2860, 1540),
+      P(240, 340, 130), P(480, 250, 120),
+      P(740, 340, 130), P(980, 240, 120),
+      P(1300, 340, 130), P(1540, 240, 120),
+      P(1860, 340, 130), P(2100, 240, 120),
+      P(2420, 340, 130), P(2660, 240, 120)
     ],
     enemies: [
-      E('walker', 220, GROUND), E('walker', 700, GROUND), E('walker', 1600, GROUND), E('walker', 2350, GROUND), E('walker', 2450, GROUND),
-      E('flyer', 450, 300), E('flyer', 1250, 280), E('flyer', 1800, 300), E('flyer', 2150, 270), E('flyer', 2550, 300),
-      E('spitter', 1120, 230, 55), E('spitter', 1700, 240, 55), E('spitter', 2260, 240, 55)
+      E('walker', 220, GROUND), E('walker', 760, GROUND), E('walker', 1320, GROUND), E('walker', 1880, GROUND), E('walker', 2440, GROUND), E('walker', 3000, GROUND),
+      E('flyer', 420, 300), E('flyer', 940, 260), E('flyer', 1500, 280), E('flyer', 2060, 250), E('flyer', 2620, 280), E('flyer', 3200, 260),
+      E('spitter', 480, 250, 55), E('spitter', 1540, 240, 55), E('spitter', 2100, 240, 55), E('spitter', 2660, 240, 55)
     ],
-    stars: [S(610, 198), S(1180, 188), S(2840, 198)],
+    stars: [S(525, 208), S(1585, 198), S(2705, 198)],
     pickups: [
-      { x: 900, y: 424, type: 'ammo' }, { x: 2200, y: 424, type: 'ammo' }, { x: 2880, y: 424, type: 'ammo' },
-      { x: 1450, y: 290, type: 'hp' }, { x: 2400, y: 290, type: 'hp' },
-      { x: 1700, y: 200, type: 'grenade' },
-      { x: 580, y: 212, type: 'coin', amount: 2 },
-      { x: 1740, y: 212, type: 'coin', amount: 2 }
+      { x: 700, y: 424, type: 'ammo' }, { x: 1800, y: 424, type: 'ammo' }, { x: 3000, y: 424, type: 'ammo' },
+      { x: 1300, y: 300, type: 'hp' }, { x: 2420, y: 300, type: 'hp' },
+      { x: 2100, y: 200, type: 'grenade' },
+      { x: 280, y: 312, type: 'coin', amount: 2 }, { x: 2140, y: 212, type: 'coin', amount: 2 }
     ],
     hazards: [
-      { kind: 'vent', x: 420, period: 3.4, phase: 0.0 },
-      { kind: 'vent', x: 1000, period: 3.0, phase: 1.2 },
-      { kind: 'vent', x: 1760, period: 3.6, phase: 2.1 },
-      { kind: 'vent', x: 2450, period: 3.2, phase: 0.7 }
+      { kind: 'vent', x: 360, period: 2.8, phase: 0.0 },
+      { kind: 'vent', x: 920, period: 2.6, phase: 1.0 },
+      { kind: 'vent', x: 1480, period: 3.0, phase: 1.8 },
+      { kind: 'vent', x: 2040, period: 2.7, phase: 0.6 },
+      { kind: 'vent', x: 2600, period: 2.9, phase: 2.2 }
     ],
-    boss: { name: 'O Velho Satânico', hp: 950, w: 134, h: 174, speed: 52, attacks: ['pillars', 'summon', 'ring', 'wave'], palette: '#6a2a1a', eyes: '#ffb03a' },
-    arena: { start: 3100, wall: 3070 }
+    boss: { name: 'O Velho Satânico', hp: 1000, w: 134, h: 174, speed: 52, attacks: ['pillars', 'summon', 'ring', 'wave'], palette: '#6a2a1a', eyes: '#ffb03a' },
+    arena: { start: 3420, wall: 3390 }
+  },
+  {
+    id: 'espantalho',
+    name: 'Campo do Espantalho',
+    theme: 'farm',
+    width: 4300,
+    intro: 'l8i', outro: 'l8o', rescue: null,
+    objective: 'Cruze o milharal amaldiçoado e derrote o Espantalho.',
+    legend: 'Um boneco amaldiçoado que ganha vida durante a noite no meio de plantações e milharais. Mesmo que alguém tente removê-lo ou destruí-lo, ele sempre retorna ao seu lugar de origem para perseguir quem se atreve a entrar na lavoura no escuro.',
+    platforms: [
+      G(0, 760), G(900, 600), G(1660, 600), G(2420, 600), G(3180, 1120),
+      P(260, 350, 140), P(520, 280, 130), P(780, 210, 120),
+      P(1040, 340, 140), P(1300, 260, 130), P(1560, 340, 130),
+      P(1820, 340, 140), P(2080, 260, 130), P(2320, 340, 130),
+      P(2580, 340, 140), P(2840, 260, 130), P(3040, 200, 120)
+    ],
+    enemies: [
+      E('walker', 340, GROUND), E('walker', 1040, GROUND), E('walker', 1800, GROUND), E('walker', 2560, GROUND), E('walker', 3320, GROUND),
+      E('flyer', 620, 300), E('flyer', 1400, 260), E('flyer', 2200, 280), E('flyer', 2960, 260),
+      E('spitter', 520, 280, 60), E('spitter', 1300, 260, 55), E('spitter', 2080, 260, 55), E('spitter', 2840, 260, 55)
+    ],
+    stars: [S(825, 168), S(2125, 218), S(3085, 158)],
+    pickups: [
+      { x: 940, y: 424, type: 'ammo' }, { x: 1860, y: 424, type: 'ammo' }, { x: 3220, y: 424, type: 'ammo' },
+      { x: 1300, y: 220, type: 'hp' }, { x: 2580, y: 300, type: 'hp' },
+      { x: 2080, y: 220, type: 'grenade' },
+      { x: 560, y: 252, type: 'coin', amount: 2 }, { x: 2360, y: 312, type: 'coin', amount: 2 }
+    ],
+    boss: { name: 'O Espantalho', hp: 1080, w: 118, h: 170, speed: 44, attacks: ['spikes', 'summon', 'claw', 'dash'], palette: '#7a5a2a', eyes: '#ffcc66' },
+    arena: { start: 3400, wall: 3370 }
   },
   {
     id: 'ouro',
     name: 'Caverna da Mãe do Ouro',
     theme: 'gold',
-    width: 4200,
-    intro: 'l5i',
-    outro: 'final',
-    rescue: null,
+    width: 4600,
+    intro: 'l9i', outro: 'final', rescue: null,
     objective: 'Derrote a Mãe do Ouro e abra a saída. Este é o último episódio.',
-    legend: 'A Mãe do Ouro guarda a saída da caverna. Seu ouro pulsa como carne e pune quem tenta fugir com o que é dela.',
+    legend: 'Entidade do folclore que se manifesta como uma intensa bola de fogo voando sobre a floresta em direção a riachos e cavernas onde esconde suas riquezas. Ela protege o ouro guardado nas pedras e amaldiçoa ou persegue qualquer pessoa gananciosa que tente tocar em seu tesouro.',
     platforms: [
-      G(0, 600), G(760, 620), G(1540, 660), G(2360, 620), G(3140, 1060),
-      P(320, 330, 150), P(600, 240, 140), P(900, 320, 150), P(1180, 230, 150),
-      P(1480, 320, 150), P(1760, 230, 150), P(2040, 320, 150), P(2320, 230, 150),
-      P(2600, 320, 150), P(2880, 230, 150)
+      G(0, 560), G(700, 500), G(1360, 500), G(2020, 500), G(2680, 500), G(3340, 1260),
+      P(260, 340, 140), P(520, 260, 130),
+      P(820, 340, 140), P(1080, 250, 130),
+      P(1480, 330, 140), P(1740, 240, 130),
+      P(2140, 330, 140), P(2400, 240, 130),
+      P(2800, 330, 140), P(3060, 240, 130)
     ],
     enemies: [
-      E('walker', 250, GROUND), E('walker', 1000, GROUND), E('walker', 1650, GROUND), E('walker', 2250, GROUND), E('walker', 2800, GROUND),
-      E('flyer', 500, 300), E('flyer', 1300, 280), E('flyer', 1900, 300), E('flyer', 2500, 280), E('flyer', 3000, 300),
-      E('spitter', 600, 240, 55), E('spitter', 1180, 230, 55), E('spitter', 2320, 230, 55)
+      E('walker', 260, GROUND), E('walker', 860, GROUND), E('walker', 1520, GROUND), E('walker', 2180, GROUND), E('walker', 2840, GROUND), E('walker', 3500, GROUND),
+      E('flyer', 460, 300), E('flyer', 1020, 260), E('flyer', 1680, 280), E('flyer', 2340, 250), E('flyer', 3000, 280), E('flyer', 3600, 260),
+      E('spitter', 520, 260, 55), E('spitter', 1740, 240, 55), E('spitter', 2400, 240, 55), E('spitter', 3060, 240, 55)
     ],
-    stars: [S(665, 198), S(1240, 188), S(2940, 198)],
+    stars: [S(565, 218), S(1785, 198), S(3105, 198)],
     pickups: [
-      { x: 850, y: 424, type: 'ammo' }, { x: 2100, y: 424, type: 'ammo' }, { x: 3050, y: 424, type: 'ammo' },
-      { x: 1500, y: 290, type: 'hp' }, { x: 2600, y: 290, type: 'hp' },
-      { x: 2320, y: 200, type: 'grenade' },
-      { x: 640, y: 212, type: 'coin', amount: 2 },
-      { x: 1800, y: 202, type: 'coin', amount: 2 }
+      { x: 760, y: 424, type: 'ammo' }, { x: 2000, y: 424, type: 'ammo' }, { x: 3400, y: 424, type: 'ammo' },
+      { x: 1480, y: 290, type: 'hp' }, { x: 2800, y: 290, type: 'hp' },
+      { x: 2400, y: 200, type: 'grenade' },
+      { x: 560, y: 232, type: 'coin', amount: 2 }, { x: 2440, y: 212, type: 'coin', amount: 2 }
     ],
     boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'wave', 'orbs', 'pillars'], palette: '#c79a2e', eyes: '#fff0a0' },
-    arena: { start: 3300, wall: 3270 }
+    arena: { start: 3600, wall: 3570 }
   }
 ];
-
-const CHAPTER_UNLOCKS = ['renato', 'roma', 'tiagao', 'leo', 'renan'];
+const CHAPTER_UNLOCKS = ['renato','roma','tiagao','tiagao','leo','leo','renan','renan','renan'];
 
 </script>
 <script>
@@ -694,7 +884,7 @@ const Input = {
     } catch (e) {}
 
     window.addEventListener('keydown', e => {
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].indexOf(e.code) !== -1) e.preventDefault();
       if (!e.repeat) this.pressed[e.code] = true;
       this.keys[e.code] = true;
       AudioSys.resume();
@@ -841,11 +1031,11 @@ function loadSave() {
 
   const validSkins = SKINS.map(s => s.id);
   let skins = Array.isArray(raw.skins)
-    ? raw.skins.filter(id => validSkins.includes(id))
+    ? raw.skins.filter(function(id){ return validSkins.indexOf(id) !== -1; })
     : [];
-  if (!skins.includes('classico')) skins.push('classico');
-  let skin = validSkins.includes(raw.skin) ? raw.skin : 'classico';
-  if (!skins.includes(skin)) skin = 'classico';
+  if (skins.indexOf('classico') === -1) skins.push('classico');
+  let skin = validSkins.indexOf(raw.skin) !== -1 ? raw.skin : 'classico';
+  if (skins.indexOf(skin) === -1) skin = 'classico';
 
   return {
     chapter: clamp(Number.isFinite(ch) ? ch : 0, 0, LEVELS.length),
@@ -874,7 +1064,10 @@ function bitCount(n) {
   return c;
 }
 function totalStars() {
-  return Object.values(saveData.stars || {}).reduce((a, m) => a + bitCount(m), 0);
+  const obj = saveData.stars || {};
+  let a = 0;
+  for (const k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) a += bitCount(obj[k]); }
+  return a;
 }
 function computeUnlocked() {
   const list = [];
@@ -905,6 +1098,21 @@ const PALETTES = {
     sky: ['#0c0202', '#1b0604', '#2b0a04'], ground: '#1d0f0b', top: '#4a2018',
     edge: '#6b2c1e', rock: '#271410', accent: '#ff7a3a', fog: 'rgba(255,120,60,0.05)',
     glow: '#ff8a4a', lava: '#ff5a1e'
+  },
+  mansion: {
+    sky: ['#090806', '#14110e', '#1d1814'], ground: '#1f1a16', top: '#4a3f35',
+    edge: '#66564a', rock: '#2a2521', accent: '#d4b07a', fog: 'rgba(180,150,110,0.04)',
+    glow: '#e0b46a', lava: null
+  },
+  hospital: {
+    sky: ['#05080b', '#0b1218', '#111b22'], ground: '#1a2024', top: '#52606a',
+    edge: '#6f808c', rock: '#20282d', accent: '#9ad7e6', fog: 'rgba(140,200,220,0.05)',
+    glow: '#b8f0ff', lava: null
+  },
+  farm: {
+    sky: ['#070906', '#10150f', '#182016'], ground: '#211c14', top: '#5a4a2a',
+    edge: '#7a6538', rock: '#2a2418', accent: '#d8c06a', fog: 'rgba(180,170,90,0.05)',
+    glow: '#f0d86a', lava: null
   },
   gold: {
     sky: ['#070603', '#100e07', '#1b1710'], ground: '#1a170f', top: '#4a3d1c',
@@ -965,6 +1173,26 @@ function getBackdrop(theme) {
     }
     bd.crystals = [];
     for (let i = 0; i < 20; i++) bd.crystals.push({ x: rng() * 1500, y: 250 + rng() * 210, h: 16 + rng() * 54, ph: rng() * 7, gold: true });
+  } else if (theme === 'mansion') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 10; i++) items.push({ x: rng() * 1500, w: 90 + rng() * 140, h: 130 + rng() * 170, roof: 30 + rng() * 40 });
+      bd.layers.push({ kind: 'mansion', f: 0.10 + L * 0.14, color: ['#120f0d','#191412','#221b18'][L], items });
+    }
+    bd.moon = { x: 760, y: 92, r: 40 };
+  } else if (theme === 'hospital') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 11; i++) items.push({ x: rng() * 1500, w: 80 + rng() * 120, h: 140 + rng() * 180 });
+      bd.layers.push({ kind: 'hospital', f: 0.10 + L * 0.14, color: ['#0b1116','#121a20','#182228'][L], items });
+    }
+  } else if (theme === 'farm') {
+    for (let L = 0; L < 3; L++) {
+      const items = [];
+      for (let i = 0; i < 16; i++) items.push({ x: rng() * 1500, w: 18 + rng() * 26, h: 100 + rng() * 150 });
+      bd.layers.push({ kind: 'corn', f: 0.12 + L * 0.14, color: ['#0f140d','#161d13','#1d2618'][L], items });
+    }
+    bd.moon = { x: 760, y: 92, r: 44 };
   }
   BackdropCache[theme] = bd;
   return bd;
@@ -1018,6 +1246,9 @@ function drawBackdrop(theme, camX, time) {
         else if (layer.kind === 'stalactite') drawStalactite(xx, it, pal);
         else if (layer.kind === 'peak') drawPeak(xx, it, pal);
         else if (layer.kind === 'column') drawColumn(xx, it, pal);
+        else if (layer.kind === 'mansion') drawMansion(xx, it, layer.color);
+        else if (layer.kind === 'hospital') drawHospital(xx, it, layer.color);
+        else if (layer.kind === 'corn') drawCorn(xx, it, layer.color);
       }
     }
   }
@@ -1249,6 +1480,30 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
+function drawMansion(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x - it.w/2, y - it.h, it.w, it.h);
+  ctx.beginPath(); ctx.moveTo(x - it.w/2 - 10, y - it.h); ctx.lineTo(x, y - it.h - (it.roof||40)); ctx.lineTo(x + it.w/2 + 10, y - it.h); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.18; ctx.fillStyle = '#ffd98a';
+  for(let wx=0; wx<3; wx++) for(let wy=0; wy<3; wy++){ if(((wx+wy+((x|0)))%2)===0) ctx.fillRect(x - it.w/2 + 14 + wx*22, y - it.h + 24 + wy*28, 10, 14); }
+  ctx.globalAlpha = 1;
+}
+function drawHospital(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x - it.w/2, y - it.h, it.w, it.h);
+  ctx.fillRect(x - it.w*0.15, y - it.h - 24, it.w*0.3, 24);
+  ctx.globalAlpha = 0.16; ctx.fillStyle = '#b8f0ff';
+  for(let wx=0; wx<4; wx++) for(let wy=0; wy<4; wy++){ if((wx+wy)%3!==0) ctx.fillRect(x - it.w/2 + 10 + wx*18, y - it.h + 20 + wy*26, 8, 14); }
+  ctx.globalAlpha = 1;
+}
+function drawCorn(x, it, color) {
+  const y = H - 120;
+  ctx.fillStyle = color;
+  ctx.fillRect(x-2, y-it.h, 4, it.h);
+  for(let k=0;k<5;k++){ ctx.beginPath(); ctx.ellipse(x + (k%2?8:-8), y - it.h + 18 + k*22, 10, 3, (k%2?0.6:-0.6), 0, Math.PI*2); ctx.fill(); }
+}
 </script>
 <script>
 /* ============================================================
@@ -1860,7 +2115,10 @@ Tex.lightBg = {
   forest:   { col: [2, 7, 5],   a: 0.47, lamp: [255, 224, 158] },
   cave:     { col: [2, 6, 10],  a: 0.54, lamp: [150, 226, 236] },
   witch:    { col: [7, 2, 13],  a: 0.49, lamp: [214, 172, 255] },
+  mansion:  { col: [8, 7, 5],   a: 0.50, lamp: [255, 214, 150] },
+  hospital: { col: [3, 7, 10],  a: 0.52, lamp: [180, 235, 245] },
   infernal: { col: [13, 3, 2],  a: 0.44, lamp: [255, 172, 96] },
+  farm:     { col: [8, 7, 3],   a: 0.48, lamp: [255, 226, 140] },
   gold:     { col: [9, 7, 2],   a: 0.45, lamp: [255, 216, 128] }
 };
 
@@ -2192,7 +2450,8 @@ function updatePlayer(dt) {
   if (left) ax -= 1;
   if (right) ax += 1;
 
-  p.vx = approach(p.vx, ax * s.speed, (p.onGround ? 2900 : 1800) * dt);
+  const accel = p.onGround ? 3600 : 2200;
+  p.vx = approach(p.vx, ax * s.speed * 1.25, accel * dt);
   if (ax !== 0) p.facing = ax;
 
   if (Input.hit('Space') || Input.hit('KeyW') || Input.hit('ArrowUp')) p.jumpBuffer = 0.14;
@@ -2201,17 +2460,19 @@ function updatePlayer(dt) {
 
   if (p.jumpBuffer > 0) {
     if (p.onGround || p.coyote > 0) {
-      p.vy = -JUMP; p.onGround = false; p.coyote = 0; p.jumpBuffer = 0;
+      p.vy = -(JUMP + 40); p.onGround = false; p.coyote = 0; p.jumpBuffer = 0;
       p.doubleUsed = false;
       spawnDust(p.x + p.w / 2, p.y + p.h, 6);
       AudioSys.jump();
     } else if (s.double && !p.doubleUsed) {
-      p.vy = -JUMP * 0.93; p.doubleUsed = true; p.jumpBuffer = 0;
+      p.vy = -(JUMP + 40) * 0.93; p.doubleUsed = true; p.jumpBuffer = 0;
       spawnBurst(p.x + p.w / 2, p.y + p.h, 12, '#9fd7ff');
       AudioSys.doubleJump();
     }
   }
   if (!Input.down('Space', 'KeyW', 'ArrowUp') && p.vy < -260) p.vy = -260;
+  // corrida mais responsiva: leve impulso inicial no chão
+  if (p.onGround && ax !== 0 && Math.abs(p.vx) < 60) p.vx = ax * 120;
 
   p.vy = Math.min(MAXFALL, p.vy + GRAV * dt);
   const fallSpeed = p.vy;
@@ -2224,7 +2485,7 @@ function updatePlayer(dt) {
   }
   p.wasOnGround = p.onGround;
 
-  p.legPhase += (p.onGround ? Math.abs(p.vx) * 0.05 : 5) * dt;
+  p.legPhase += (p.onGround ? Math.abs(p.vx) * 0.065 : 6) * dt;
 
   const cx = p.x + p.w / 2, cy = p.y + p.h * 0.42;
   p.aim = Input.touchMode
@@ -2298,7 +2559,7 @@ function updatePlayer(dt) {
   p.safeT -= dt;
   if (p.onGround && p.safeT <= 0) {
     p.safeT = 0.45;
-    if (p.y + p.h <= GROUND + 4 || p.onPlat) p.safe = { x: p.x, y: p.y };
+    if (p.y + p.h <= GROUND + 4 || p.onPlat) p.safe = { x: clamp(p.x, 0, Game.levelDef.width - p.w), y: p.y };
   }
 }
 
@@ -2355,7 +2616,7 @@ function playerShoot(p) {
     p.fireCd = 0.35;
     if (p.emptyHintT <= 0) {
       p.emptyHintT = 2.6;
-      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNIÇÃO — FACA (K) OU Q', '#ff9a6a');
+      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNICAO - FACA (K) / Q', '#ff9a6a');
     }
     return;
   }
@@ -4171,11 +4432,14 @@ function drawBoss() {
 
   if (theme === 'forest') drawBossCorpo(b, y, flash);
   else if (theme === 'cave') drawBossCriatura(b, y, flash);
+  else if (theme === 'mansion') drawBossCoronel(b, y, flash);
   else if (theme === 'witch') drawBossBruxa(b, y, flash);
-  else if (theme === 'infernal') drawBossVelho(b, y, flash);
+  else if (theme === 'hospital') drawBossFantasma(b, y, flash);
+  else if (theme === 'farm') drawBossEspantalho(b, y, flash);
+  else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
   else drawBossOuro(b, y, flash);
 
-  if (b.intro > 0 || (b.action && ['dash', 'ring', 'spikes', 'pillars', 'leap', 'lunge', 'charge', 'pounce', 'slam', 'claw', 'wave'].includes(b.action.name))) {
+  if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
     ctx.globalAlpha *= 0.8;
     const g = ctx.createRadialGradient(b.x, y - b.h * 0.6, 4, b.x, y - b.h * 0.6, b.w);
@@ -4569,7 +4833,7 @@ function drawBossVelho(b, y, flash) {
 
   // fogo nas mãos quando ataca
   const pulse = 0.6 + 0.4 * Math.sin(b.t * 8);
-  if (b.action && ['pillars','summon','ring','wave'].includes(b.action.name)) {
+  if (b.action && ['pillars','summon','ring','wave'].indexOf(b.action.name) !== -1) {
     for (const s of [-1,1]) {
       const gx = s*54, gy = -66 + sway;
       const g = ctx.createRadialGradient(gx,gy,2,gx,gy,22*pulse);
@@ -4651,6 +4915,130 @@ function drawBossOuro(b, y, flash) {
   ctx.restore();
 }
 
+function drawBossCoronel(b, y, flash) {
+  const skin = flash ? '#fff' : '#7a6a5a';
+  const coat = flash ? '#fff' : '#2a2422';
+  const hat = flash ? '#fff' : '#3a2a1e';
+  const blood = flash ? '#fff' : '#7a1a1a';
+  ctx.save(); ctx.translate(b.x, y);
+  const sway = Math.sin(b.t*1.6)*2;
+  // legs
+  ctx.fillStyle = '#2b2320';
+  ctx.fillRect(-18,-44,14,44); ctx.fillRect(6,-44,14,44);
+  ctx.fillStyle = '#1a1412'; ctx.fillRect(-22,-8,20,8); ctx.fillRect(4,-8,20,8);
+  // coat/body
+  ctx.fillStyle = coat; ctx.fillRect(-30,-116,60,74);
+  ctx.fillStyle = '#4a3a30'; ctx.fillRect(-10,-110,20,60); // vest
+  ctx.fillStyle = '#d8d0c0'; ctx.fillRect(-6,-106,12,18); // shirt
+  ctx.fillStyle = blood; ctx.fillRect(-2,-98,6,20); // blood stain
+  // arms
+  ctx.save(); ctx.translate(-28,-100+sway); ctx.rotate(-0.2);
+  ctx.fillStyle = coat; ctx.fillRect(-8,0,12,46); ctx.fillStyle = skin; ctx.fillRect(-6,44,10,10); ctx.restore();
+  ctx.save(); ctx.translate(28,-100-sway); ctx.rotate(0.2);
+  ctx.fillStyle = coat; ctx.fillRect(-4,0,12,46); ctx.fillStyle = skin; ctx.fillRect(-4,44,10,10); ctx.restore();
+  // head
+  ctx.fillStyle = skin; ctx.fillRect(-16,-150,32,34);
+  // hat
+  ctx.fillStyle = hat; ctx.fillRect(-34,-154,68,8); ctx.fillRect(-18,-176,36,24);
+  // eyes
+  bossEye(b,-6,-136,2.4,flash); bossEye(b,6,-136,2.4,flash);
+  // mouth
+  ctx.strokeStyle = '#3a1a14'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-7,-124); ctx.lineTo(7,-124); ctx.stroke();
+  ctx.restore();
+}
+
+function drawBossFantasma(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y + Math.sin(b.t*2)*6);
+  const body = flash ? '#fff' : '#c8d8e4';
+  const glow = flash ? '#fff' : '#9ad7e6';
+  ctx.globalAlpha *= 0.88;
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.moveTo(-44,-10); ctx.quadraticCurveTo(-52,-80,-20,-120); ctx.quadraticCurveTo(0,-150,20,-120); ctx.quadraticCurveTo(52,-80,44,-10);
+  for(let i=0;i<6;i++){ const xx=44-i*18; const yy=-10 + (i%2?14:0); ctx.quadraticCurveTo(xx-9,yy+10,xx-18,-10+(i%2?0:10)); }
+  ctx.closePath(); ctx.fill();
+  ctx.globalAlpha *= 0.5; ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.ellipse(0,-80,34,48,0,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+  bossEye(b,-12,-98,3.2,flash); bossEye(b,12,-98,3.2,flash);
+  ctx.fillStyle = '#1a2230'; ctx.beginPath(); ctx.ellipse(0,-70,8,12,0,0,Math.PI*2); ctx.fill();
+  // tattered arms
+  ctx.strokeStyle = body; ctx.lineWidth=10; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-34,-92); ctx.quadraticCurveTo(-70,-72,-58,-40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(34,-92); ctx.quadraticCurveTo(70,-72,58,-40); ctx.stroke();
+  ctx.restore();
+}
+
+function drawBossEspantalho(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y);
+  const wood = flash ? '#fff' : '#6a4a2a';
+  const cloth = flash ? '#fff' : '#7a6a3a';
+  const dark = flash ? '#fff' : '#3d3320';
+  // pole legs
+  ctx.strokeStyle = wood; ctx.lineWidth=10; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-10,-50); ctx.lineTo(-16,-2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10,-50); ctx.lineTo(16,-2); ctx.stroke();
+  // body/pole
+  ctx.fillStyle = wood; ctx.fillRect(-6,-150,12,150);
+  // arms
+  ctx.strokeStyle = wood; ctx.lineWidth=8;
+  ctx.beginPath(); ctx.moveTo(-52,-110); ctx.lineTo(52,-96); ctx.stroke();
+  // sleeves
+  ctx.fillStyle = cloth;
+  ctx.beginPath(); ctx.moveTo(-50,-116); ctx.lineTo(-10,-108); ctx.lineTo(-14,-86); ctx.lineTo(-46,-90); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(50,-102); ctx.lineTo(10,-108); ctx.lineTo(14,-86); ctx.lineTo(46,-80); ctx.closePath(); ctx.fill();
+  // torso rag
+  ctx.fillStyle = dark; ctx.fillRect(-22,-118,44,46);
+  ctx.fillStyle = cloth; ctx.fillRect(-18,-114,36,10);
+  // rope
+  ctx.strokeStyle = '#b08a52'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-18,-74); ctx.lineTo(18,-74); ctx.stroke();
+  // head sack
+  ctx.fillStyle = '#8a7652';
+  ctx.beginPath(); ctx.ellipse(0,-140,20,24,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#5a4a2a'; ctx.fillRect(-14,-162,28,10);
+  bossEye(b,-7,-142,2.8,flash,0.95); bossEye(b,7,-142,2.8,flash,0.95);
+  ctx.strokeStyle = '#2a1a10'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-8,-128); ctx.lineTo(-2,-124); ctx.lineTo(4,-128); ctx.lineTo(8,-125); ctx.stroke();
+  // straw
+  ctx.strokeStyle = '#d6c06a'; ctx.lineWidth=2;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-18+i*9,-160); ctx.lineTo(-22+i*10,-176-(i%2)*6); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawBossBode(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y);
+  const fur = flash ? '#fff' : '#2a1f1b';
+  const dark = flash ? '#fff' : '#151110';
+  const bone = flash ? '#fff' : '#cdbb9a';
+  const glow = flash ? '#fff' : b.eyes;
+  const sway = Math.sin(b.t*1.8)*3;
+  // legs
+  ctx.fillStyle = dark; ctx.fillRect(-22,-46,14,46); ctx.fillRect(8,-46,14,46);
+  ctx.fillStyle = '#3a2a22'; ctx.fillRect(-26,-10,20,10); ctx.fillRect(6,-10,20,10);
+  // torso muscular
+  ctx.fillStyle = fur; ctx.beginPath(); ctx.moveTo(-34,-120); ctx.quadraticCurveTo(-44,-70,-30,-40); ctx.lineTo(30,-40); ctx.quadraticCurveTo(44,-70,34,-120); ctx.quadraticCurveTo(0,-132,-34,-120); ctx.fill();
+  ctx.fillStyle = dark; ctx.fillRect(-10,-104,20,44);
+  // arms
+  for(const s of [-1,1]){ ctx.save(); ctx.translate(s*34,-108 + sway*(s>0?1:-1)); ctx.rotate(s*0.18); ctx.fillStyle = fur; ctx.fillRect(-10,0,20,50); ctx.fillStyle = bone; ctx.fillRect(-8,46,16,8); ctx.restore(); }
+  // shoulders
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(-34,-112,12,10,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(34,-112,12,10,0,0,Math.PI*2); ctx.fill();
+  // head (goat)
+  ctx.fillStyle = bone; ctx.beginPath(); ctx.ellipse(0,-146,18,22,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark; ctx.fillRect(-14,-150,28,12);
+  // horns
+  ctx.strokeStyle = bone; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-12,-158); ctx.quadraticCurveTo(-38,-170,-44,-196); ctx.quadraticCurveTo(-46,-210,-34,-216); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(12,-158); ctx.quadraticCurveTo(38,-170,44,-196); ctx.quadraticCurveTo(46,-210,34,-216); ctx.stroke();
+  // muzzle
+  ctx.fillStyle = '#b8a88a'; ctx.fillRect(-10,-136,20,16);
+  ctx.fillStyle = '#2a1a16'; ctx.fillRect(-6,-126,12,4);
+  // eyes glow
+  bossEye(b,-7,-146,2.8,flash); bossEye(b,7,-146,2.8,flash);
+  // fire aura
+  ctx.globalAlpha = 0.18; ctx.fillStyle = glow;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.ellipse((i-2)*12, -30 - i*18, 18-i*2, 26-i*2, 0, 0, Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
 </script>
 <script>
 /* ============================================================
@@ -4692,7 +5080,7 @@ function gameFinished() { return saveData.chapter >= LEVELS.length; }
 function totalRescued() {
   return computeUnlocked().filter(id => id !== 'trex').length;
 }
-function isRescued(id) { return computeUnlocked().includes(id); }
+function isRescued(id) { return computeUnlocked().indexOf(id) !== -1; }
 
 function drawCoinShape(x, y, r) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -4766,7 +5154,7 @@ function drawWallet(rightX, topY) {
   drawStarShape(x + 142, y + 19, 9);
   ctx.fill();
   ctx.restore();
-  drawText(totalStars() + '/15', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.pixelFont, 'bold');
+  drawText(totalStars() + '/27', x + 158, y + 24, 14, 'rgba(232,216,170,0.9)', 'left', UI.pixelFont, 'bold');
 }
 
 function backRect() { return { x: 18, y: 14, w: 112, h: 32 }; }
@@ -5152,7 +5540,7 @@ function menuItems() {
   }
 
   items.push({
-    label: 'Lendas', glyph: 'star', hint: totalStars() + '/15 estrelas',
+    label: 'Lendas', glyph: 'star', hint: totalStars() + '/27 estrelas',
     act: () => {
       Game.state = 'lendas';
       Game.chapterIndex = clamp(saveData.chapter, 0, LEVELS.length - 1);
@@ -5279,7 +5667,7 @@ function drawMenu() {
 /* ---------------- lendas: seleção de fases ---------------- */
 function lendasRows() {
   const rows = [];
-  const h = 64, gap = 9, startY = 92, w = 482, x = 30;
+  const h = 46, gap = 4, startY = 88, w = 482, x = 30;
   for (let i = 0; i < LEVELS.length; i++) {
     rows.push({ x, y: startY + i * (h + gap), w, h, i });
   }
@@ -5339,7 +5727,8 @@ function drawLendas() {
 
   const rows = lendasRows();
   const unlockedMax = Math.min(saveData.chapter, LEVELS.length - 1);
-  const sel = Game.chapterIndex;
+  const sel = clamp((Number(Game.chapterIndex) || 0), 0, LEVELS.length - 1);
+  Game.chapterIndex = sel;
   for (const r of rows) {
     const lvl = LEVELS[r.i];
     const locked = r.i > unlockedMax;
@@ -5358,7 +5747,8 @@ function drawLendas() {
       ctx.restore();
     }
 
-    drawText(String(r.i + 1).padStart(2, '0'), r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
+    const num = (r.i + 1 < 10 ? '0' : '') + (r.i + 1);
+    drawText(num, r.x + 24, r.y + 30, 20, locked ? '#6a6f76' : '#ffd27a', 'left', UI.pixelFont, 'bold');
     drawText(locked ? '???  -  LENDA OCULTA' : lvl.name.toUpperCase(), r.x + 66, r.y + 27, 14, locked ? '#8a9098' : '#f2f2ea', 'left', UI.pixelFont, 'bold');
     if (!locked) {
       drawText(lvl.objective, r.x + 66, r.y + 46, 10, '#aab0b8', 'left', UI.pixelFont);
@@ -5372,13 +5762,14 @@ function drawLendas() {
 
   /* painel da lenda selecionada */
   const p = lendasPanel();
-  const lvl = LEVELS[sel];
+  const lvl = LEVELS[sel] || LEVELS[0];
   const locked = sel > unlockedMax;
   const done = sel < saveData.chapter;
   drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
   drawText('LENDA ' + (sel + 1) + ' DE ' + LEVELS.length, p.x + 20, p.y + 28, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? '???' : lvl.boss.name.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  const bossName = (lvl && lvl.boss && lvl.boss.name) ? lvl.boss.name : '???';
+  drawText(locked ? '???' : bossName.toUpperCase(), p.x + 20, p.y + 58, 22, locked ? '#8a9098' : '#f4e8c4', 'left', UI.pixelFont, 'bold');
   drawText(locked ? 'Criatura desconhecida' : lvl.name, p.x + 20, p.y + 78, 11, locked ? '#7c828a' : '#b8c0c8', 'left', UI.pixelFont);
 
   /* sigilo da criatura */
@@ -5436,8 +5827,9 @@ function drawLendas() {
     ly += 16;
   }
 
+  const rescueChar = lvl.rescue ? CHARACTERS[lvl.rescue] : null;
   drawText('RESGATE', p.x + 20, p.y + 292, 10, '#ffd27a', 'left', UI.pixelFont, 'bold');
-  drawText(locked ? '???' : CHARACTERS[lvl.rescue].name, p.x + 20, p.y + 312, 13, locked ? '#8a9098' : CHARACTERS[lvl.rescue].color, 'left', UI.pixelFont, 'bold');
+  drawText(locked ? '???' : (rescueChar ? rescueChar.name : 'Nenhum (sobreviva!)'), p.x + 20, p.y + 312, 13, locked ? '#8a9098' : (rescueChar ? rescueChar.color : '#b8c0c8'), 'left', UI.pixelFont, 'bold');
   const mask = saveData.stars[lvl.id] || 0;
   drawText('ESTRELAS  ' + bitCount(mask) + '/3', p.x + p.w - 20, p.y + 292, 10, '#ffd27a', 'right', UI.pixelFont, 'bold');
   drawStarsMask(mask, p.x + p.w - 90, p.y + 312, 9);
@@ -5474,7 +5866,7 @@ function hunterCards() {
   return cards;
 }
 function hunterUnlockHint(id) {
-  if (id === 'trex') return 'Reúna 15 estrelas';
+  if (id === 'trex') return 'Reuna 15 estrelas';
   for (let i = 0; i < LEVELS.length; i++) if (LEVELS[i].rescue === id) return 'Resgate no episódio ' + (i + 1);
   return 'Perdido na mata';
 }
@@ -5558,7 +5950,7 @@ function drawHunters() {
   const rescued = computeUnlocked();
   for (const c of hunterCards()) {
     const ch = CHARACTERS[c.id];
-    const unlocked = c.id === 'trex' ? rescued.includes('trex') : rescued.includes(c.id);
+    const unlocked = c.id === 'trex' ? rescued.indexOf('trex') !== -1 : rescued.indexOf(c.id) !== -1;
     drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
     drawHunterBadge(c.id, c.x + 52, c.y + 52, 29, t, !unlocked);
@@ -5605,7 +5997,7 @@ function shopActionRect() {
 function shopAction() {
   const skin = SKINS[Game.shopIndex];
   if (!skin) return;
-  const owned = saveData.skins.includes(skin.id);
+  const owned = saveData.skins.indexOf(skin.id) !== -1;
   if (owned) {
     saveData.skin = skin.id;
     persist();
@@ -5660,7 +6052,7 @@ function drawShop() {
 
   for (const r of shopRows()) {
     const skin = SKINS[r.i];
-    const owned = saveData.skins.includes(skin.id);
+    const owned = saveData.skins.indexOf(skin.id) !== -1;
     const equipped = saveData.skin === skin.id;
     const isSel = r.i === Game.shopIndex;
     drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: isSel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)', border: isSel ? '#e8c96a' : '#707880', rivets: false });
@@ -5687,7 +6079,7 @@ function drawShop() {
 
   const p = shopPanel();
   const skin = SKINS[Game.shopIndex];
-  const owned = saveData.skins.includes(skin.id);
+  const owned = saveData.skins.indexOf(skin.id) !== -1;
   const equipped = saveData.skin === skin.id;
   drawPanelBox(p.x, p.y, p.w, p.h, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
 
@@ -6339,7 +6731,7 @@ function drawCredits() {
   drawText('"As lendas continuam."', W / 2, 216, 14, '#ffd27a', 'center', UI.pixelFont);
   drawText('Obrigado por jogar.', W / 2, 266, 16, '#f2f2ea', 'center', UI.pixelFont);
   drawText('Pedricoph  *  Roma  *  Samuelzera  *  Guga  *  Boto BC', W / 2, 306, 10, '#b8c0c8', 'center', UI.pixelFont);
-  drawText('Estrelas coletadas: ' + totalStars() + ' / 15', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
+  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
   if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita voce.', W / 2, 366, 11, '#9fd36a', 'center', UI.pixelFont);
   drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 452, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
@@ -6363,6 +6755,55 @@ function drawTouchControls() {
   ctx.restore();
 }
 
+function drawPaused() {
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.fillRect(0, 0, W, H);
+  drawPanelBox(W / 2 - 220, H / 2 - 150, 440, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText('PAUSADO', W / 2, H / 2 - 90, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  const layout = pauseLayout();
+  layout.rects.forEach((r, i) => {
+    const sel = i === 0 ? false : false;
+    drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: 'rgba(38,42,48,0.96)', border: '#8a9098', rivets: false });
+    drawText(layout.acts[i].label, r.x + r.w / 2, r.y + 28, 13, '#f2f2ea', 'center', UI.pixelFont, 'bold');
+  });
+  drawText(Input.touchMode ? 'Toque em uma opcao' : 'ENTER continuar  *  R reiniciar  *  M menu', W / 2, H / 2 + 120, 10, '#aab0b8', 'center', UI.pixelFont);
+  drawPointer();
+}
+
+function updateDead() {
+  Game.deadT = (Game.deadT || 0) + (1/60);
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('KeyR')) { restartLevel(); return; }
+  if (Input.hit('Escape') || Input.hit('KeyM')) { enterMenu(); return; }
+  if (Input.touchMode && Input.mouse.clicked) {
+    const bw = 260, bh = 44, bx = W / 2 - bw / 2;
+    const opts = [{ y: H / 2 + 24, a: 'restart' }, { y: H / 2 + 74, a: 'menu' }];
+    for (const b of opts) {
+      if (pointInRect(Input.mouse.x, Input.mouse.y, { x: bx, y: b.y, w: bw, h: bh })) {
+        if (b.a === 'restart') restartLevel(); else enterMenu();
+        return;
+      }
+    }
+  }
+}
+
+function updateUnlock() {
+  const u = Game.unlock; if (!u) { enterMenu(); return; }
+  u.t = (u.t || 0) + (1/60);
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('Escape') || (Input.touchMode && Input.mouse.clicked)) {
+    const next = u.next;
+    Game.unlock = null;
+    Game.unlockChar = null;
+    Game.unlockNext = null;
+    if (next) next(); else enterMenu();
+  }
+}
+
+function updateCredits() {
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('Escape') || (Input.touchMode && Input.mouse.clicked)) {
+    AudioSys.uiSelect();
+    enterMenu();
+  }
+}
 </script>
 <script>
 /* ============================================================
@@ -6501,6 +6942,8 @@ function startLevel(idx) {
   Game.arenaWall = null;
   Game.clearTimer = 0;
   Game.hitStop = 0;
+  Game.slowMo = 0;
+  Game.deadT = 0;
   Game.camX = 0;
   Game.shake = 0;
   Game.flash = 0;
@@ -6532,7 +6975,7 @@ function finishLevel() {
   AudioSys.droneStop();
 
   const isLast = Game.levelIndex >= LEVELS.length - 1;
-  const rescueNew = !!def.rescue && !wasUnlocked.includes(def.rescue);
+  const rescueNew = !!def.rescue && wasUnlocked.indexOf(def.rescue) === -1;
   const goNext = () => {
     if (isLast) {
       saveData.chapter = LEVELS.length;
@@ -6564,6 +7007,7 @@ function finishLevel() {
 
 function showUnlock(id, next) {
   Game.state = 'unlock';
+  Game.unlock = { id, next, t: 0, trex: id === 'trex' };
   Game.unlockChar = id;
   Game.unlockNext = next;
   AudioSys.unlock();
@@ -6571,6 +7015,7 @@ function showUnlock(id, next) {
 
 function playerDie() {
   Game.state = 'dead';
+  Game.deadT = 0;
   Game.shake = 18;
   Game.flash = 0.4;
   Game.flashColor = '#6a0a0a';
@@ -6620,7 +7065,7 @@ function updateCamera(dt) {
     const p = Game.player;
     target = clamp(p.x + p.w / 2 - W * 0.42, 0, Game.levelDef.width - W);
   }
-  Game.camX = lerp(Game.camX, target, Math.min(1, dt * 9));
+  Game.camX = lerp(Game.camX, target, Math.min(1, dt * 12));
   Game.camX = clamp(Game.camX, 0, Game.levelDef.width - W);
 }
 
@@ -6964,6 +7409,9 @@ function boot() {
   AudioSys.tts = !!saveData.tts;
   Game.unlocked = computeUnlocked();
   enterMenu();
+  const bootEl = document.getElementById('boot');
+  if (bootEl) bootEl.style.display = 'none';
+  window.__gameBooted = true;
   requestAnimationFrame(frame);
 }
 

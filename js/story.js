@@ -5,37 +5,37 @@
 const CHARACTERS = {
   renato: {
     name: 'Pedricoph', short: 'Pedricoph', color: '#c9a227', skin: '#c79a76',
-    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 300,
+    coat: '#43503a', pants: '#2a2f24', hair: '#241a12', hp: 100, speed: 360,
     dmg: 26, ammo: 26, grenades: 3, pellets: 1, fireRate: 0.17, bulletSpeed: 1250,
     melee: 55, desc: 'Equilíbrio. Pistola .38, faca e cabeça fria.'
   },
   roma: {
     name: 'Moonskull', short: 'Moonskull', color: '#5b8dd6', skin: '#b98a64',
-    coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 342,
+    coat: '#2f4d78', pants: '#222a38', hair: '#151515', hp: 90, speed: 400,
     dmg: 22, ammo: 32, grenades: 3, pellets: 1, fireRate: 0.14, bulletSpeed: 1350,
     melee: 48, desc: 'Rápido e ágil. Mais munição e cadência alta.'
   },
   tiagao: {
     name: 'Samuelzera', short: 'Samuelzera', color: '#d6533e', skin: '#c99a72',
-    coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 266,
+    coat: '#7a2f24', pants: '#33251f', hair: '#16100c', hp: 150, speed: 330,
     dmg: 15, ammo: 18, grenades: 2, pellets: 3, fireRate: 0.52, bulletSpeed: 1080,
     melee: 60, desc: 'Tanque. Espingarda de três balas e muita vida.'
   },
   leo: {
     name: 'Guga', short: 'Guga', color: '#e0b83a', skin: '#c08a63',
-    coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 316,
+    coat: '#6a5a24', pants: '#2b2a20', hair: '#1d1409', hp: 95, speed: 385,
     dmg: 24, ammo: 22, grenades: 3, pellets: 1, fireRate: 0.16, bulletSpeed: 1300,
     melee: 50, double: true, desc: 'Pulo duplo. Alcança qualquer plataforma.'
   },
   renan: {
     name: 'Boto BC', short: 'Boto BC', color: '#9b6fd4', skin: '#c2946f',
-    coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 296,
+    coat: '#43315e', pants: '#241d30', hair: '#191319', hp: 100, speed: 355,
     dmg: 24, ammo: 24, grenades: 5, pellets: 1, fireRate: 0.16, bulletSpeed: 1280,
     melee: 52, desc: 'Especialista em explosivos. Cinco granadas.'
   },
   trex: {
     name: 'T-Rex', short: 'T-Rex', color: '#6f9e3a', skin: '#6f9e3a',
-    coat: '#4f7a28', pants: '#3c5c1e', hair: '#3c5c1e', hp: 130, speed: 322,
+    coat: '#4f7a28', pants: '#3c5c1e', hair: '#3c5c1e', hp: 130, speed: 390,
     dmg: 34, ammo: 20, grenades: 3, pellets: 1, fireRate: 0.3, bulletSpeed: 1150,
     melee: 95, desc: 'Fantasia de T-Rex. Mordida devastadora. (15 estrelas)'
   }
@@ -145,32 +145,68 @@ const STORY = {
     { s: 'narrator', t: 'SAMUELZERA RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
   ],
   l3i: [
-    { s: 'narrator', t: 'A floresta muda de cor antes do amanhecer. Aqui as árvores sussurram nomes de quem ainda não morreu.' },
-    { s: 'roma', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
-    { s: 'tiagao', t: 'Bruxa. Minha avó contava que ela coleciona vozes. Quem ela pega esquece até o próprio nome.' },
-    { s: 'renato', t: 'Então a gente chega antes dela terminar a coleção. Sobe!' }
+    { s: 'narrator', t: 'Um casarão podre surge no meio da mata. A varanda range como se alguém ainda mandasse ali.' },
+    { s: 'tiagao', t: 'Esse lugar tem cheiro de terra velha e sangue seco.' },
+    { s: 'renato', t: 'Coronel. Dono de terra, dono de culpa. Fica atento.' },
+    { s: 'roma', t: 'Se ele foi amaldiçoado, não foi à toa.' }
   ],
   l3o: [
-    { s: 'narrator', t: 'O último feitiço se desfez no ar. Léo caiu de uma jaula de ossos, tossindo fumaça roxa.' },
-    { s: 'leo', t: 'Eu ainda sei meu nome. Pedricoph. Moonskull. Samuelzera. Eu ainda sei.' },
-    { s: 'renato', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito. Pegou o jeito da bruxa?' },
-    { s: 'leo', t: 'Peguei o jeito de cair. Duas vezes antes de bater no chão. Me deixa ir na frente.' },
-    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo para alcançar lugares altos.' }
+    { s: 'narrator', t: 'O Coronel caiu no salão quebrado. O casarão estremeceu, mas abriu caminho.' },
+    { s: 'renato', t: 'Mais uma lenda presa nessa terra.' },
+    { s: 'roma', t: 'E a mata ainda não acabou com a gente.' }
   ],
   l4i: [
-    { s: 'narrator', t: 'O chão racha e o ar fica quente. Aqui não é mais floresta. Aqui é o que existe embaixo dela.' },
-    { s: 'leo', t: 'Boto BC tá no centro. Eu sinto a voz dele queimando no ar.' },
-    { s: 'tiagao', t: 'O Velho não vai entregar ele. Vai querer a gente no lugar. É assim que ele conta.' },
-    { s: 'renato', t: 'Então a gente faz ele contar errado. Vamos.' }
+    { s: 'narrator', t: 'As árvores ficaram tortas e um riacho preto cortava a trilha. No alto, plataformas balançavam sozinhas.' },
+    { s: 'tiagao', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
+    { s: 'roma', t: 'Bruxa. Minha avó contava que ela roubava o nome da gente.' },
+    { s: 'renato', t: 'Então a gente chega antes do feitiço terminar. Rápido.' }
   ],
   l4o: [
-    { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo do trono apagou. Renan estava acorrentado às próprias câmeras, todas ainda gravando.' },
-    { s: 'renan', t: 'Vocês não vão acreditar... eu gravei tudo. O ritual, as criaturas, o nome verdadeiro delas.' },
-    { s: 'renato', t: 'Depois. Primeiro a gente sai daqui.' },
-    { s: 'renan', t: 'Não dá. Falta uma. A Mãe do Ouro. Ela guarda a saída. E ela cobra em ouro... ou em memória.' },
-    { s: 'narrator', t: 'BOTO BC RESGATADO. Ele carrega mais granadas e sabe onde o perigo está.' }
+    { s: 'narrator', t: 'O último feitiço se desfez em fumaça violeta. Guga caiu de joelhos, ofegando, mas rindo.' },
+    { s: 'leo', t: 'Eu vi a floresta inteira de cabeça pra baixo... mas a mira continuou firme.' },
+    { s: 'roma', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito.' },
+    { s: 'leo', t: 'Se chama pulo duplo. E medo de cair de novo.' },
+    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo durante o jogo.' }
   ],
   l5i: [
+    { s: 'narrator', t: 'O ritual queimou o chão. No centro do clarão, uma silhueta com chifres observa sem piscar.' },
+    { s: 'renato', t: 'Cabeça de Bode... então a história era real.' },
+    { s: 'roma', t: 'Não olha direto por muito tempo. Mira e atira.' },
+    { s: 'narrator', t: 'A arena de fogo se acendeu. Não havia caminho de volta.' }
+  ],
+  l5o: [
+    { s: 'narrator', t: 'A chama recuou e o símbolo no chão rachou em silêncio.' },
+    { s: 'renato', t: 'Um monstro a menos. Ainda falta gente pra tirar dessa mata.' }
+  ],
+  l6i: [
+    { s: 'narrator', t: 'O hospital abandonado fede a ferrugem e remédio velho. As portas se abrem sozinhas.' },
+    { s: 'tiagao', t: 'Eu tô ouvindo maca rolando... mas não tem ninguém empurrando.' },
+    { s: 'renato', t: 'Boto BC tá por aqui. Vamos rápido.' }
+  ],
+  l6o: [
+    { s: 'narrator', t: 'O fantasma se desfez em névoa fria. No fim do corredor, Boto BC apareceu, tremendo, mas vivo.' },
+    { s: 'renan', t: 'Eu vi o nome de todo mundo nas paredes... ainda bem que vocês chegaram.' },
+    { s: 'narrator', t: 'BOTO BC RESGATADO. O grupo está quase completo.' }
+  ],
+  l7i: [
+    { s: 'narrator', t: 'O chão racha e cospe fogo. A risada do Velho Satânico ecoa por baixo da terra.' },
+    { s: 'renan', t: 'Esse lugar quer engolir a gente inteiro.' },
+    { s: 'renato', t: 'Então a gente passa por cima.' }
+  ],
+  l7o: [
+    { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo baixou. A mata, por um segundo, ficou em silêncio.' },
+    { s: 'renato', t: 'Sem ritual. Sem culto. Acabou.' }
+  ],
+  l8i: [
+    { s: 'narrator', t: 'O milharal está seco e imóvel. No meio dele, um espantalho encara com olhos que não deveriam existir.' },
+    { s: 'leo', t: 'Se ele mexer... eu juro que eu queimo o campo inteiro.' },
+    { s: 'renato', t: 'Fica atrás de mim. Isso aqui não é boneco.' }
+  ],
+  l8o: [
+    { s: 'narrator', t: 'O espantalho desabou em palha queimada. O vento voltou a passar pelo milharal.' },
+    { s: 'roma', t: 'Nada mais vai sair desse campo.' }
+  ],
+  l9i: [
     { s: 'narrator', t: 'Nas profundezas, o ouro brilha como se estivesse vivo. Cada veio pulsa devagar, como uma coisa respirando.' },
     { s: 'renan', t: 'Silêncio daqui pra frente. Ela escuta o metal, escuta a ganância.' },
     { s: 'roma', t: 'Pedricoph. Se a gente não voltar... a gravação fica.' },

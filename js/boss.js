@@ -379,11 +379,14 @@ function drawBoss() {
 
   if (theme === 'forest') drawBossCorpo(b, y, flash);
   else if (theme === 'cave') drawBossCriatura(b, y, flash);
+  else if (theme === 'mansion') drawBossCoronel(b, y, flash);
   else if (theme === 'witch') drawBossBruxa(b, y, flash);
-  else if (theme === 'infernal') drawBossVelho(b, y, flash);
+  else if (theme === 'hospital') drawBossFantasma(b, y, flash);
+  else if (theme === 'farm') drawBossEspantalho(b, y, flash);
+  else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
   else drawBossOuro(b, y, flash);
 
-  if (b.intro > 0 || (b.action && ['dash', 'ring', 'spikes', 'pillars', 'leap', 'lunge', 'charge', 'pounce', 'slam', 'claw', 'wave'].includes(b.action.name))) {
+  if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
     ctx.globalAlpha *= 0.8;
     const g = ctx.createRadialGradient(b.x, y - b.h * 0.6, 4, b.x, y - b.h * 0.6, b.w);
@@ -777,7 +780,7 @@ function drawBossVelho(b, y, flash) {
 
   // fogo nas mãos quando ataca
   const pulse = 0.6 + 0.4 * Math.sin(b.t * 8);
-  if (b.action && ['pillars','summon','ring','wave'].includes(b.action.name)) {
+  if (b.action && ['pillars','summon','ring','wave'].indexOf(b.action.name) !== -1) {
     for (const s of [-1,1]) {
       const gx = s*54, gy = -66 + sway;
       const g = ctx.createRadialGradient(gx,gy,2,gx,gy,22*pulse);
@@ -856,5 +859,130 @@ function drawBossOuro(b, y, flash) {
   g.addColorStop(1, 'rgba(255,220,120,0)');
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(0, -140, 42, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawBossCoronel(b, y, flash) {
+  const skin = flash ? '#fff' : '#7a6a5a';
+  const coat = flash ? '#fff' : '#2a2422';
+  const hat = flash ? '#fff' : '#3a2a1e';
+  const blood = flash ? '#fff' : '#7a1a1a';
+  ctx.save(); ctx.translate(b.x, y);
+  const sway = Math.sin(b.t*1.6)*2;
+  // legs
+  ctx.fillStyle = '#2b2320';
+  ctx.fillRect(-18,-44,14,44); ctx.fillRect(6,-44,14,44);
+  ctx.fillStyle = '#1a1412'; ctx.fillRect(-22,-8,20,8); ctx.fillRect(4,-8,20,8);
+  // coat/body
+  ctx.fillStyle = coat; ctx.fillRect(-30,-116,60,74);
+  ctx.fillStyle = '#4a3a30'; ctx.fillRect(-10,-110,20,60); // vest
+  ctx.fillStyle = '#d8d0c0'; ctx.fillRect(-6,-106,12,18); // shirt
+  ctx.fillStyle = blood; ctx.fillRect(-2,-98,6,20); // blood stain
+  // arms
+  ctx.save(); ctx.translate(-28,-100+sway); ctx.rotate(-0.2);
+  ctx.fillStyle = coat; ctx.fillRect(-8,0,12,46); ctx.fillStyle = skin; ctx.fillRect(-6,44,10,10); ctx.restore();
+  ctx.save(); ctx.translate(28,-100-sway); ctx.rotate(0.2);
+  ctx.fillStyle = coat; ctx.fillRect(-4,0,12,46); ctx.fillStyle = skin; ctx.fillRect(-4,44,10,10); ctx.restore();
+  // head
+  ctx.fillStyle = skin; ctx.fillRect(-16,-150,32,34);
+  // hat
+  ctx.fillStyle = hat; ctx.fillRect(-34,-154,68,8); ctx.fillRect(-18,-176,36,24);
+  // eyes
+  bossEye(b,-6,-136,2.4,flash); bossEye(b,6,-136,2.4,flash);
+  // mouth
+  ctx.strokeStyle = '#3a1a14'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-7,-124); ctx.lineTo(7,-124); ctx.stroke();
+  ctx.restore();
+}
+
+function drawBossFantasma(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y + Math.sin(b.t*2)*6);
+  const body = flash ? '#fff' : '#c8d8e4';
+  const glow = flash ? '#fff' : '#9ad7e6';
+  ctx.globalAlpha *= 0.88;
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.moveTo(-44,-10); ctx.quadraticCurveTo(-52,-80,-20,-120); ctx.quadraticCurveTo(0,-150,20,-120); ctx.quadraticCurveTo(52,-80,44,-10);
+  for(let i=0;i<6;i++){ const xx=44-i*18; const yy=-10 + (i%2?14:0); ctx.quadraticCurveTo(xx-9,yy+10,xx-18,-10+(i%2?0:10)); }
+  ctx.closePath(); ctx.fill();
+  ctx.globalAlpha *= 0.5; ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.ellipse(0,-80,34,48,0,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+  bossEye(b,-12,-98,3.2,flash); bossEye(b,12,-98,3.2,flash);
+  ctx.fillStyle = '#1a2230'; ctx.beginPath(); ctx.ellipse(0,-70,8,12,0,0,Math.PI*2); ctx.fill();
+  // tattered arms
+  ctx.strokeStyle = body; ctx.lineWidth=10; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-34,-92); ctx.quadraticCurveTo(-70,-72,-58,-40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(34,-92); ctx.quadraticCurveTo(70,-72,58,-40); ctx.stroke();
+  ctx.restore();
+}
+
+function drawBossEspantalho(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y);
+  const wood = flash ? '#fff' : '#6a4a2a';
+  const cloth = flash ? '#fff' : '#7a6a3a';
+  const dark = flash ? '#fff' : '#3d3320';
+  // pole legs
+  ctx.strokeStyle = wood; ctx.lineWidth=10; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-10,-50); ctx.lineTo(-16,-2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10,-50); ctx.lineTo(16,-2); ctx.stroke();
+  // body/pole
+  ctx.fillStyle = wood; ctx.fillRect(-6,-150,12,150);
+  // arms
+  ctx.strokeStyle = wood; ctx.lineWidth=8;
+  ctx.beginPath(); ctx.moveTo(-52,-110); ctx.lineTo(52,-96); ctx.stroke();
+  // sleeves
+  ctx.fillStyle = cloth;
+  ctx.beginPath(); ctx.moveTo(-50,-116); ctx.lineTo(-10,-108); ctx.lineTo(-14,-86); ctx.lineTo(-46,-90); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(50,-102); ctx.lineTo(10,-108); ctx.lineTo(14,-86); ctx.lineTo(46,-80); ctx.closePath(); ctx.fill();
+  // torso rag
+  ctx.fillStyle = dark; ctx.fillRect(-22,-118,44,46);
+  ctx.fillStyle = cloth; ctx.fillRect(-18,-114,36,10);
+  // rope
+  ctx.strokeStyle = '#b08a52'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-18,-74); ctx.lineTo(18,-74); ctx.stroke();
+  // head sack
+  ctx.fillStyle = '#8a7652';
+  ctx.beginPath(); ctx.ellipse(0,-140,20,24,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#5a4a2a'; ctx.fillRect(-14,-162,28,10);
+  bossEye(b,-7,-142,2.8,flash,0.95); bossEye(b,7,-142,2.8,flash,0.95);
+  ctx.strokeStyle = '#2a1a10'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-8,-128); ctx.lineTo(-2,-124); ctx.lineTo(4,-128); ctx.lineTo(8,-125); ctx.stroke();
+  // straw
+  ctx.strokeStyle = '#d6c06a'; ctx.lineWidth=2;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-18+i*9,-160); ctx.lineTo(-22+i*10,-176-(i%2)*6); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawBossBode(b, y, flash) {
+  ctx.save(); ctx.translate(b.x, y);
+  const fur = flash ? '#fff' : '#2a1f1b';
+  const dark = flash ? '#fff' : '#151110';
+  const bone = flash ? '#fff' : '#cdbb9a';
+  const glow = flash ? '#fff' : b.eyes;
+  const sway = Math.sin(b.t*1.8)*3;
+  // legs
+  ctx.fillStyle = dark; ctx.fillRect(-22,-46,14,46); ctx.fillRect(8,-46,14,46);
+  ctx.fillStyle = '#3a2a22'; ctx.fillRect(-26,-10,20,10); ctx.fillRect(6,-10,20,10);
+  // torso muscular
+  ctx.fillStyle = fur; ctx.beginPath(); ctx.moveTo(-34,-120); ctx.quadraticCurveTo(-44,-70,-30,-40); ctx.lineTo(30,-40); ctx.quadraticCurveTo(44,-70,34,-120); ctx.quadraticCurveTo(0,-132,-34,-120); ctx.fill();
+  ctx.fillStyle = dark; ctx.fillRect(-10,-104,20,44);
+  // arms
+  for(const s of [-1,1]){ ctx.save(); ctx.translate(s*34,-108 + sway*(s>0?1:-1)); ctx.rotate(s*0.18); ctx.fillStyle = fur; ctx.fillRect(-10,0,20,50); ctx.fillStyle = bone; ctx.fillRect(-8,46,16,8); ctx.restore(); }
+  // shoulders
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(-34,-112,12,10,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(34,-112,12,10,0,0,Math.PI*2); ctx.fill();
+  // head (goat)
+  ctx.fillStyle = bone; ctx.beginPath(); ctx.ellipse(0,-146,18,22,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark; ctx.fillRect(-14,-150,28,12);
+  // horns
+  ctx.strokeStyle = bone; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-12,-158); ctx.quadraticCurveTo(-38,-170,-44,-196); ctx.quadraticCurveTo(-46,-210,-34,-216); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(12,-158); ctx.quadraticCurveTo(38,-170,44,-196); ctx.quadraticCurveTo(46,-210,34,-216); ctx.stroke();
+  // muzzle
+  ctx.fillStyle = '#b8a88a'; ctx.fillRect(-10,-136,20,16);
+  ctx.fillStyle = '#2a1a16'; ctx.fillRect(-6,-126,12,4);
+  // eyes glow
+  bossEye(b,-7,-146,2.8,flash); bossEye(b,7,-146,2.8,flash);
+  // fire aura
+  ctx.globalAlpha = 0.18; ctx.fillStyle = glow;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.ellipse((i-2)*12, -30 - i*18, 18-i*2, 26-i*2, 0, 0, Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
