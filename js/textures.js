@@ -607,7 +607,7 @@ Tex.lightBg = {
   forest:   { col: [2, 7, 5],   a: 0.47, lamp: [255, 224, 158] },
   cave:     { col: [19, 6, 14], a: 0.46, lamp: [255, 200, 170] },
   witch:    { col: [7, 2, 13],  a: 0.49, lamp: [214, 172, 255] },
-  mansion:  { col: [8, 7, 5],   a: 0.50, lamp: [255, 214, 150] },
+  mansion:  { col: [16, 10, 26], a: 0.48, lamp: [255, 214, 160] },
   hospital: { col: [3, 7, 10],  a: 0.52, lamp: [180, 235, 245] },
   infernal: { col: [13, 3, 2],  a: 0.44, lamp: [255, 172, 96] },
   farm:     { col: [8, 7, 3],   a: 0.48, lamp: [255, 226, 140] },
@@ -651,6 +651,26 @@ function texLightHole(g, x, y, rx, ry, strength, rot) {
   g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill();
   g.restore();
 }
+
+/* Versao leve da atmosfera: apenas veu escuro + luz do jogador.
+   Evita composicoes caras (soft-light/overlay/lighter) em celulares fracos. */
+Tex.atmosphereLite = function (theme, camX, p, time) {
+  this.ensureLighting();
+  const g = this.lctx;
+  const cf = this.lightBg[theme] || this.lightBg.forest;
+  g.clearRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = 'rgba(' + cf.col[0] + ',' + cf.col[1] + ',' + cf.col[2] + ',' + cf.a + ')';
+  g.fillRect(0, 0, W, H);
+  if (p) {
+    g.globalCompositeOperation = 'destination-out';
+    const px = p.x + p.w / 2 - camX;
+    const py = p.y + p.h * 0.5;
+    texLightHole(g, px, py - 12, 235, 175, 0.92, 0);
+  }
+  g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(this.lightCanvas, 0, 0);
+};
 
 /* escurece a cena e abre a luz da lanterna / olhos */
 Tex.atmosphere = function (theme, camX, p, time) {
@@ -798,6 +818,7 @@ function texFillPath(pattern, path, x, y, h, shadeTop, shadeBottom) {
 Tex.filmGrain = function (time, alpha) {
   this.ensureLighting();
   if (!this.grainPat) return;
+  if (typeof Game !== 'undefined' && Game && Game.lowFx) return;
   ctx.save();
   ctx.globalCompositeOperation = 'overlay';
   ctx.globalAlpha = alpha == null ? 0.05 : alpha;

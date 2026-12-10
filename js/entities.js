@@ -320,6 +320,17 @@ function makeEnemy(kind, x, feet, idx) {
       minX: x - 55, maxX: x + 55
     });
   }
+  if (kind === 'priest') {
+    return Object.assign(base, {
+      w: 42, h: 58, hp: 190 * mult, speed: 42, dmg: 16, baseY: feet, dmgPerShot: 13,
+      cd: 1.4 + Math.random(), minX: x - 80, maxX: x + 80, priest: true
+    });
+  }
+  if (kind === 'beetle') {
+    return Object.assign(base, {
+      w: 26, h: 17, hp: 20 * mult, speed: 74 + idx * 4, dmg: 8, gold: true, dir: -1 
+    });
+  }
   if (kind === 'minion') {
     return Object.assign(base, {
       w: 26, h: 32, hp: 26 * mult, speed: 175, dmg: 9, minion: true, baseY: feet
@@ -407,6 +418,35 @@ function updateEnemies(dt) {
         if (inRange && e.cd <= 0) e.windup = 0.34;
       }
       if (e.minX != null) e.x = clamp(e.x, e.minX, e.maxX);
+    } else if (e.kind === 'priest') {
+      const dx = px - e.x;
+      const inRange = Math.abs(dx) < 720 && Math.abs(py - e.y) < 260 && !p.dead;
+      if (e.windup > 0) {
+        e.windup -= dt;
+        if (e.windup <= 0) {
+          e.windup = 0;
+          e.cd = 1.9;
+          if (inRange) {
+            const sy = e.y - 44;
+            const ang = Math.atan2(py - sy, px - e.x);
+            for (let i = -1; i <= 1; i++) {
+              spawnBullet(e.x, sy, ang + i * 0.17, 310, e.dmgPerShot, false, {
+                color: '#ffe08a', r: 7, life: 2.8, kind: 'orb'
+              });
+            }
+            AudioSys.spit();
+          }
+        }
+      } else {
+        e.cd -= dt;
+        if (inRange && e.cd <= 0) e.windup = 0.55;
+      }
+      e.x = clamp(e.x, e.minX, e.maxX);
+    } else if (e.kind === 'beetle') {
+      const dx = px - e.x;
+      if (Math.abs(dx) < 430 && !p.dead) e.dir = sign(dx) || e.dir;
+      e.x += e.dir * e.speed * dt;
+      if (!enemyFloorAt(e.x, e.y + 8)) { e.x = prevX; e.dir *= -1; }
     } else if (e.kind === 'minion') {
       const dx = px - e.x;
       if (Math.abs(dx) < 900 && !p.dead) e.x += sign(dx) * e.speed * dt;
@@ -597,8 +637,9 @@ function explodeGrenade(pr) {
 const MAX_PARTICLES = 260;
 function _pushParticle(p) {
   const arr = Game.particles;
-  if (arr.length >= MAX_PARTICLES) {
-    // descarta o mais velho para manter custo estável em mobile
+  const cap = (typeof Game !== 'undefined' && Game.lowFx) ? 120 : MAX_PARTICLES;
+  if (arr.length >= cap) {
+    // descarta o mais velho para manter custo estavel em mobile
     arr.shift();
   }
   arr.push(p);
@@ -606,7 +647,7 @@ function _pushParticle(p) {
 
 function spawnBurst(x, y, n, color, opts) {
   const o = opts || {};
-  const maxN = Math.min(n, 24);
+  const maxN = Math.min(n, (typeof Game !== 'undefined' && Game.lowFx) ? 12 : 24);
   for (let i = 0; i < maxN; i++) {
     const a = rnd(0, Math.PI * 2);
     const sp = rnd(30, o.max || 240);
@@ -737,6 +778,16 @@ function updateHazards(dt) {
       const active = h.t > 1.05 && h.t < 1.95;
       if (active && overlap({ x: h.x - 20, y: GROUND - 150, w: 40, h: 150 }, p.box())) {
         hurtPlayer(22, h.x);
+      }
+      continue;
+    }
+
+    if (h.kind === 'trap') {
+      const period = h.period || 2.6;
+      h.t = (h.t + dt) % period;
+      const active = h.t > 1.0 && h.t < 1.85;
+      if (active && overlap({ x: h.x - 24, y: GROUND - 36, w: 48, h: 36 }, p.box())) {
+        hurtPlayer(16, h.x);
       }
       continue;
     }
@@ -1184,6 +1235,8 @@ function drawEnemy(e) {
   if (e.kind === 'walker') drawWalker(e, cx, base, flash);
   else if (e.kind === 'flyer') drawFlyer(e, cx, e.y, flash);
   else if (e.kind === 'spitter') drawSpitter(e, cx, base, flash);
+  else if (e.kind === 'priest') drawPriest(e, cx, base, flash);
+  else if (e.kind === 'beetle') drawBeetle(e, cx, base, flash);
   else if (e.kind === 'minion') drawMinion(e, cx, base, flash);
 }
 
@@ -1448,6 +1501,141 @@ function drawSpitter(e, x, base, flash) {
   ctx.restore();
 }
 
+function drawPriest(e, x, base, flash) {
+  const robe   = flash ? '#ffffff' : '#3a2a52';
+  const robeLt = flash ? '#ffffff' : '#53406e';
+  const gold   = flash ? '#ffffff' : '#e8c04a';
+  const goldDk = flash ? '#ffffff' : '#9a7a22';
+  const skin   = flash ? '#ffffff' : '#c8a882';
+  const sway = Math.sin(e.t * 2.1) * 1.6;
+  const glow = e.windup > 0 ? (1 - e.windup / 0.55) : 0;
+
+  ctx.save();
+  ctx.translate(x, base);
+  ctx.scale(e.dir || 1, 1);
+
+  /* manto */
+  ctx.fillStyle = robe;
+  ctx.beginPath();
+  ctx.moveTo(-19, 0);
+  ctx.lineTo(-13, -46);
+  ctx.quadraticCurveTo(0, -56, 13, -46);
+  ctx.lineTo(19, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = robeLt;
+  ctx.beginPath();
+  ctx.moveTo(-9, 0);
+  ctx.lineTo(-6, -44);
+  ctx.quadraticCurveTo(0, -50, 6, -44);
+  ctx.lineTo(9, 0);
+  ctx.closePath();
+  ctx.fill();
+  /* barra dourada */
+  ctx.fillStyle = gold;
+  ctx.fillRect(-19, -5, 38, 4);
+  ctx.fillStyle = goldDk;
+  ctx.fillRect(-19, -2, 38, 2);
+  /* faixa no peito */
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-2, -22); ctx.lineTo(8, -34); ctx.stroke();
+  /* capuz */
+  ctx.fillStyle = robe;
+  ctx.beginPath();
+  ctx.moveTo(-13, -46);
+  ctx.quadraticCurveTo(-14, -66, 0, -68);
+  ctx.quadraticCurveTo(14, -66, 13, -46);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#120c1a';
+  ctx.beginPath(); ctx.ellipse(0, -54, 8, 10, 0, 0, 7); ctx.fill();
+  /* rosto */
+  ctx.fillStyle = skin;
+  ctx.fillRect(-5, -58, 10, 9);
+  ctx.fillStyle = '#1a1010';
+  ctx.fillRect(-3, -55, 2, 2);
+  ctx.fillRect(2, -55, 2, 2);
+  /* olhos brilhantes */
+  ctx.fillStyle = '#ffe08a';
+  ctx.fillRect(-3 + Math.sin(e.t * 4) * 0.5, -55, 2, 2);
+  ctx.fillRect(2, -55, 2, 2);
+
+  /* cajado */
+  ctx.save();
+  ctx.translate(15, -2);
+  ctx.rotate(-0.08 + sway * 0.01);
+  ctx.strokeStyle = goldDk;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -60); ctx.stroke();
+  ctx.fillStyle = gold;
+  ctx.beginPath(); ctx.arc(0, -63, 4, 0, 7); ctx.fill();
+  if (glow > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(0, -63, 1, 0, -63, 10 + glow * 14);
+    g.addColorStop(0, 'rgba(255,244,190,' + (0.5 + glow * 0.5) + ')');
+    g.addColorStop(1, 'rgba(255,180,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -63, 10 + glow * 14, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawBeetle(e, x, base, flash) {
+  const shell = flash ? '#ffffff' : '#e8b93a';
+  const shellDk = flash ? '#ffffff' : '#8f6a12';
+  const shellLt = flash ? '#ffffff' : '#ffe58a';
+  const dir = e.dir || 1;
+  const wig = Math.sin(e.t * 14) * 1.6;
+
+  ctx.save();
+  ctx.translate(x, base);
+  ctx.scale(dir, 1);
+
+  /* pernas */
+  ctx.strokeStyle = '#3a2a0a';
+  ctx.lineWidth = 2;
+  for (let i = -1; i <= 1; i++) {
+    const lx = i * 7;
+    ctx.beginPath();
+    ctx.moveTo(lx, -7);
+    ctx.lineTo(lx - 5, -1 + (i % 2 ? wig : -wig) * 0.3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(lx, -7);
+    ctx.lineTo(lx + 6, -1 - (i % 2 ? wig : -wig) * 0.3);
+    ctx.stroke();
+  }
+  /* corpo */
+  ctx.fillStyle = shellDk;
+  ctx.beginPath(); ctx.ellipse(0, -9, 14, 8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = shell;
+  ctx.beginPath(); ctx.ellipse(0, -10, 12, 6.5, 0, 0, 7); ctx.fill();
+  /* brilho da carapaça */
+  ctx.fillStyle = shellLt;
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.ellipse(-3, -12, 6, 3, -0.3, 0, 7); ctx.fill();
+  ctx.globalAlpha = 1;
+  /* divisão das asas */
+  ctx.strokeStyle = shellDk;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -4); ctx.stroke();
+  /* cabeça */
+  ctx.fillStyle = shellDk;
+  ctx.beginPath(); ctx.arc(12, -9, 5, 0, 7); ctx.fill();
+  ctx.fillStyle = shell;
+  ctx.beginPath(); ctx.arc(12.5, -10, 3.4, 0, 7); ctx.fill();
+  /* olho */
+  ctx.fillStyle = '#2a1a08';
+  ctx.fillRect(13, -11, 2, 2);
+  /* antenas */
+  ctx.strokeStyle = '#3a2a0a';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(14, -12); ctx.quadraticCurveTo(18, -17, 20, -15); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(13, -13); ctx.quadraticCurveTo(16, -19, 19, -18); ctx.stroke();
+  ctx.restore();
+}
+
 function drawMinion(e, x, base, flash) {
   const c = flash ? '#ffffff' : '#241a20';
   ctx.save();
@@ -1570,6 +1758,7 @@ function drawStarShape(x, y, r, inner) {
 
 function drawStars() {
   for (const st of Game.stars) {
+    if (!inView(st.x - 40, 80, 60)) continue;
     if (st.taken) {
       ctx.save();
       ctx.globalAlpha = 0.18;
@@ -1600,6 +1789,7 @@ function drawStars() {
 
 function drawPickups() {
   for (const it of Game.pickups) {
+    if (!inView(it.x - 40, 80, 60)) continue;
     const y = it.base + Math.sin(it.bob * 2.2) * 5;
     ctx.save();
     ctx.translate(it.x, y);
@@ -1648,6 +1838,7 @@ function drawPickups() {
 
 function drawHazards() {
   for (const h of Game.hazards) {
+    if (!inView(h.x - 70, 140, 90)) continue;
     if (h.kind === 'vent') {
       const period = h.period || 3.2;
       const warn = h.t > 0.55 && h.t <= 1.05;
@@ -1675,6 +1866,48 @@ function drawHazards() {
         ctx.quadraticCurveTo(h.x + 10 + sway, GROUND - 80, h.x + 18, GROUND);
         ctx.closePath();
         ctx.fill();
+      }
+      ctx.restore();
+      continue;
+    }
+
+    if (h.kind === 'trap') {
+      const period = h.period || 2.6;
+      const active = h.t > 1.0 && h.t < 1.85;
+      const warn = h.t > 0.45 && h.t <= 1.0;
+      ctx.save();
+      /* base de pedra furada */
+      ctx.fillStyle = '#241c14';
+      ctx.fillRect(h.x - 26, GROUND - 4, 52, 7);
+      ctx.fillStyle = '#4a3a28';
+      ctx.fillRect(h.x - 26, GROUND - 6, 52, 3);
+      ctx.fillStyle = '#120c08';
+      for (let i = -2; i <= 2; i++) ctx.fillRect(h.x + i * 9 - 3, GROUND - 7, 6, 3);
+      if (warn) {
+        ctx.globalAlpha = 0.4 + 0.5 * Math.sin(Game.time * 24);
+        ctx.fillStyle = '#ff7a3a';
+        ctx.fillRect(h.x - 22, GROUND - 8, 44, 3);
+      }
+      if (active) {
+        const rise = clamp((h.t - 1.0) / 0.14, 0, 1);
+        ctx.fillStyle = '#6a5a42';
+        for (let i = -2; i <= 2; i++) {
+          const sx = h.x + i * 10;
+          ctx.beginPath();
+          ctx.moveTo(sx - 5, GROUND);
+          ctx.lineTo(sx, GROUND - 34 * rise);
+          ctx.lineTo(sx + 5, GROUND);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#b8a888';
+        for (let i = -2; i <= 2; i++) {
+          const sx = h.x + i * 10;
+          ctx.beginPath();
+          ctx.moveTo(sx - 2, GROUND);
+          ctx.lineTo(sx, GROUND - 32 * rise);
+          ctx.lineTo(sx + 1, GROUND);
+          ctx.closePath(); ctx.fill();
+        }
       }
       ctx.restore();
       continue;

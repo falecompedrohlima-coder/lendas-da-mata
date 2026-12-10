@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         loadGame();
         startWatchdog();
         try {
-            Toast.makeText(this, "Matadores de Lendas v1.4", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Matadores de Lendas v1.5", Toast.LENGTH_SHORT).show();
         } catch (Exception ignored) {
         }
     }

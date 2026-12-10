@@ -24,7 +24,9 @@ Requisitos: **Android 5.0+** (recomendado Android 7 ou mais novo) e WebView atua
 
 ## O que funciona
 
-- Jogo completo, 5 fases, chefes, estrelas, resgates, moedas e save local.
+- Jogo completo, 9 fases, chefes, estrelas, resgates, moedas e save local.
+- **Modo leve** automático em celulares de entrada (menu Configurações), com menos
+  efeitos e desenho otimizado para evitar travamentos.
 - Acampamento com Lendas, Caçadores, Loja e Configurações, com botões de voltar.
 - Controles de toque com mira automática, pausa, reiniciar e voltar ao menu.
 - Tela cheia, orientação horizontal e tela sempre ligada durante o jogo.

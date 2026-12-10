@@ -19,6 +19,12 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const approach = (v, t, s) => (v < t ? Math.min(v + s, t) : Math.max(v - s, t));
+/* culling: objeto esta perto o bastante da tela para ser desenhado? */
+function inView(x, w, margin) {
+  const cam = (typeof Game !== 'undefined' && Game) ? Game.camX : 0;
+  const m = margin || 0;
+  return x + (w || 0) >= cam - m && x <= cam + W + m;
+}
 
 function mulberry32(a) {
   return function () {
@@ -201,7 +207,7 @@ let saveData = loadSave();
 function loadSave() {
   const base = {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
-    coins: 0, skin: 'classico', skins: ['classico']
+    coins: 0, skin: 'classico', skins: ['classico'], lowFx: null
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -233,11 +239,32 @@ function loadSave() {
     trexShown: !!raw.trexShown,
     coins: clamp(Number.isFinite(coins) ? coins : 0, 0, 9999999),
     skin,
-    skins
+    skins,
+    lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null
   };
 }
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+}
+
+/* Modo leve: reduz efeitos caros em celulares de entrada.
+   null = automatico; true/false = escolha do jogador nas Configuracoes. */
+function computeLowFx() {
+  if (saveData.lowFx === true) return true;
+  if (saveData.lowFx === false) return false;
+  try {
+    const q = new URLSearchParams(location.search).get('lowfx');
+    if (q === '1') return true;
+    if (q === '0') return false;
+  } catch (e) {}
+  const ua = navigator.userAgent || '';
+  if (!/Android/i.test(ua)) return false;
+  const mem = Number(navigator.deviceMemory || 0);
+  const cores = Number(navigator.hardwareConcurrency || 0);
+  if (mem && mem <= 4) return true;
+  if (cores && cores <= 4) return true;
+  /* WebView Android costuma nao informar memoria: prioriza fluidez. */
+  return true;
 }
 function addCoins(n) {
   const value = Math.max(0, Math.round(n || 0));
@@ -291,8 +318,8 @@ const PALETTES = {
     glow: '#ff8a4a', lava: '#ff5a1e'
   },
   mansion: {
-    sky: ['#090806', '#14110e', '#1d1814'], ground: '#1f1a16', top: '#4a3f35',
-    edge: '#66564a', rock: '#2a2521', accent: '#d4b07a', fog: 'rgba(180,150,110,0.04)',
+    sky: ['#0c0918', '#181129', '#2a1a3c'], ground: '#191322', top: '#3f2c4e',
+    edge: '#5e4272', rock: '#241a30', accent: '#d0b0f0', fog: 'rgba(175,140,220,0.05)',
     glow: '#e0b46a', lava: null
   },
   hospital: {
@@ -408,9 +435,19 @@ function getBackdrop(theme) {
     for (let L = 0; L < 3; L++) {
       const items = [];
       for (let i = 0; i < 10; i++) items.push({ x: rng() * 1500, w: 90 + rng() * 140, h: 130 + rng() * 170, roof: 30 + rng() * 40 });
-      bd.layers.push({ kind: 'mansion', f: 0.10 + L * 0.14, color: ['#120f0d','#191412','#221b18'][L], items });
+      bd.layers.push({ kind: 'mansion', f: 0.10 + L * 0.14, color: ['#100b1c','#171026','#1f1530'][L], items });
     }
-    bd.moon = { x: 760, y: 92, r: 40 };
+    /* quintal mal-assombrado: cerca, moitas, capim e flores (referência do Coronel) */
+    bd.mansionFence = [];
+    for (let i = 0; i < 14; i++) bd.mansionFence.push({ x: i * 148 + rng() * 54, lean: (rng() - 0.5) * 0.3 });
+    bd.mansionBushes = [];
+    for (let i = 0; i < 18; i++) bd.mansionBushes.push({ x: i * 128 + rng() * 90, s: 0.8 + rng() * 0.9, dark: rng() < 0.45 });
+    bd.mansionGrass = [];
+    for (let i = 0; i < 84; i++) bd.mansionGrass.push({ x: rng() * 1500, h: 5 + rng() * 13, lean: (rng() - 0.5) * 5, dark: rng() < 0.4 });
+    bd.mansionFlowers = [];
+    for (let i = 0; i < 46; i++) bd.mansionFlowers.push({ x: rng() * 1500, y: GROUND - 4 + rng() * 8, c: rng() < 0.55 ? '#efe9d6' : '#e8d46a' });
+    bd.fireflies = [];
+    for (let i = 0; i < 26; i++) bd.fireflies.push({ x: rng() * 1500, y: 250 + rng() * 180, ph: rng() * 7 });
   } else if (theme === 'hospital') {
     for (let L = 0; L < 3; L++) {
       const items = [];
@@ -463,10 +500,13 @@ function drawBackdrop(theme, camX, time) {
     ctx.beginPath(); ctx.arc(mx + 16, bd.moon.y + 12, 13, 0, 7); ctx.fill();
   }
 
+  const lowFx = typeof Game !== 'undefined' && Game && Game.lowFx;
   for (const layer of bd.layers) {
     ctx.fillStyle = layer.color;
     const span = 1500;
-    for (const it of layer.items) {
+    for (let ii = 0; ii < layer.items.length; ii++) {
+      if (lowFx && (ii % 2 === 1)) continue;
+      const it = layer.items[ii];
       const off = layer.f * camX;
       let x = ((it.x - off) % span + span) % span - 170;
       for (let k = 0; k < 2; k++) {
@@ -484,11 +524,14 @@ function drawBackdrop(theme, camX, time) {
     }
   }
 
-  if (theme === 'forest' && bd.forestTrunks) drawForestNear(camX, time, bd);
-  if (theme === 'cave' && bd.caveSpires) drawCaveNear(camX, time, bd);
+  if (theme === 'forest' && bd.forestTrunks && !lowFx) drawForestNear(camX, time, bd);
+  if (theme === 'cave' && bd.caveSpires && !lowFx) drawCaveNear(camX, time, bd);
+  if (theme === 'mansion' && bd.mansionFence && !lowFx) drawMansionNear(camX, time, bd);
 
   if (bd.crystals) {
-    for (const c of bd.crystals) {
+    for (let ci = 0; ci < bd.crystals.length; ci++) {
+      if (lowFx && (ci % 2 === 1)) continue;
+      const c = bd.crystals[ci];
       const x = ((c.x - camX * 0.42) % 1500 + 1500) % 1500 - 170;
       const pulse = 0.5 + 0.5 * Math.sin(time * 1.6 + c.ph);
       const col = c.gold ? pal.glow : pal.glow;
@@ -523,7 +566,7 @@ function drawBackdrop(theme, camX, time) {
   ctx.fillRect(0, H * 0.42, W, H * 0.58);
 
   // feixes de luz (lua / frestas)
-  if (theme === 'forest' || theme === 'witch') {
+  if ((theme === 'forest' || theme === 'witch') && !lowFx) {
     const beamCol = theme === 'forest' ? '190,220,170' : '190,150,240';
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -556,7 +599,7 @@ function drawBackdrop(theme, camX, time) {
   ctx.fillRect(0, H - 170, W, 140);
 
   // névoa / faixas
-  for (let i = 0; i < 4; i++) {
+  if (!lowFx) for (let i = 0; i < 4; i++) {
     const y = 170 + i * 88 + Math.sin(time * 0.4 + i) * 10;
     const x = ((time * (7 + i * 4) + i * 300 - camX * 0.25) % 1400 + 1400) % 1400 - 300;
     const fg = ctx.createRadialGradient(x, y, 10, x, y, 420);
@@ -568,7 +611,9 @@ function drawBackdrop(theme, camX, time) {
 
   // brasas / partículas ambientes
   if (bd.embers) {
-    for (const e of bd.embers) {
+    for (let ei = 0; ei < bd.embers.length; ei++) {
+      if (lowFx && (ei % 2 === 1)) continue;
+      const e = bd.embers[ei];
       const x = ((e.x - camX * 0.3) % 1400 + 1400) % 1400 - 120;
       const y = ((e.y - time * e.sp) % 520 + 520) % 520;
       ctx.globalAlpha = 0.35 + 0.4 * Math.sin(time * 3 + e.ph);
@@ -586,7 +631,9 @@ function drawBackdrop(theme, camX, time) {
 
   // vaga-lumes / poeira flutuante
   if (theme === 'forest' || theme === 'witch') {
-    for (const m of bd.motes) {
+    for (let mi = 0; mi < bd.motes.length; mi++) {
+      if (lowFx && (mi % 2 === 1)) continue;
+      const m = bd.motes[mi];
       const x = ((m.x - camX * 0.5 + time * 6) % 1440 + 1440) % 1440 - 160;
       const y = m.y + Math.sin(time * 0.8 + m.ph) * 12;
       ctx.globalAlpha = 0.10 + 0.20 * (0.5 + 0.5 * Math.sin(time * 2 + m.ph));
@@ -596,7 +643,9 @@ function drawBackdrop(theme, camX, time) {
     ctx.globalAlpha = 1;
   }
   if (theme === 'gold') {
-    for (const m of bd.motes) {
+    for (let mi = 0; mi < bd.motes.length; mi++) {
+      if (lowFx && (mi % 2 === 1)) continue;
+      const m = bd.motes[mi];
       const x = ((m.x - camX * 0.5 + time * 4) % 1440 + 1440) % 1440 - 160;
       const y = m.y + Math.sin(time * 0.7 + m.ph) * 14;
       ctx.globalAlpha = 0.10 + 0.25 * (0.5 + 0.5 * Math.sin(time * 2.2 + m.ph));
@@ -605,6 +654,124 @@ function drawBackdrop(theme, camX, time) {
     }
     ctx.globalAlpha = 1;
   }
+}
+
+/* Desenha o cenário da fase, trocando de tema em fases com zonas
+   (floresta -> caverna) e escurecendo na divisa para esconder a troca. */
+function drawLevelBackdrop(def, camX, time) {
+  if (!def) { drawBackdrop('forest', camX, time); return; }
+  const zones = def.themeZones;
+  if (!zones || zones.length < 2) { drawBackdrop(def.theme, camX, time); return; }
+
+  const cx = camX + W / 2;
+  let theme = zones[0].theme;
+  let nearest = null;
+  for (let i = 0; i < zones.length; i++) {
+    if (i > 0) {
+      const d = Math.abs(cx - zones[i].x);
+      if (!nearest || d < nearest.d) nearest = { x: zones[i].x, d };
+    }
+    if (cx >= zones[i].x) theme = zones[i].theme;
+  }
+
+  drawBackdrop(theme, camX, time);
+
+  if (nearest && nearest.d < 230) {
+    const a = clamp(1 - nearest.d / 230, 0, 1);
+    ctx.fillStyle = 'rgba(3,4,6,' + a + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawMansionNear(camX, time, bd) {
+  const span = 1500;
+
+  /* moitas atras da cerca */
+  for (const b of bd.mansionBushes) {
+    let x = ((b.x - camX * 0.62) % span + span) % span - 150;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -80 || xx > W + 80) continue;
+      const by = GROUND - 8;
+      const r = 22 * b.s;
+      ctx.fillStyle = b.dark ? '#1d4026' : '#2b5a30';
+      ctx.beginPath(); ctx.ellipse(xx, by - r * 0.3, r, r * 0.72, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = b.dark ? '#28512e' : '#3f7d3c';
+      ctx.beginPath(); ctx.ellipse(xx - r * 0.32, by - r * 0.52, r * 0.55, r * 0.48, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(xx + r * 0.34, by - r * 0.44, r * 0.5, r * 0.44, 0, 0, 7); ctx.fill();
+    }
+  }
+
+  /* cerca de madeira */
+  for (const f of bd.mansionFence) {
+    let x = ((f.x - camX * 0.7) % span + span) % span - 160;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -30 || xx > W + 30) continue;
+      const top = GROUND - 76 + f.lean * 26;
+      ctx.fillStyle = '#241a30';
+      ctx.beginPath();
+      ctx.moveTo(xx, top + 7);
+      ctx.lineTo(xx + 5.5, top - 6);
+      ctx.lineTo(xx + 11, top + 7);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(xx, top + 4, 11, 78);
+      ctx.fillStyle = '#3e2c4e';
+      ctx.fillRect(xx + 2, top + 4, 2, 74);
+      ctx.fillStyle = 'rgba(10,6,16,0.55)';
+      ctx.fillRect(xx + 8, top + 4, 3, 78);
+    }
+  }
+  /* travessas horizontais */
+  ctx.fillStyle = '#2a1f36';
+  ctx.fillRect(0, GROUND - 60, W, 8);
+  ctx.fillRect(0, GROUND - 38, W, 8);
+  ctx.fillStyle = 'rgba(120,90,150,0.22)';
+  ctx.fillRect(0, GROUND - 60, W, 2);
+  ctx.fillRect(0, GROUND - 38, W, 2);
+
+  /* capim */
+  for (const g of bd.mansionGrass) {
+    let x = ((g.x - camX * 0.92) % span + span) % span - 120;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -4 || xx > W + 4) continue;
+      const h = g.h;
+      ctx.strokeStyle = g.dark ? '#1f5a2a' : '#2f7a34';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xx, GROUND + 4);
+      ctx.quadraticCurveTo(xx + g.lean * 0.5, GROUND - h * 0.6, xx + g.lean, GROUND - h);
+      ctx.stroke();
+    }
+  }
+  /* flores pequenas */
+  for (const fl of bd.mansionFlowers) {
+    let x = ((fl.x - camX * 0.92) % span + span) % span - 120;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < 0 || xx > W) continue;
+      ctx.fillStyle = fl.c;
+      ctx.fillRect(xx, fl.y, 2, 2);
+    }
+  }
+  /* vaga-lumes */
+  for (const ff of bd.fireflies) {
+    let x = ((ff.x - camX * 0.5) % span + span) % span - 100;
+    for (let k = 0; k < 2; k++) {
+      const xx = x + k * span;
+      if (xx < -6 || xx > W + 6) continue;
+      const a = 0.2 + 0.5 * Math.max(0, Math.sin(time * 2.1 + ff.ph));
+      const yy = ff.y + Math.sin(time * 1.3 + ff.ph) * 8;
+      ctx.globalAlpha = a * 0.35;
+      ctx.fillStyle = '#a8d84a';
+      ctx.beginPath(); ctx.arc(xx + 1, yy + 1, 6, 0, 7); ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#e8f8a0';
+      ctx.fillRect(xx, yy, 2, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawCaveNear(camX, time, bd) {

@@ -13,6 +13,7 @@ const Game = {
   shopMsg: null,
   confirmNew: false,
   levelIndex: 0,
+  lowFx: false,
   levelDef: null,
   player: null,
   platforms: [],
@@ -142,8 +143,8 @@ function startLevel(idx) {
   Game.banner = { title: def.name, sub: def.objective, t: 4.4, age: 0 };
   Game.hintT = 8;
 
-  const p = new Player(70, GROUND - 48, 'renato');
-  p.safe = { x: 70, y: GROUND - 48 };
+  const p = new Player(def.reverse ? def.width - 140 : 70, GROUND - 48, 'renato');
+  p.safe = { x: p.x, y: GROUND - 48 };
   Game.player = p;
 
   Game.state = 'play';
@@ -238,8 +239,9 @@ function updatePlay(dt) {
   Game.hintT = Math.max(0, (Game.hintT || 0) - dt);
 
   /* dispara quando o corpo inteiro já entrou na arena (evita nascer preso atrás da parede) */
-  if (!Game.boss && !Game.bossDefeated && Game.player &&
-      Game.player.x > Game.levelDef.arena.start) {
+  const arenaStart = Game.levelDef.arena.start;
+  const enteredArena = Game.levelDef.reverse ? Game.player.x < arenaStart : Game.player.x > arenaStart;
+  if (!Game.boss && !Game.bossDefeated && Game.player && enteredArena) {
     spawnBoss();
   }
 
@@ -252,7 +254,7 @@ function updatePlay(dt) {
 function updateCamera(dt) {
   let target;
   if (Game.bossActive) {
-    target = Game.levelDef.width - W;
+    target = Game.levelDef.reverse ? 0 : Game.levelDef.width - W;
   } else {
     const p = Game.player;
     target = clamp(p.x + p.w / 2 - W * 0.42, 0, Game.levelDef.width - W);
@@ -263,7 +265,8 @@ function updateCamera(dt) {
 
 /* ---------------- desenho ---------------- */
 function drawPlay() {
-  const theme = Game.levelDef ? Game.levelDef.theme : 'forest';
+  const def = Game.levelDef;
+  const theme = def ? levelThemeAt(def, Game.camX + W / 2) : 'forest';
   let shx = 0, shy = 0;
   if (Game.shake > 0.2) {
     shx = rnd(-1, 1) * Game.shake;
@@ -272,28 +275,38 @@ function drawPlay() {
 
   ctx.save();
   ctx.translate(shx, shy);
-  drawBackdrop(theme, Game.camX, Game.time);
+  drawLevelBackdrop(def, Game.camX, Game.time);
 
   ctx.save();
   ctx.translate(-Math.round(Game.camX), 0);
 
-  for (const pl of Game.platforms) drawPlatform(pl);
+  for (const pl of Game.platforms) {
+    if (!inView(pl.x, pl.w, 120)) continue;
+    drawPlatform(pl);
+  }
   drawArenaBarrier();
+  if (theme === 'mansion' && Game.levelDef.id === 'casarao') drawTiedHostage(Game.levelDef.width - 104, GROUND, Game.time);
   drawStars();
   drawPickups();
   drawHazards();
-  for (const e of Game.enemies) drawEnemy(e);
+  for (const e of Game.enemies) {
+    if (!inView(e.x - e.w, e.w * 2, 160)) continue;
+    drawEnemy(e);
+  }
   drawBoss();
   drawPlayer(Game.player);
-  for (const pr of Game.projectiles) drawProjectile(pr);
+  for (const pr of Game.projectiles) {
+    if (!inView(pr.x - 40, 80, 60)) continue;
+    drawProjectile(pr);
+  }
   drawParticles();
   drawFloatingTexts();
 
   ctx.restore();
   ctx.restore();
 
-  Tex.atmosphere(theme, Game.camX, Game.player, Game.time);
-
+  if (Game.lowFx) Tex.atmosphereLite(theme, Game.camX, Game.player, Game.time);
+  else Tex.atmosphere(theme, Game.camX, Game.player, Game.time);
   const hpRatio = Game.player && Game.player.stats ? Game.player.hp / Game.player.stats.hp : 1;
   if (Game.state === 'play' && Game.player && !Game.player.dead && hpRatio < 0.3) {
     const pulse = 0.5 + 0.5 * Math.sin(Game.time * 5.5);
@@ -319,7 +332,7 @@ function drawPlay() {
 
 function drawPlatform(pl) {
   if (pl.invisible) return;
-  const theme = Game.levelDef.theme;
+  const theme = levelThemeAt(Game.levelDef, pl.x + pl.w / 2);
   const x = pl.x, y = pl.y, w = pl.w, h = pl.h;
   const wood = theme === 'forest' || theme === 'witch';
 
@@ -489,8 +502,80 @@ function drawArenaBarrier() {
   ctx.restore();
 }
 
+function drawTiedHostage(x, y, t) {
+  const sway = Math.sin(t * 1.3) * 1.4;
+  ctx.save();
+  ctx.translate(x, y);
+
+  /* poste */
+  ctx.fillStyle = '#2e2118';
+  ctx.fillRect(-4, -84, 9, 84);
+  ctx.fillStyle = '#4a3424';
+  ctx.fillRect(-4, -84, 3, 84);
+  ctx.fillStyle = '#1a120c';
+  ctx.fillRect(3, -84, 2, 84);
+
+  /* sombra */
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath(); ctx.ellipse(-16, 1, 16, 4, 0, 0, 7); ctx.fill();
+
+  /* garoto amarrado, de frente para a arena */
+  ctx.save();
+  ctx.translate(-16 + sway * 0.3, 0);
+
+  /* pernas */
+  ctx.fillStyle = '#3a4a72';
+  ctx.fillRect(-8, -22, 6, 22);
+  ctx.fillRect(1, -22, 6, 22);
+  ctx.fillStyle = '#241c16';
+  ctx.fillRect(-11, -5, 11, 5);
+  ctx.fillRect(-1, -5, 11, 5);
+
+  /* tronco */
+  ctx.fillStyle = '#b8c4d0';
+  ctx.fillRect(-9, -44, 19, 25);
+  ctx.fillStyle = '#8a97a6';
+  ctx.fillRect(-9, -44, 4, 25);
+
+  /* bracos puxados para tras */
+  ctx.fillStyle = '#c9a07a';
+  ctx.fillRect(-12, -40, 4, 15);
+  ctx.fillRect(8, -40, 4, 15);
+
+  /* cabeca */
+  ctx.fillStyle = '#d8b07a';
+  ctx.fillRect(-7, -60, 15, 16);
+  ctx.fillStyle = '#e8c45a';
+  ctx.fillRect(-7, -62, 15, 6);
+  ctx.fillRect(-9, -60, 3, 11);
+  ctx.fillStyle = '#2a1c12';
+  ctx.fillRect(-4, -54, 2, 2);
+  ctx.fillRect(2, -54, 2, 2);
+  ctx.fillStyle = '#7a2a24';
+  ctx.fillRect(-3, -49, 6, 2);
+
+  /* cordas no tronco e nos pulsos */
+  ctx.strokeStyle = '#c8a870';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-11, -36); ctx.lineTo(10, -38); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-11, -29); ctx.lineTo(10, -31); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-12, -26); ctx.lineTo(12, -26); ctx.stroke();
+  ctx.restore();
+
+  /* corda ligando o garoto ao poste */
+  ctx.strokeStyle = '#b89a68';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(2, -36);
+  ctx.quadraticCurveTo(8, -32, 0, -30);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function drawParticles() {
   for (const pt of Game.particles) {
+    if (!inView(pt.x, 0, 50)) continue;
     ctx.globalAlpha = clamp(pt.life / pt.max, 0, 1);
     ctx.fillStyle = pt.color;
     const s = pt.size;
@@ -504,6 +589,7 @@ function drawFloatingTexts() {
   ctx.textAlign = 'center';
   ctx.font = 'bold 12px ' + UI.uiFont;
   for (const tx of Game.texts) {
+    if (!inView(tx.x - 140, 280, 40)) continue;
     ctx.globalAlpha = clamp(tx.t / tx.max, 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillText(tx.text, tx.x + 1, tx.y + 1);
@@ -614,6 +700,7 @@ function boot() {
   Input.init();
   AudioSys.muted = !!saveData.muted;
   AudioSys.tts = !!saveData.tts;
+  Game.lowFx = computeLowFx();
   Game.unlocked = computeUnlocked();
   enterMenu();
   window.__gameBooted = true;

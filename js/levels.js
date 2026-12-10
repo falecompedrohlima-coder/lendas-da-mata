@@ -14,8 +14,8 @@ const LEVELS = [
     name: 'Floresta do Corpo Seco',
     theme: 'forest',
     width: 3600,
-    intro: 'l1i', outro: 'l1o', rescue: 'roma',
-    objective: 'Atravesse a mata e derrote o Corpo Seco para salvar Moonskull.',
+    intro: 'l1i', outro: 'l1o', rescue: 'william',
+    objective: 'Atravesse a mata e derrote o Corpo Seco para salvar William.',
     legend: 'Em vida, foi um homem extremamente cruel que maltratava e batia na própria mãe. Após morrer, sua alma foi rejeitada tanto pelo céu quanto pelo inferno, e até mesmo a própria terra o expeliu da cova. Condenado a vagar em decomposição sem nunca encontrar descanso, ele assombra florestas e ataca qualquer um que invada seu território.',
     platforms: [
       G(0, 620), G(760, 100), G(920, 360), G(1420, 620), G(2200, 560), G(2920, 680),
@@ -42,9 +42,10 @@ const LEVELS = [
     id: 'covil',
     name: 'Covil da Criatura',
     theme: 'cave',
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 1780, theme: 'cave' }],
     width: 3900,
     intro: 'l2i', outro: 'l2o', rescue: 'tiagao',
-    objective: 'Desvie das investidas da Criatura e liberte Samuelzera.',
+    objective: 'Desvie das investidas e rajadas da Criatura para salvar Samuelzera.',
     legend: 'Uma entidade misteriosa, agressiva e de aparência monstruosa que habita áreas isoladas de mata fechada. Conhecida por sua força descomunal e comportamento territorial, ela persegue e embosca os exploradores que se aventuram na escuridão da floresta.',
     platforms: [
       G(0, 520), G(640, 420), G(1180, 520), G(1840, 420), G(2380, 520), G(3040, 860),
@@ -73,8 +74,8 @@ const LEVELS = [
     name: 'Casarão do Coronel',
     theme: 'mansion',
     width: 4100,
-    intro: 'l3i', outro: 'l3o', rescue: null,
-    objective: 'Atravesse o casarão e enfrente o Coronel no salão principal.',
+    intro: 'l3i', outro: 'l3o', rescue: 'miguel',
+    objective: 'Explore o casarão mal-assombrado e derrote o Coronel para salvar Miguel.',
     legend: 'Antigo e ganancioso barão de terras da época da escravidão que assassinou duas mulheres escravizadas para tomar suas propriedades. Como punição, uma feiticeira lançou uma maldição que lhe causou uma morte lenta e agonizante. Sua alma ficou presa para sempre em seu casarão abandonado, assombrando o local.',
     platforms: [
       G(0, 700), G(860, 520), G(1520, 520), G(2200, 600), G(2960, 1140),
@@ -103,7 +104,7 @@ const LEVELS = [
     theme: 'witch',
     width: 4200,
     intro: 'l4i', outro: 'l4o', rescue: 'leo',
-    objective: 'Suba pelas plataformas instáveis e quebre o feitiço da Bruxa.',
+    objective: 'Enfrente a Bruxa e resgate Guga.',
     legend: 'Uma entidade sombria ligada a rituais ocultos e magia negra que habita uma casa isolada no meio da mata. Ela utiliza maldições e armadilhas sobrenaturais para proteger seu território e punir quem ousa invadir seu domínio.',
     platforms: [
       G(0, 420), G(760, 320), G(1480, 340), G(2280, 320), G(3040, 1160),
@@ -138,9 +139,10 @@ const LEVELS = [
     id: 'bode',
     name: 'Ritual da Cabeça de Bode',
     theme: 'infernal',
+    reverse: true,
     width: 4300,
-    intro: 'l5i', outro: 'l5o', rescue: null,
-    objective: 'Atravesse as plataformas em chamas e derrote a Cabeça de Bode.',
+    intro: 'l5i', outro: 'l5o', rescue: 'emanuel',
+    objective: 'Atravesse o ritual em chamas e derrote a Cabeça de Bode para salvar Emanuel.',
     legend: 'Uma criatura antiga e demoníaca com cabeça de carneiro que surgiu após uma família quebrar um pacto feito para conseguir riquezas. O espírito maligno destruiu a residência e amaldiçoou o terreno, impedindo que qualquer pessoa consiga viver ali novamente.',
     platforms: [
       G(0, 520), G(700, 380), G(1260, 420), G(1860, 380), G(2420, 420), G(3020, 1280),
@@ -176,8 +178,8 @@ const LEVELS = [
     name: 'Hospital Abandonado',
     theme: 'hospital',
     width: 4400,
-    intro: 'l6i', outro: 'l6o', rescue: 'renan',
-    objective: 'Cruze os corredores do hospital abandonado e derrote o Fantasma.',
+    intro: 'l6i', outro: 'l6o', rescue: 'roma',
+    objective: 'Cruze os corredores do hospital abandonado e derrote o Fantasma para salvar Moonskull.',
     legend: 'Espírito ligado a um antigo hospital desativado marcado por décadas de dor, sofrimento e diversas mortes. As almas presas nos corredores escuros e no necrotério assombram o prédio em ruínas e atacam os invasores.',
     platforms: [
       G(0, 680), G(820, 560), G(1520, 560), G(2220, 560), G(2920, 1480),
@@ -206,8 +208,8 @@ const LEVELS = [
     name: 'Território do Velho Satânico',
     theme: 'infernal',
     width: 4400,
-    intro: 'l7i', outro: 'l7o', rescue: null,
-    objective: 'Desvie das chamas e derrote o Velho Satânico.',
+    intro: 'l7i', outro: 'l7o', rescue: 'renan',
+    objective: 'Derrote o Velho Satânico e resgate Boto BC.',
     legend: 'Um antigo morador de um sítio isolado que praticava rituais satânicos em vida. Após sua morte, vizinhos invadiram e saquearam sua casa, mas todos os envolvidos acabaram morrendo amaldiçoados. Seu espírito vingativo permanece protegendo a propriedade.',
     platforms: [
       G(0, 480), G(620, 420), G(1180, 420), G(1740, 420), G(2300, 420), G(2860, 1540),
@@ -273,9 +275,10 @@ const LEVELS = [
     id: 'ouro',
     name: 'Caverna da Mãe do Ouro',
     theme: 'gold',
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 1560, theme: 'gold' }],
     width: 4600,
     intro: 'l9i', outro: 'final', rescue: null,
-    objective: 'Derrote a Mãe do Ouro e abra a saída. Este é o último episódio.',
+    objective: 'Comece na floresta, atravesse a caverna de armadilhas e derrote a Mãe do Ouro.',
     legend: 'Entidade do folclore que se manifesta como uma intensa bola de fogo voando sobre a floresta em direção a riachos e cavernas onde esconde suas riquezas. Ela protege o ouro guardado nas pedras e amaldiçoa ou persegue qualquer pessoa gananciosa que tente tocar em seu tesouro.',
     platforms: [
       G(0, 560), G(700, 500), G(1360, 500), G(2020, 500), G(2680, 500), G(3340, 1260),
@@ -288,7 +291,10 @@ const LEVELS = [
     enemies: [
       E('walker', 260, GROUND), E('walker', 860, GROUND), E('walker', 1520, GROUND), E('walker', 2180, GROUND), E('walker', 2840, GROUND), E('walker', 3500, GROUND),
       E('flyer', 460, 300), E('flyer', 1020, 260), E('flyer', 1680, 280), E('flyer', 2340, 250), E('flyer', 3000, 280), E('flyer', 3600, 260),
-      E('spitter', 520, 260, 55), E('spitter', 1740, 240, 55), E('spitter', 2400, 240, 55), E('spitter', 3060, 240, 55)
+      E('spitter', 520, 260, 55), E('spitter', 1740, 240, 55), E('spitter', 2400, 240, 55), E('spitter', 3060, 240, 55),
+      E('beetle', 1420, GROUND), E('beetle', 1920, GROUND), E('beetle', 2280, GROUND), E('beetle', 2700, GROUND), E('beetle', 3160, GROUND),
+      E('beetle', 3420, GROUND), E('beetle', 3540, GROUND),
+      E('priest', 3380, GROUND, 0)
     ],
     stars: [S(565, 218), S(1785, 198), S(3105, 198)],
     pickups: [
@@ -297,8 +303,39 @@ const LEVELS = [
       { x: 2400, y: 200, type: 'grenade' },
       { x: 560, y: 232, type: 'coin', amount: 2 }, { x: 2440, y: 212, type: 'coin', amount: 2 }
     ],
+    hazards: [
+      { kind: 'trap', x: 1720, period: 2.8, phase: 0.0 },
+      { kind: 'trap', x: 2100, period: 2.6, phase: 0.9 },
+      { kind: 'trap', x: 2460, period: 2.9, phase: 1.6 },
+      { kind: 'trap', x: 2880, period: 2.7, phase: 0.4 },
+      { kind: 'trap', x: 3240, period: 2.5, phase: 1.2 }
+    ],
     boss: { name: 'A Mãe do Ouro', hp: 1150, w: 140, h: 168, speed: 56, attacks: ['rain', 'orbs', 'pillars'], palette: '#c79a2e', eyes: '#fff0a0' },
     arena: { start: 3600, wall: 3570 }
   }
 ];
-const CHAPTER_UNLOCKS = ['renato','roma','tiagao','tiagao','leo','leo','renan','renan','renan'];
+const CHAPTER_UNLOCKS = ['renato','william','tiagao','miguel','leo','emanuel','roma','renan','renan'];
+
+/* Fase 5 percorre o caminho no sentido oposto ao habitual:
+   o mapa inteiro é espelhado para começar à direita e seguir para a esquerda. */
+for (const def of LEVELS) {
+  if (!def.reverse) continue;
+  const w = def.width;
+  def.platforms = def.platforms.map(p => Object.assign({}, p, { x: w - p.x - p.w }));
+  def.enemies = def.enemies.map(e => Object.assign({}, e, { x: w - e.x }));
+  def.stars = def.stars.map(s => Object.assign({}, s, { x: w - s.x }));
+  def.pickups = (def.pickups || []).map(p => Object.assign({}, p, { x: w - p.x }));
+  def.hazards = (def.hazards || []).map(h => Object.assign({}, h, { x: w - h.x }));
+  def.arena = Object.assign({}, def.arena, { start: w - def.arena.start, wall: w - def.arena.wall });
+  def.objective = 'Siga pelo caminho invertido, desvie das chamas e derrote a Cabeça de Bode para salvar Emanuel.';
+}
+
+/* Tema do cenário em uma posição X: permite fases que vão de floresta para caverna. */
+function levelThemeAt(def, x) {
+  if (!def) return 'forest';
+  const zones = def.themeZones;
+  if (!zones || !zones.length) return def.theme || 'forest';
+  let th = zones[0].theme;
+  for (let i = 0; i < zones.length; i++) if (x >= zones[i].x) th = zones[i].theme;
+  return th;
+}

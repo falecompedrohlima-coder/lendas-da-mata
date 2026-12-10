@@ -445,16 +445,19 @@ function drawCampScene(t, withHunters) {
 
   const show = withHunters !== false;
   if (show) {
-    if (isRescued('leo')) drawHunterFigure('leo', 610, 414, 1.45, 1, t);
-    if (isRescued('roma')) drawHunterFigure('roma', 760, 412, 1.5, -1, t);
+    if (isRescued('william')) drawHunterFigure('william', 596, 470, 1.5, 1, t);
+    if (isRescued('miguel')) drawHunterFigure('miguel', 648, 440, 1.35, 1, t);
+    if (isRescued('leo')) drawHunterFigure('leo', 742, 414, 1.45, 1, t);
   }
 
   drawCampfire(690, 438, t);
 
   if (show) {
-    if (isRescued('renan')) drawHunterFigure('renan', 890, 454, 1.6, -1, t);
-    if (isRescued('tiagao')) drawHunterFigure('tiagao', 822, 476, 1.9, -1, t);
-    drawHunterFigure('renato', 562, 474, 1.85, 1, t);
+    if (isRescued('emanuel')) drawHunterFigure('emanuel', 800, 452, 1.4, -1, t);
+    if (isRescued('roma')) drawHunterFigure('roma', 850, 414, 1.5, -1, t);
+    if (isRescued('tiagao')) drawHunterFigure('tiagao', 894, 476, 1.75, -1, t);
+    if (isRescued('renan')) drawHunterFigure('renan', 932, 454, 1.5, -1, t);
+    drawHunterFigure('renato', 540, 474, 1.8, 1, t);
 
     /* luz quente da fogueira sobre os caçadores e o chão */
     ctx.save();
@@ -504,7 +507,7 @@ function menuItems() {
     }
   });
   items.push({
-    label: 'Caçadores', glyph: 'people', hint: totalRescued() + '/5 resgatados',
+    label: 'Caçadores', glyph: 'people', hint: totalRescued() + '/' + (huntersList().length - 1) + ' resgatados',
     act: () => { Game.state = 'hunters'; Game.hunterIndex = 0; }
   });
   items.push({
@@ -556,7 +559,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.4', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.5', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1182,17 +1185,17 @@ function drawLendas() {
 
 /* ---------------- caçadores ---------------- */
 function huntersList() {
-  const ids = ['renato', 'roma', 'tiagao', 'leo', 'renan', 'trex'];
+  const ids = ['renato', 'william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan', 'trex'];
   return ids;
 }
 function hunterCards() {
   const ids = huntersList();
   const cards = [];
-  const w = 286, h = 184, gapX = 20, gapY = 16, x0 = 40, y0 = 92;
+  const w = 212, h = 132, gapX = 12, gapY = 8, x0 = 38, y0 = 84;
   for (let i = 0; i < ids.length; i++) {
     cards.push({
-      x: x0 + (i % 3) * (w + gapX),
-      y: y0 + Math.floor(i / 3) * (h + gapY),
+      x: x0 + (i % 4) * (w + gapX),
+      y: y0 + Math.floor(i / 4) * (h + gapY),
       w, h, id: ids[i]
     });
   }
@@ -1286,28 +1289,28 @@ function drawHunters() {
     const unlocked = c.id === 'trex' ? rescued.indexOf('trex') !== -1 : rescued.indexOf(c.id) !== -1;
     drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
-    drawHunterBadge(c.id, c.x + 52, c.y + 52, 29, t, !unlocked);
-    drawText(unlocked ? ch.name : '???', c.x + 94, c.y + 40, 15, unlocked ? '#f2f2ea' : '#7c828a', 'left', UI.pixelFont, 'bold');
+    drawHunterBadge(c.id, c.x + 42, c.y + 38, 26, t, !unlocked);
+    drawText(unlocked ? ch.name : '???', c.x + 78, c.y + 30, 13, unlocked ? '#f2f2ea' : '#7c828a', 'left', UI.pixelFont, 'bold');
     drawText(unlocked ? (c.id === 'trex' ? 'VISUAL SECRETO' : 'RESGATADO') : hunterUnlockHint(c.id),
-      c.x + 94, c.y + 59, 9, unlocked ? (c.id === 'trex' ? '#9fd36a' : '#9fd36a') : '#8a9098', 'left', UI.pixelFont, 'bold');
+      c.x + 78, c.y + 46, 8, unlocked ? (c.id === 'trex' ? '#9fd36a' : '#9fd36a') : '#8a9098', 'left', UI.pixelFont, 'bold');
 
     const desc = unlocked ? ch.desc : 'A mata ainda esconde este caçador. Continue a história para encontrá-lo.';
-    let dy = c.y + 88;
-    for (const ln of wrapText(desc, c.w - 32, '10px ' + UI.pixelFont)) {
-      drawText(ln, c.x + 16, dy, 10, unlocked ? '#b8c0c8' : '#7c828a', 'left', UI.pixelFont);
-      dy += 14;
+    let dy = c.y + 64;
+    for (const ln of wrapText(desc, c.w - 28, '9px ' + UI.pixelFont).slice(0, 3)) {
+      drawText(ln, c.x + 14, dy, 9, unlocked ? '#b8c0c8' : '#7c828a', 'left', UI.pixelFont);
+      dy += 11;
     }
 
     ctx.save();
     ctx.strokeStyle = '#4a5058';
-    ctx.beginPath(); ctx.moveTo(c.x + 16, c.y + c.h - 36); ctx.lineTo(c.x + c.w - 16, c.y + c.h - 36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.x + 14, c.y + c.h - 32); ctx.lineTo(c.x + c.w - 14, c.y + c.h - 32); ctx.stroke();
     ctx.restore();
     if (unlocked) {
-      drawText('VIDA ' + ch.hp, c.x + 16, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
-      drawText('DANO ' + ch.dmg, c.x + 94, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
-      drawText('MUN ' + ch.ammo, c.x + 178, c.y + c.h - 17, 9, '#ffe08a', 'left', UI.pixelFont, 'bold');
+      drawText('VIDA ' + ch.hp, c.x + 12, c.y + c.h - 15, 8, '#ffe08a', 'left', UI.pixelFont, 'bold');
+      drawText('DANO ' + ch.dmg, c.x + 72, c.y + c.h - 15, 8, '#ffe08a', 'left', UI.pixelFont, 'bold');
+      drawText('MUN ' + ch.ammo, c.x + 132, c.y + c.h - 15, 8, '#ffe08a', 'left', UI.pixelFont, 'bold');
     } else {
-      drawText('VIDA ?   DANO ?   MUN ?', c.x + 16, c.y + c.h - 17, 9, '#7c828a', 'left', UI.pixelFont, 'bold');
+      drawText('VIDA ?   DANO ?   MUN ?', c.x + 12, c.y + c.h - 15, 8, '#7c828a', 'left', UI.pixelFont, 'bold');
     }
   }
 
@@ -1491,6 +1494,18 @@ function settingsItems() {
       }
     },
     {
+      label: 'Modo leve (celular)', glyph: 'gear',
+      value: saveData.lowFx === true ? 'Ligado' : saveData.lowFx === false ? 'Desligado' : 'Automático',
+      on: !!Game.lowFx,
+      act: () => {
+        saveData.lowFx = saveData.lowFx === null ? true : saveData.lowFx === true ? false : null;
+        Game.lowFx = computeLowFx();
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
       label: 'Rever a história', glyph: 'play', value: 'Introdução',
       act: () => {
         AudioSys.uiSelect();
@@ -1557,7 +1572,7 @@ function drawSettings() {
   drawVignette(0.72);
   drawBackButton();
   drawText('CONFIGURAÇÕES', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
-  drawText('Som, dublagem e a história do acampamento.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
+  drawText('Som, dublagem, modo leve e a história do acampamento.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
 
   const rows = settingsRows();
   const items = settingsItems();
