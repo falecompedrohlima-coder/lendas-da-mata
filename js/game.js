@@ -30,7 +30,14 @@ const Game = {
   bossDefeated: false,
   stage2Shown: false,
   stageGate: null,
+  stageGates: [],
+  stageIndex: 0,
+  stageFade: 0,
   arenaWall: null,
+  helper: null,
+  helperCd: 0,
+  drone: null,
+  helperPick: null,
   clearTimer: 0,
   hitStop: 0,
   camX: 0,
@@ -68,7 +75,24 @@ function startChapter(idx) {
   Game.levelIndex = clamp(idx, 0, LEVELS.length - 1);
   Game.unlocked = computeUnlocked();
   const def = LEVELS[Game.levelIndex];
-  startCutscene(def.intro, def.theme, def.name, () => startLevel(Game.levelIndex));
+  startCutscene(def.intro, def.theme, def.name, () => askHelperThenStart());
+}
+
+/* Em cada fase o jogador escolhe UM ajudante resgatado para apoiar Pedricoph. */
+function askHelperThenStart() {
+  const def = LEVELS[Game.levelIndex];
+  const avail = computeUnlocked().filter(id => id !== 'renato' && HELPERS[id]);
+  const saved = saveData.helpers ? saveData.helpers[def.id] : null;
+  if (!avail.length) {
+    startLevel(Game.levelIndex);
+    return;
+  }
+  let pick = avail.indexOf(saved);
+  if (pick < 0) pick = 0;
+  Game.helperPick = { options: avail, index: pick, levelIndex: Game.levelIndex, done: () => startLevel(Game.levelIndex) };
+  Game.state = 'helper';
+  AudioSys.droneStop();
+  AudioSys.stopSpeech();
 }
 
 function startCutscene(key, theme, title, done) {
@@ -142,15 +166,29 @@ function startLevel(idx) {
   Game.deadT = 0;
   Game.camX = def.reverse ? def.width - W : 0;
   Game.stage2Shown = false;
-  Game.stageGate = def.stage2 ? { x: def.stage2.x, t: 0 } : null;
+  Game.stageIndex = 0;
+  Game.stageFade = 0;
+  Game.stageGates = stageListFor(def);
+  Game.stageGate = Game.stageGates[0] || null;
   Game.shake = 0;
   Game.flash = 0;
   Game.banner = { title: def.name, sub: def.objective, t: 4.4, age: 0 };
   Game.hintT = 8;
+  Game.helperCd = 0;
+  Game.drone = null;
 
   const p = new Player(def.reverse ? def.width - 140 : 70, GROUND - 48, 'renato');
   p.safe = { x: p.x, y: GROUND - 48 };
   Game.player = p;
+
+  /* ajudante escolhido para esta fase (saves antigos podem nao ter) */
+  const avail = computeUnlocked().filter(id => id !== 'renato' && HELPERS[id]);
+  const savedHelper = saveData.helpers ? saveData.helpers[def.id] : null;
+  Game.helper = avail.indexOf(savedHelper) !== -1 ? savedHelper : (avail[0] || null);
+  if (Game.helper && !savedHelper) {
+    saveData.helpers[def.id] = Game.helper;
+    persist();
+  }
 
   Game.state = 'play';
   AudioSys.droneStart(def.theme);
@@ -160,6 +198,33 @@ function startLevel(idx) {
 function restartLevel() {
   if (Game.levelDef == null) { enterMenu(); return; }
   startLevel(Game.levelIndex);
+}
+
+/* Define as etapas (atos) de uma fase. Fases antigas com stage2 continuam
+   funcionando; fases novas podem usar def.stages com 2, 3 ou mais atos. */
+function stageListFor(def) {
+  if (!def) return [];
+  if (def.stages && def.stages.length) {
+    return def.stages.map((s, i) => ({
+      x: s.x,
+      title: s.title || ('ETAPA ' + (i + 2)),
+      sub: s.sub || def.stage2Sub || 'A lenda muda. Continue em frente.',
+      theme: s.theme || null
+    }));
+  }
+  if (def.stage2) {
+    return [{
+      x: def.stage2.x,
+      title: 'ETAPA 2',
+      sub: def.stage2Sub || 'A lenda fica mais forte daqui pra frente.',
+      theme: def.stage2Theme || null
+    }];
+  }
+  return [];
+}
+
+function stageCount() {
+  return 1 + (Game.stageGates ? Game.stageGates.length : 0);
 }
 
 function finishLevel() {
@@ -184,20 +249,11 @@ function finishLevel() {
       startChapter(Game.levelIndex + 1);
     }
   };
-  const maybeTrex = (next) => {
-    if (totalStars() >= 15 && !saveData.trexShown) {
-      saveData.trexShown = true;
-      persist();
-      showUnlock('trex', next);
-    } else {
-      next();
-    }
-  };
   const after = () => {
     if (rescueNew) {
-      showUnlock(def.rescue, () => maybeTrex(goNext));
+      showUnlock(def.rescue, goNext);
     } else {
-      maybeTrex(goNext);
+      goNext();
     }
   };
   startCutscene(def.outro, def.theme, isLast ? 'Fim do Episódio' : def.name, after);
@@ -239,10 +295,12 @@ function updatePlay(dt) {
   updateHazards(dt);
   updatePickups(dt);
   updateStars(dt);
+  updateHelper(dt);
   updateParticles(dt);
   updateBanner(dt);
   updateCamera(dt);
   Game.hintT = Math.max(0, (Game.hintT || 0) - dt);
+  Game.stageFade = Math.max(0, (Game.stageFade || 0) - dt * 1.4);
 
   /* dispara quando o corpo inteiro já entrou na arena (evita nascer preso atrás da parede) */
   const arenaStart = Game.levelDef.arena.start;
@@ -257,25 +315,29 @@ function updatePlay(dt) {
   }
 }
 
-/* Segunda etapa: restaura vida/munição e avisa o jogador. */
+/* Atravessa as etapas: restaura vida/munição, troca o clima e avisa o jogador. */
 function updateStageGate(dt) {
-  const gate = Game.stageGate;
   const p = Game.player;
-  if (!gate || !p) return;
-  gate.t += dt;
-  if (Game.stage2Shown) return;
+  if (!p) return;
+  const gates = Game.stageGates;
+  if (!gates || !gates.length) return;
+  const gate = gates[Game.stageIndex];
+  if (!gate) return;
   const passed = Game.levelDef.reverse ? p.x < gate.x : p.x > gate.x;
   if (!passed) return;
-  Game.stage2Shown = true;
+  Game.stageIndex++;
+  Game.stage2Shown = Game.stageIndex >= 1;
   p.hp = p.stats.hp;
   p.ammo = p.stats.ammo;
   p.grenades = p.stats.grenades;
   p.safe = { x: clamp(p.x, 0, Game.levelDef.width - p.w), y: p.y };
   Game.banner = {
-    title: 'ETAPA 2',
-    sub: Game.levelDef.stage2Sub || 'A lenda fica mais forte daqui pra frente.',
+    title: gate.title,
+    sub: gate.sub,
     t: 3.6, age: 0
   };
+  Game.stageFade = 0.75;
+  Game.stageGate = gates[Game.stageIndex] || null;
   addText(p.x + p.w / 2, p.y - 26, 'VIDA E MUNICAO RESTAURADAS', '#ffe07a');
   spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 16, '#ffe07a', { max: 220 });
   AudioSys.unlock();
@@ -326,6 +388,7 @@ function drawPlay() {
   }
   drawBoss();
   drawPlayer(Game.player);
+  drawHelperWorld();
   for (const pr of Game.projectiles) {
     if (!inView(pr.x - 40, 80, 60)) continue;
     drawProjectile(pr);
@@ -338,6 +401,13 @@ function drawPlay() {
 
   if (Game.lowFx) Tex.atmosphereLite(theme, Game.camX, Game.player, Game.time);
   else Tex.atmosphere(theme, Game.camX, Game.player, Game.time);
+  if ((Game.stageFade || 0) > 0) {
+    ctx.save();
+    ctx.globalAlpha = clamp(Game.stageFade, 0, 0.8);
+    ctx.fillStyle = '#03050a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
   const hpRatio = Game.player && Game.player.stats ? Game.player.hp / Game.player.stats.hp : 1;
   if (Game.state === 'play' && Game.player && !Game.player.dead && hpRatio < 0.3) {
     const pulse = 0.5 + 0.5 * Math.sin(Game.time * 5.5);
@@ -611,10 +681,15 @@ function drawStageGate() {
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  /* numeral II = segunda etapa */
+  /* numeral romano da etapa que começa: II, III... */
+  const stageNo = (Game.stageIndex || 0) + 2;
+  const bars = Math.max(2, Math.min(5, stageNo));
+  const bw = 5, bgap = 6;
+  const numW = bars * bw + (bars - 1) * bgap;
   ctx.fillStyle = open ? 'rgba(255,230,170,0.5)' : '#ffd98a';
-  ctx.fillRect(-11, -79, 5, 19);
-  ctx.fillRect(6, -79, 5, 19);
+  for (let i = 0; i < bars; i++) {
+    ctx.fillRect(-numW / 2 + i * (bw + bgap), -79, bw, 19);
+  }
   /* tochas */
   for (const s of [-1, 1]) {
     const tx = s * 64;
@@ -812,6 +887,7 @@ function update(dt) {
     case 'settings': updateSettings(); break;
     case 'howto': updateHowto(); break;
     case 'cutscene': updateCutscene(dt); break;
+    case 'helper': updateHelperPick(); break;
     case 'play':
       if (Input.hit('Escape')) {
         Game.state = 'paused';
@@ -839,6 +915,7 @@ function draw() {
     case 'settings': drawSettings(); break;
     case 'howto': drawHowto(); break;
     case 'cutscene': drawCutscene(); break;
+    case 'helper': drawHelperPick(); break;
     case 'play': drawPlay(); break;
     case 'paused': drawPlay(); drawPaused(); break;
     case 'dead': drawPlay(); drawDead(); break;
@@ -888,6 +965,15 @@ function boot() {
   Game.lowFxMax = saveData.lowFx === true;
   Game.unlocked = computeUnlocked();
   enterMenu();
+  /* Cutscene de abertura (casa abandonada / ouija) antes do menu, na
+     primeira vez que o jogo roda. Pode ser pulada com ESC. */
+  let noOpening = false;
+  try { noOpening = new URLSearchParams(location.search).get('nointro') === '1'; } catch (e) {}
+  if (!noOpening && !saveData.openingSeen) {
+    saveData.openingSeen = true;
+    persist();
+    startCutscene('casa', 'mansion', 'A Casa Abandonada', () => enterMenu());
+  }
   window.__gameBooted = true;
   /* Alguns WebViews informam o tamanho da tela só depois do primeiro layout. */
   setTimeout(resizeCanvas, 120);

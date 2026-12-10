@@ -373,8 +373,28 @@ const SKINS = [
     id: 'espectral', name: 'Pele Espectral', price: 650,
     desc: 'Pálido como o que anda entre as árvores.',
     colors: { coat: '#3a4a52', pants: '#1a2228', hair: '#0c1014', skin: '#9fb8b0' }, accent: '#9fd7ff'
+  },
+  {
+    id: 'trex', name: 'Fantasia de T-Rex', price: 500,
+    desc: 'A mordida da lenda virou roupa de caçador. Visual secreto da loja.',
+    colors: null, accent: '#9fd36a', figure: 'trex'
   }
 ];
+
+/* Ajudantes resgatados: cada um entra em uma fase com um poder proprio. */
+const HELPER_IDS = ['william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan'];
+const HELPERS = {
+  william: { name: 'William', power: 'Chuva de balas', desc: 'Mata inimigos comuns e fere o chefe.' },
+  tiagao:  { name: 'Samuelzera', power: 'Arma surpresa', desc: 'Saca uma AK-47 ou uma 12 na hora.' },
+  miguel:  { name: 'Miguel', power: 'Reforço', desc: 'Munição cheia e granadas extras.' },
+  leo:     { name: 'Guga', power: 'Proteção', desc: 'Escudo por 8s e munição extra.' },
+  emanuel: { name: 'Emanuel', power: 'Segunda chance', desc: 'Cura e garante uma vida extra.' },
+  roma:    { name: 'Moonskull', power: 'Drone', desc: 'Drone persegue e atira nos inimigos.' },
+  renan:   { name: 'Boto BC', power: 'Arsenal', desc: '+10 granadas para a luta.' }
+};
+function helperInfo(id) {
+  return HELPERS[id] || { name: 'Ajudante', power: 'Apoio', desc: 'Ajuda Pedricoph na fase.' };
+}
 
 function findSkin(id) {
   for (const s of SKINS) if (s.id === id) return s;
@@ -412,6 +432,27 @@ const SPEAKERS = {
 };
 
 const STORY = {
+  /* Cutscene de abertura: a noite do tabuleiro ouija na casa abandonada. */
+  casa: [
+    { s: 'narrator', t: 'Antes da mata, antes das lendas, havia uma casa abandonada no fim da estrada. Uma única janela no fundo, coberta pela noite.' },
+    { s: 'narrator', t: 'Oito amigos gravaram um vídeo ao redor de um tabuleiro ouija. A vela acendeu sozinha.' },
+    { s: 'renato', t: 'Ninguém tira a mão do tabuleiro. Se alguma coisa responder, a gente pergunta o nome.' },
+    { s: 'william', t: 'Pedricoph... a janela tá aberta. Eu fechei ela antes de gravar.' },
+    { s: 'narrator', t: 'A primeira lenda entrou pela janela e levou William. Sem barulho. Sem porta.' },
+    { s: 'tiagao', t: 'Will? WILL! Ele tava do meu lado...' },
+    { s: 'narrator', t: 'Depois veio Samuelzera. O tabuleiro marcou uma letra e ele sumiu da mesa.' },
+    { s: 'leo', t: 'Gente, as cadeiras... tem mais cadeiras do que a gente.' },
+    { s: 'narrator', t: 'Guga foi o terceiro. Miguel tentou correr, mas a casa já não tinha saída.' },
+    { s: 'miguel', t: 'A porta! A porta tá no mesmo lugar, mas não abre!' },
+    { s: 'narrator', t: 'Emanuel segurou a vela para iluminar o corredor. A chama o engoliu em silêncio.' },
+    { s: 'emanuel', t: 'Não solta a luz. Não deixa ela apagar...' },
+    { s: 'narrator', t: 'Moonskull foi o quinto. Boto BC o sexto. Um a um, as cadeiras foram ficando vazias.' },
+    { s: 'roma', t: 'Pedricoph, corre. A casa não quer a gente. Ela quer você.' },
+    { s: 'renan', t: 'Não olha pra janela! NÃO OLHA PRA JANELA!' },
+    { s: 'narrator', t: 'Quando a vela apagou, só restava Pedricoph. O tabuleiro apontava para a única janela do fundo.' },
+    { s: 'renato', t: 'Se eles estão vivos, eu vou buscar. Um por um. Mesmo que eu tenha que entrar na boca da mata.' },
+    { s: 'narrator', t: 'A janela se abriu. Do outro lado, a floresta esperava.' }
+  ],
   prologo: [
     { s: 'narrator', t: 'Interior do Paraná. Estrada velha, mata fechada, sinal morto desde o km 12.' },
     { s: 'narrator', t: 'Pedricoph, William, Moonskull, Samuelzera, Guga, Miguel, Emanuel e Boto BC vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
@@ -526,13 +567,14 @@ const STORY = {
     { s: 'renato', t: 'Então a gente abre caminho. O ouro que brilha lá no fundo é dela. E ela já sabe que a gente chegou.' }
   ],
   final: [
-    { s: 'narrator', t: 'A Mãe do Ouro se desfez em poeira dourada. A caverna inteira estremeceu, e a saída se abriu como uma ferida de luz.' },
-    { s: 'tiagao', t: 'O sol. Eu nunca fiquei tão feliz de ver esse sol rachando.' },
-    { s: 'leo', t: 'E as fitas? Ninguém vai acreditar na gente.' },
-    { s: 'renan', t: 'Ninguém precisa acreditar. A gente sabe o que aconteceu. E o que ficou lá embaixo.' },
-    { s: 'roma', t: 'E a árvore que te salvou, Pedricoph? Ainda tá lá?' },
-    { s: 'renato', t: 'Ainda. E agora ela tem mais sete marcas de mão. Nós oito.' },
-    { s: 'narrator', t: 'A mata fechou atrás deles sem fazer barulho. Mas antes do motor da van ligar, todos ouviram a mesma coisa: uma voz de criança rindo entre as árvores.' },
+    { s: 'narrator', t: 'A Mãe do Ouro se desfez em poeira dourada. A caverna estremeceu e a saída se abriu como uma ferida de luz.' },
+    { s: 'tiagao', t: 'O sol! Eu nunca fiquei tão feliz de ver esse sol rachando.' },
+    { s: 'renan', t: 'E as fitas? Ninguém vai acreditar na gente.' },
+    { s: 'narrator', t: 'Ninguém precisa acreditar. Na van, alguém ligou o som no máximo. E a mata inteira ouviu a música.' },
+    { s: 'leo', t: 'Dança comigo, Pedricoph! A casa ficou pra trás, a mata ficou pra trás!' },
+    { s: 'roma', t: 'A árvore que te salvou... ainda tá lá. E agora tem oito marcas de mão.' },
+    { s: 'renato', t: 'Oito. Nós oito. William, Guga, Samuelzera, Moonskull, Miguel, Emanuel, Boto BC... e eu.' },
+    { s: 'narrator', t: 'Eles dançaram até o sol raiar, rindo alto para espantar o medo. A música venceu o silêncio da mata.' },
     { s: 'narrator', t: 'FIM DO EPISÓDIO. Obrigado por jogar. As lendas continuam.' }
   ]
 };
@@ -760,7 +802,7 @@ const LEVELS = [
       { kind: 'trap', x: 4700, period: 2.8, phase: 0.7 },
       { kind: 'trap', x: 5500, period: 2.7, phase: 1.5 }
     ],
-    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['shoot', 'summon', 'lunge'], palette: '#5a3a2a', eyes: '#d8b070' },
+    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['whip', 'doze', 'shoot', 'summon', 'lunge'], palette: '#5a3a2a', eyes: '#d8b070' },
     arena: { start: 6320, wall: 6290 }
   },
 
@@ -912,12 +954,15 @@ const LEVELS = [
     id: 'hospital',
     name: 'Hospital Abandonado',
     theme: 'hospital',
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 1400, theme: 'hospital' }],
     width: 7300,
     intro: 'l6i', outro: 'l6o', rescue: 'roma',
-    objective: 'Cruze os corredores em duas etapas e derrote o Fantasma para salvar Moonskull.',
+    objective: 'Três etapas: chegue ao hospital, cruze os corredores e derrote o Fantasma para salvar Moonskull.',
     legend: 'Espírito ligado a um antigo hospital desativado marcado por décadas de dor, sofrimento e diversas mortes. As almas presas nos corredores escuros e no necrotério assombram o prédio em ruínas e atacam os invasores.',
-    stage2: { x: 3450 },
-    stage2Sub: 'O andar superior cedeu. Use as macas ou o piso que restou.',
+    stages: [
+      { x: 1400, title: 'ETAPA 2', sub: 'Dentro do hospital: os corredores já têm donos. Cuidado com os pacientes.', theme: 'hospital' },
+      { x: 3900, title: 'ETAPA 3', sub: 'Três caminhos: baixo, reto ou alto. O Fantasma ataca mais rápido.', theme: 'hospital' }
+    ],
     platforms: [
       G(0, 700), G(840, 540), G(1540, 540), G(2240, 540), G(2940, 560),
       G(3660, 540), G(4360, 540), G(5060, 560), G(5780, 1520),
@@ -930,6 +975,8 @@ const LEVELS = [
       B(3660, 400, 220), B(3960, 350, 220), B(4260, 400, 220),
       B(4560, 350, 220), B(4860, 400, 220), B(5160, 350, 220),
       B(5460, 400, 220), B(5760, 390, 200),
+      /* etapa 3: caminho de baixo (lajes rebaixadas entre os vãos) */
+      B(4180, 432, 190), B(4880, 432, 190), B(5580, 432, 190),
       ...RUN(3700, 250, 2, 190, 120),
       ...RUN(4080, 200, 2, 190, 120),
       ...RUN(4460, 250, 2, 190, 120),
@@ -938,15 +985,18 @@ const LEVELS = [
       ...RUN(5600, 300, 2, 190, 120), P(5900, 360, 160)
     ],
     enemies: [
-      E('walker', 300, GROUND), E('walker', 900, GROUND), E('walker', 1600, GROUND),
-      E('walker', 2300, GROUND), E('walker', 3000, GROUND), E('walker', 3720, GROUND),
-      E('walker', 4420, GROUND), E('walker', 5120, GROUND), E('walker', 5820, GROUND),
+      /* etapa 1 (fora do hospital): nenhum inimigo, só a caminhada até a porta */
+      E('walker', 1580, GROUND), E('walker', 2300, GROUND), E('walker', 3000, GROUND),
+      E('walker', 3720, GROUND), E('walker', 4420, GROUND), E('walker', 5120, GROUND),
+      E('walker', 5820, GROUND),
       E('walker', 3960, 350, 80), E('walker', 4860, 400, 80),
-      E('spitter', 480, 370, 55), E('spitter', 1200, 310, 55),
-      E('spitter', 1900, 370, 55), E('spitter', 2600, 370, 55),
+      E('patient', 2050, GROUND), E('patient', 2750, GROUND), E('patient', 3350, GROUND),
+      E('patient', 4100, GROUND), E('patient', 4750, GROUND), E('patient', 5480, GROUND),
+      E('patient', 6100, GROUND, 90),
+      E('spitter', 1750, 370, 55), E('spitter', 2600, 370, 55),
       E('spitter', 3300, 310, 55), E('spitter', 4300, 400, 55), E('spitter', 5460, 400, 55),
-      E('flyer', 700, 270), E('flyer', 1500, 250), E('flyer', 2200, 270),
-      E('flyer', 2900, 250), E('flyer', 4100, 220), E('flyer', 5300, 220)
+      E('flyer', 1900, 250), E('flyer', 2650, 270), E('flyer', 3400, 250),
+      E('flyer', 4100, 220), E('flyer', 5300, 220)
     ],
     stars: [S(865, 265), S(2125, 265), S(4895, 155)],
     pickups: [
@@ -967,7 +1017,7 @@ const LEVELS = [
       { kind: 'trap', x: 5500, period: 2.7, phase: 1.7 },
       { kind: 'trap', x: 6100, period: 2.5, phase: 0.4 }
     ],
-    boss: { name: 'O Fantasma', hp: 900, w: 110, h: 160, speed: 54, attacks: ['blink', 'orbs', 'rain', 'summon'], palette: '#8aa6b8', eyes: '#d8f6ff', floating: true },
+    boss: { name: 'O Fantasma', hp: 900, w: 110, h: 160, speed: 54, fast: true, attacks: ['blink', 'orbs', 'rain', 'summon'], palette: '#8aa6b8', eyes: '#d8f6ff', floating: true },
     arena: { start: 6420, wall: 6390 }
   },
 
@@ -1113,13 +1163,14 @@ const LEVELS = [
     id: 'ouro',
     name: 'Caverna da Mãe do Ouro',
     theme: 'gold',
-    themeZones: [{ x: 0, theme: 'forest' }, { x: 2200, theme: 'gold' }],
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 3100, theme: 'gold' }],
     width: 7400,
     intro: 'l9i', outro: 'final', rescue: null,
-    objective: 'Saia da floresta, cruze a caverna dourada em duas etapas e derrote a Mãe do Ouro.',
+    objective: 'Na superfície, ache o túnel descendente. Na caverna, cuidado com os besouros de ouro e derrote a Mãe do Ouro.',
     legend: 'Entidade do folclore que se manifesta como uma intensa bola de fogo voando sobre a floresta em direção a riachos e cavernas onde esconde suas riquezas. Ela protege o ouro guardado nas pedras e amaldiçoa ou persegue qualquer pessoa gananciosa que tente tocar em seu tesouro.',
-    stage2: { x: 3600 },
-    stage2Sub: 'O ouro pulsa. Cuidado com as armadilhas, os besouros e o sacerdote.',
+    stages: [
+      { x: 3100, title: 'ETAPA 2', sub: 'O túnel desce para a caverna dourada. Os besouros de ouro atacam.', theme: 'gold' }
+    ],
     platforms: [
       G(0, 700), G(840, 520), G(1500, 520), G(2160, 520), G(2820, 520),
       G(3480, 540), G(4160, 520), G(4820, 540), G(5500, 1900),
@@ -1130,6 +1181,8 @@ const LEVELS = [
       ...RUN(2200, 260, 3, 185, 120),
       ...RUN(2760, 310, 3, 185, 120),
       ...RUN(3320, 260, 2, 185, 120),
+      /* túnel descendente para a caverna (etapa 2) */
+      P(2860, 420, 150), P(3010, 438, 130), P(3140, 452, 140),
       B(3480, 400, 220), B(3780, 350, 200), B(4080, 400, 220),
       B(4380, 340, 220), B(4680, 390, 220), B(4980, 340, 220),
       B(5280, 400, 220), B(5580, 350, 220), B(5880, 400, 240),
@@ -1153,9 +1206,9 @@ const LEVELS = [
       E('spitter', 520, 260, 55), E('spitter', 1740, 240, 55),
       E('spitter', 2400, 240, 55), E('spitter', 3060, 240, 55),
       E('spitter', 4400, 340, 55), E('spitter', 5300, 400, 55),
-      E('beetle', 2350, GROUND), E('beetle', 2950, GROUND), E('beetle', 3520, GROUND),
-      E('beetle', 4200, GROUND), E('beetle', 4800, GROUND), E('beetle', 5450, GROUND),
-      E('beetle', 6100, GROUND),
+      E('beetle', 3220, GROUND), E('beetle', 3500, GROUND), E('beetle', 3900, GROUND),
+      E('beetle', 4300, GROUND), E('beetle', 4800, GROUND), E('beetle', 5480, GROUND),
+      E('beetle', 6120, GROUND),
       E('priest', 6180, GROUND, 0)
     ],
     stars: [S(1145, 215), S(2285, 215), S(5475, 155)],
@@ -1180,6 +1233,26 @@ const LEVELS = [
     arena: { start: 6520, wall: 6490 }
   }
 ];
+
+/* Armas secretas: uma em cada fase, escondida nos caminhos altos.
+   Alternam entre AK-47 (rajada rápida) e 12 Doze (quatro balas por tiro). */
+const SECRET_WEAPONS = {
+  floresta:   { type: 'weapon_ak',   x: 5195, y: 245 },
+  covil:      { type: 'weapon_doze', x: 5155, y: 245 },
+  casarao:    { type: 'weapon_ak',   x: 5035, y: 275 },
+  bruxa:      { type: 'weapon_doze', x: 5015, y: 185 },
+  bode:       { type: 'weapon_ak',   x: 5045, y: 245 },
+  hospital:   { type: 'weapon_doze', x: 4895, y: 195 },
+  inferno:    { type: 'weapon_ak',   x: 5095, y: 245 },
+  espantalho: { type: 'weapon_doze', x: 4935, y: 195 },
+  ouro:       { type: 'weapon_ak',   x: 5475, y: 195 }
+};
+for (const def of LEVELS) {
+  const sw = SECRET_WEAPONS[def.id];
+  if (!sw) continue;
+  def.pickups = def.pickups || [];
+  if (!def.pickups.some(p => p.type === sw.type)) def.pickups.push(Object.assign({}, sw));
+}
 
 const CHAPTER_UNLOCKS = ['renato','william','tiagao','miguel','leo','emanuel','roma','renan','renan'];
 
@@ -1275,7 +1348,7 @@ const Input = {
     { id: 'fire', x: 918, y: 386, r: 35, code: 'KeyJ', label: 'TIRO' },
     { id: 'knife', x: 748, y: 500, r: 28, code: 'KeyK', label: 'FACA' },
     { id: 'grenade', x: 800, y: 394, r: 28, code: 'KeyG', label: 'GRN' },
-    { id: 'swap', x: 900, y: 300, r: 25, code: 'KeyQ', label: 'Q' },
+    { id: 'helper', x: 900, y: 300, r: 25, code: 'KeyQ', label: 'Q' },
     { id: 'pause', x: 922, y: 126, r: 22, code: 'Escape', label: 'II' }
   ],
   init() {
@@ -1418,7 +1491,8 @@ let saveData = loadSave();
 function loadSave() {
   const base = {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
-    coins: 0, skin: 'classico', skins: ['classico'], lowFx: null
+    coins: 0, skin: 'classico', skins: ['classico'], lowFx: null,
+    helpers: {}, openingSeen: false
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -1442,6 +1516,14 @@ function loadSave() {
   let skin = validSkins.indexOf(raw.skin) !== -1 ? raw.skin : 'classico';
   if (skins.indexOf(skin) === -1) skin = 'classico';
 
+  /* ajudante escolhido por fase (saves antigos simplesmente nao tem) */
+  const helpers = {};
+  if (raw.helpers && typeof raw.helpers === 'object') {
+    for (const key of Object.keys(raw.helpers)) {
+      if (typeof raw.helpers[key] === 'string') helpers[key] = raw.helpers[key];
+    }
+  }
+
   return {
     chapter: clamp(Number.isFinite(ch) ? ch : 0, 0, LEVELS.length),
     stars,
@@ -1451,7 +1533,9 @@ function loadSave() {
     coins: clamp(Number.isFinite(coins) ? coins : 0, 0, 9999999),
     skin,
     skins,
-    lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null
+    lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null,
+    helpers,
+    openingSeen: !!raw.openingSeen
   };
 }
 function persist() {
@@ -1500,9 +1584,8 @@ function computeUnlocked() {
   const reached = Math.max(0, Math.min(saveData.chapter, CHAPTER_UNLOCKS.length - 1));
   for (let i = 0; i <= reached; i++) {
     const id = CHAPTER_UNLOCKS[i];
-    if (id && list.indexOf(id) === -1) list.push(id);
+    if (id && id !== 'trex' && list.indexOf(id) === -1) list.push(id);
   }
-  if (totalStars() >= 15 && list.indexOf('trex') === -1) list.push('trex');
   return list;
 }
 
@@ -3219,6 +3302,25 @@ function texTopDetails(x, y, w, theme) {
 
 const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
+/* ---------------- armas secretas ---------------- */
+const WEAPONS = {
+  pistol: { name: 'Pistola .38', short: 'PISTOLA', pellets: null, fireRate: null, dmg: null, bulletSpeed: null, life: 1.5, spread: 0.09 },
+  ak:     { name: 'AK-47', short: 'AK-47', pellets: 1, fireRate: 0.075, dmg: 20, bulletSpeed: 1580, life: 1.1, spread: 0.045 },
+  doze:   { name: '12 Doze', short: '12', pellets: 4, fireRate: 0.42, dmg: 13, bulletSpeed: 1080, life: 0.55, spread: 0.055 }
+};
+function weaponOf(p) { return (p && WEAPONS[p.weapon]) || WEAPONS.pistol; }
+function shootStats(p) {
+  const w = weaponOf(p), s = p.stats;
+  return {
+    pellets: w.pellets == null ? s.pellets : w.pellets,
+    fireRate: w.fireRate == null ? s.fireRate : w.fireRate,
+    dmg: w.dmg == null ? s.dmg : w.dmg,
+    bulletSpeed: w.bulletSpeed == null ? s.bulletSpeed : w.bulletSpeed,
+    life: w.life || 1.5,
+    spread: w.spread == null ? 0.09 : w.spread
+  };
+}
+
 /* ---------------- jogador ---------------- */
 class Player {
   constructor(x, y, charId) {
@@ -3238,6 +3340,9 @@ class Player {
     this.coyote = 0; this.jumpBuffer = 0; this.doubleUsed = false;
     this.fireCd = 0; this.knifeCd = 0; this.grenadeCd = 0;
     this.invuln = 0; this.legPhase = 0;
+    this.weapon = 'pistol';
+    this.extraLives = 0;
+    this.shieldT = 0;
     this.knifeT = 0; this.knifeDir = 1;
     this.aim = 0;
     this.stompT = 0;
@@ -3269,6 +3374,171 @@ function switchCharacter(p, id) {
   AudioSys.switchChar();
 }
 
+/* ---------------- ajudantes ---------------- */
+function helperReady() {
+  return !!(Game.helper && (Game.helperCd || 0) <= 0 && Game.player && !Game.player.dead);
+}
+
+function nearestHelperTarget(x, y, maxD) {
+  let best = null, bd = (maxD || 700) * (maxD || 700);
+  for (const e of Game.enemies) {
+    if (e.dead) continue;
+    const b = enemyBox(e);
+    const d = (e.x - x) * (e.x - x) + (b.y + b.h / 2 - y) * (b.y + b.h / 2 - y);
+    if (d < bd) { bd = d; best = { x: e.x, y: b.y + b.h / 2, e }; }
+  }
+  const boss = Game.boss;
+  if (boss && !boss.dead) {
+    const by = bossVisualY(boss) - boss.h / 2;
+    const d = (boss.x - x) * (boss.x - x) + (by - y) * (by - y);
+    if (d < bd) { bd = d; best = { x: boss.x, y: by, boss }; }
+  }
+  return best;
+}
+
+function useHelperPower() {
+  const p = Game.player;
+  if (!p || p.dead) return false;
+  if (!Game.helper) {
+    if (p.emptyHintT <= 0) {
+      p.emptyHintT = 2.4;
+      addText(p.x + p.w / 2, p.y - 8, 'ESCOLHA UM AJUDANTE ANTES DA FASE', '#ff9a6a');
+    }
+    AudioSys.empty();
+    return false;
+  }
+  if ((Game.helperCd || 0) > 0) {
+    if (p.emptyHintT <= 0) {
+      p.emptyHintT = 1.0;
+      addText(p.x + p.w / 2, p.y - 8, 'RECARREGANDO ' + Math.ceil(Game.helperCd) + 's', '#ff9a6a');
+    }
+    AudioSys.empty();
+    return false;
+  }
+  Game.helperCd = 60;
+  const id = Game.helper;
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  const info = helperInfo(id);
+  Game.banner = { title: info.power.toUpperCase(), sub: info.name + ' entrou em ação', t: 1.8 };
+
+  if (id === 'william') {
+    /* chuva de balas: varre os inimigos comuns e fere o chefe */
+    let killed = 0;
+    for (const e of Game.enemies) {
+      if (e.dead) continue;
+      if (Math.abs(e.x - cx) < 720) { damageEnemy(e, 9999, sign(e.x - cx) || 1); killed++; }
+    }
+    for (let i = 0; i < 26; i++) {
+      const sx = clamp(cx + rnd(-420, 420), 30, Game.levelDef.width - 30);
+      spawnBullet(sx, cy - 230, Math.PI / 2 + rnd(-0.05, 0.05), 980, 26, true, {
+        kind: 'bullet', r: 3, color: '#ffe9a8', life: 1.3
+      });
+    }
+    if (Game.boss && !Game.boss.dead) damageBoss(170);
+    spawnBurst(cx, cy - 40, 30, '#ffe08a', { max: 340, lifeMax: 0.7 });
+    AudioSys.burst();
+  } else if (id === 'tiagao') {
+    p.weapon = Math.random() < 0.5 ? 'ak' : 'doze';
+    p.ammo = Math.min(p.stats.ammo, Math.max(p.ammo, 12) + 8);
+    addText(cx, p.y - 14, WEAPONS[p.weapon].name.toUpperCase() + '!', '#ffe07a');
+    spawnBurst(cx, cy - 20, 18, '#ffe07a', { max: 240 });
+    AudioSys.unlock();
+  } else if (id === 'miguel') {
+    p.ammo = p.stats.ammo;
+    p.grenades += 3;
+    addText(cx, p.y - 14, 'MUNICAO CHEIA +3 GRANADAS', '#b7e08a');
+    AudioSys.pickup();
+  } else if (id === 'leo') {
+    p.shieldT = 8;
+    p.ammo = Math.min(p.stats.ammo, p.ammo + 12);
+    addText(cx, p.y - 14, 'ESCUDO 8s', '#9fd7ff');
+    spawnBurst(cx, cy, 24, '#9fd7ff', { max: 260, lifeMax: 0.7 });
+    AudioSys.unlock();
+  } else if (id === 'emanuel') {
+    p.extraLives = (p.extraLives || 0) + 1;
+    if (p.hp < p.stats.hp * 0.5) {
+      p.hp = Math.min(p.stats.hp, p.hp + Math.round(p.stats.hp * 0.4));
+      addText(cx, p.y - 14, 'VIDA EXTRA + CURA', '#b7e88a');
+    } else {
+      addText(cx, p.y - 14, 'VIDA EXTRA GARANTIDA', '#b7e88a');
+    }
+    spawnBurst(cx, cy, 22, '#b08ae8', { max: 260 });
+    AudioSys.unlock();
+  } else if (id === 'roma') {
+    Game.drone = { x: cx + p.facing * 40, y: cy - 34, t: 14, fireCd: 0, ph: 0 };
+    addText(cx, p.y - 14, 'DRONE ONLINE', '#9fd7ff');
+    AudioSys.cast();
+  } else if (id === 'renan') {
+    p.grenades += 10;
+    addText(cx, p.y - 14, '+10 GRANADAS', '#b7e08a');
+    AudioSys.pickup();
+  }
+  return true;
+}
+
+function updateHelper(dt) {
+  Game.helperCd = Math.max(0, (Game.helperCd || 0) - dt);
+  const d = Game.drone;
+  if (!d) return;
+  const p = Game.player;
+  d.t -= dt;
+  d.ph = (d.ph || 0) + dt;
+  if (d.t <= 0 || !p || p.dead) { Game.drone = null; return; }
+  const tx = p.x + p.w / 2 + p.facing * 44;
+  const ty = p.y - 30 + Math.sin(d.ph * 3) * 5;
+  d.x = lerp(d.x, tx, Math.min(1, dt * 8));
+  d.y = lerp(d.y, ty, Math.min(1, dt * 8));
+  d.fireCd -= dt;
+  if (d.fireCd <= 0) {
+    const target = nearestHelperTarget(d.x, d.y, 620);
+    if (target) {
+      d.fireCd = 0.34;
+      const ang = Math.atan2(target.y - d.y, target.x - d.x);
+      spawnBullet(d.x, d.y, ang, 780, 18, true, { kind: 'bullet', r: 3, color: '#9fd7ff', life: 1.2 });
+      spawnBurst(d.x, d.y, 4, '#9fd7ff', { max: 90, lifeMax: 0.25 });
+      AudioSys.shoot(false);
+    }
+  }
+}
+
+function drawHelperWorld() {
+  /* escudo do Guga */
+  const p = Game.player;
+  if (p && !p.dead && (p.shieldT || 0) > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.12 * Math.sin(Game.time * 8);
+    ctx.strokeStyle = '#9fd7ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 34, 0, 7);
+    ctx.stroke();
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = '#9fd7ff';
+    ctx.beginPath();
+    ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 34, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+  /* drone do Moonskull */
+  const d = Game.drone;
+  if (!d) return;
+  ctx.save();
+  ctx.translate(d.x, d.y + Math.sin(d.ph * 3) * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, 14, 12, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b3a4a';
+  roundRect(-11, -5, 22, 10, 3); ctx.fill();
+  ctx.fillStyle = '#9fd7ff';
+  ctx.fillRect(-5, -2, 4, 3);
+  ctx.fillStyle = '#1a2530';
+  ctx.fillRect(-16, -7, 6, 3);
+  ctx.fillRect(10, -7, 6, 3);
+  ctx.strokeStyle = 'rgba(159,215,255,0.7)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, 14 + Math.sin(Game.time * 6) * 1.5, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+
 /* mira automática no toque: escolhe o alvo mais próximo, com leve prioridade
    para quem está na frente do personagem */
 function touchAimAngle(p, cx, cy) {
@@ -3298,6 +3568,7 @@ function updatePlayer(dt) {
   const s = p.stats;
 
   p.invuln = Math.max(0, p.invuln - dt);
+  p.shieldT = Math.max(0, (p.shieldT || 0) - dt);
   p.stompT = Math.max(0, (p.stompT || 0) - dt);
   p.fireCd = Math.max(0, p.fireCd - dt);
   p.knifeCd = Math.max(0, p.knifeCd - dt);
@@ -3399,18 +3670,8 @@ function updatePlayer(dt) {
     AudioSys.throwGrenade();
   }
 
-  /* troca de personagem: sempre acha o proximo personagem DIFERENTE.
-     (antes, ids repetidos na lista de desbloqueio travavam a troca) */
-  if (Input.hit('KeyQ') && Game.unlocked.length > 1) {
-    const list = Game.unlocked;
-    const i = list.indexOf(p.charId);
-    let next = null;
-    for (let k = 1; k <= list.length; k++) {
-      const cand = list[((i + k) % list.length + list.length) % list.length];
-      if (cand !== p.charId && CHARACTERS[cand]) { next = cand; break; }
-    }
-    if (next) switchCharacter(p, next);
-  }
+  /* ajudante: poder especial com recarga de 1 minuto */
+  if (Input.hit('KeyQ')) useHelperPower();
 
   /* queda em abismo */
   if (p.y > H + 20) {
@@ -3507,23 +3768,27 @@ function playerShoot(p) {
     p.fireCd = 0.35;
     if (p.emptyHintT <= 0) {
       p.emptyHintT = 2.6;
-      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNICAO - FACA (K) / Q', '#ff9a6a');
+      addText(p.x + p.w / 2, p.y - 6, 'SEM MUNICAO - FACA (K) / AJUDANTE (Q)', '#ff9a6a');
     }
     return;
   }
   const cx = p.x + p.w / 2, cy = p.y + p.h * 0.42;
   const ang = p.aim;
-  const pellets = s.pellets || 1;
+  const W2 = shootStats(p);
+  const pellets = W2.pellets || 1;
   for (let i = 0; i < pellets; i++) {
-    const a = ang + (pellets > 1 ? (i - (pellets - 1) / 2) * 0.09 : 0);
-    spawnBullet(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24, a, s.bulletSpeed, s.dmg, true);
+    const a = ang + (pellets > 1 ? (i - (pellets - 1) / 2) * W2.spread : 0);
+    spawnBullet(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24, a, W2.bulletSpeed, W2.dmg, true, {
+      life: W2.life,
+      color: p.weapon === 'ak' ? '#fff0b0' : p.weapon === 'doze' ? '#ffd27a' : '#ffe9a8'
+    });
   }
   p.ammo--;
-  p.fireCd = s.fireRate;
+  p.fireCd = W2.fireRate;
   p.facing = Math.cos(ang) >= 0 ? 1 : -1;
-  Game.shake = Math.max(Game.shake, 2.2);
+  Game.shake = Math.max(Game.shake, p.weapon === 'doze' ? 4.6 : p.weapon === 'ak' ? 2.6 : 2.2);
   spawnMuzzle(cx + Math.cos(ang) * 28, cy + Math.sin(ang) * 28, ang);
-  AudioSys.shoot(pellets > 1);
+  AudioSys.shoot(pellets > 1 || p.weapon === 'doze');
 }
 
 function hurtPlayer(amount, fromX) {
@@ -3531,16 +3796,36 @@ function hurtPlayer(amount, fromX) {
   if (!p || p.dead || p.invuln > 0) return;
   /* chefe derrotado: janela de vitória é segura, nada mais machuca o jogador */
   if (Game.boss && Game.boss.dead) return;
-  p.hp = Math.max(0, p.hp - amount);
+  let dmg = amount;
+  if ((p.shieldT || 0) > 0) {
+    dmg = Math.max(1, Math.round(amount * 0.25));
+    p.shieldT = Math.max(0, p.shieldT - 1.4);
+    spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 8, '#9fd7ff', { max: 160, lifeMax: 0.4 });
+  }
+  p.hp = Math.max(0, p.hp - dmg);
   p.invuln = 1.0;
   Game.hitStop = Math.max(Game.hitStop || 0, 0.045);
   Game.shake = Math.max(Game.shake, 9);
   Game.flash = 0.35; Game.flashColor = '#7a1414';
   spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 10, '#b02a2a');
-  addText(p.x + p.w / 2, p.y - 6, '-' + amount, '#ff6b5a');
+  addText(p.x + p.w / 2, p.y - 6, '-' + dmg, '#ff6b5a');
   AudioSys.hurt();
   if (fromX != null) p.vx = sign(p.x + p.w / 2 - fromX) * 240;
-  if (p.hp <= 0) { p.dead = true; playerDie(); }
+  if (p.hp <= 0) {
+    /* Emanuel garante uma segunda chance (vida extra) */
+    if ((p.extraLives || 0) > 0) {
+      p.extraLives--;
+      p.hp = Math.max(1, Math.round(p.stats.hp * 0.4));
+      p.invuln = 2.2;
+      Game.flash = 0.5; Game.flashColor = '#cfe8ff';
+      Game.shake = Math.max(Game.shake, 12);
+      spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 30, '#b08ae8', { max: 340, lifeMax: 1.0 });
+      addText(p.x + p.w / 2, p.y - 24, 'VIDA EXTRA!', '#b7e88a');
+      AudioSys.unlock();
+      return;
+    }
+    p.dead = true; playerDie();
+  }
 }
 
 /* ---------------- inimigos ---------------- */
@@ -3573,6 +3858,12 @@ function makeEnemy(kind, x, feet, idx) {
   if (kind === 'beetle') {
     return Object.assign(base, {
       w: 26, h: 17, hp: 20 * mult, speed: 74 + idx * 4, dmg: 8, gold: true, dir: -1 
+    });
+  }
+  if (kind === 'patient') {
+    return Object.assign(base, {
+      w: 34, h: 48, hp: 88 * mult, speed: 44 + idx * 3, dmg: 14, patient: true,
+      dir: Math.random() < 0.5 ? -1 : 1, minX: x - 150, maxX: x + 150
     });
   }
   if (kind === 'minion') {
@@ -3630,7 +3921,7 @@ function updateEnemies(dt) {
       }
     }
 
-    if (e.kind === 'walker') {
+    if (e.kind === 'walker' || e.kind === 'patient') {
       const dx = px - e.x;
       if (Math.abs(dx) < 470 && Math.abs(py - (e.y - 20)) < 170 && !p.dead) e.dir = sign(dx) || e.dir;
       e.x += e.dir * e.speed * dt;
@@ -3978,6 +4269,13 @@ function updatePickups(dt) {
       } else if (it.type === 'hp') {
         p.hp = Math.min(s.hp, p.hp + 24);
         addText(it.x, it.y - 14, '+24 VIDA', '#8fe08a');
+      } else if (it.type === 'weapon_ak' || it.type === 'weapon_doze') {
+        const wid = it.type === 'weapon_ak' ? 'ak' : 'doze';
+        p.weapon = wid;
+        p.ammo = Math.max(p.ammo, Math.min(s.ammo, 20));
+        addText(it.x, it.y - 14, WEAPONS[wid].name.toUpperCase() + ' EQUIPADA', '#ffe07a');
+        Game.banner = { title: WEAPONS[wid].name.toUpperCase(), sub: 'Arma secreta encontrada', t: 2.4 };
+        AudioSys.unlock();
       } else if (it.type === 'coin') {
         const value = addCoins(it.amount || 1);
         addText(it.x, it.y - 14, '+' + value + ' MOEDA' + (value > 1 ? 'S' : ''), '#ffe07a');
@@ -3987,8 +4285,7 @@ function updatePickups(dt) {
         addText(it.x, it.y - 14, '+1 GRANADA', '#b7e08a');
       }
       if (it.type !== 'coin') AudioSys.pickup();
-      spawnBurst(it.x, y, 8, it.type === 'coin' ? '#ffe07a' : '#ffe9a8', { max: 120, lifeMax: 0.4 });
-    }
+      spawnBurst(it.x, y, 8, it.type === 'coin' ? '#ffe07a' : '#ffe9a8', { max: 120, lifeMax: 0.4 });    }
   }
   Game.pickups = Game.pickups.filter(it => !it.taken);
 }
@@ -4092,7 +4389,8 @@ function drawPlayer(p) {
     ctx.restore();
   }
 
-  if (p.charId === 'trex') drawTRex(p, s);
+  const skinNow = currentSkin();
+  if (p.charId === 'trex' || (skinNow && skinNow.figure === 'trex')) drawTRex(p, s);
   else drawHuman(p, s);
 
   /* arma / mira */
@@ -4104,12 +4402,31 @@ function drawPlayer(p) {
     // mantém a arma "para cima" quando mirando à esquerda
     ctx.scale(1, -1);
   }
-  ctx.fillStyle = '#2a2a2a';
-  ctx.fillRect(6, -2.5, 17, 5);
-  ctx.fillStyle = '#454545';
-  ctx.fillRect(21, -1.5, 6, 3);
+  if (p.weapon === 'ak') {
+    ctx.fillStyle = '#1d1a15';
+    ctx.fillRect(4, -2.6, 30, 5.2);
+    ctx.fillStyle = '#4a3a24';
+    ctx.fillRect(-2, -2.2, 9, 4.4);
+    ctx.fillStyle = '#5a4630';
+    ctx.fillRect(13, 2, 5, 8);
+    ctx.fillStyle = '#ffcf5a';
+    ctx.fillRect(31, -1.2, 7, 2.4);
+  } else if (p.weapon === 'doze') {
+    ctx.fillStyle = '#2a2018';
+    ctx.fillRect(4, -4.2, 23, 3.2);
+    ctx.fillRect(4, 1, 23, 3.2);
+    ctx.fillStyle = '#5a3a24';
+    ctx.fillRect(-2, -3.6, 9, 7.2);
+    ctx.fillStyle = '#ff9a4a';
+    ctx.fillRect(26, -4.2, 3, 3.2);
+    ctx.fillRect(26, 1, 3, 3.2);
+  } else {
+    ctx.fillStyle = '#2a2a2a';
+    ctx.fillRect(6, -2.5, 17, 5);
+    ctx.fillStyle = '#454545';
+    ctx.fillRect(21, -1.5, 6, 3);
+  }
   ctx.restore();
-
   /* golpe de faca */
   if (p.knifeT > 0) {
     const t = 1 - p.knifeT / 0.2;
@@ -4480,6 +4797,7 @@ function drawEnemy(e) {
   }
 
   if (e.kind === 'walker') drawWalker(e, cx, base, flash);
+  else if (e.kind === 'patient') drawPatient(e, cx, base, flash);
   else if (e.kind === 'flyer') drawFlyer(e, cx, e.y, flash);
   else if (e.kind === 'spitter') drawSpitter(e, cx, base, flash);
   else if (e.kind === 'priest') drawPriest(e, cx, base, flash);
@@ -4487,8 +4805,60 @@ function drawEnemy(e) {
   else if (e.kind === 'minion') drawMinion(e, cx, base, flash);
 }
 
-function drawWalker(e, x, base, flash) {
-  const c = flash ? '#ffffff' : '#241a14';
+function drawPatient(e, x, base, flash) {
+  const gown = flash ? '#ffffff' : '#b9c4bc';
+  const gownDk = flash ? '#ffffff' : '#8f9c94';
+  const skin = flash ? '#ffffff' : '#9fae8e';
+  const blood = flash ? '#ffffff' : '#7a1a18';
+  const bob = Math.sin(e.t * 5.2) * 1.4;
+  const swing = Math.sin(e.t * 7) * 5;
+  ctx.save();
+  ctx.translate(x, base);
+  ctx.scale(e.dir || 1, 1);
+  ctx.translate(0, bob);
+  /* pernas mancas */
+  ctx.strokeStyle = skin;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-4, -18); ctx.lineTo(-5 + swing * 0.4, -1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -18); ctx.lineTo(5 - swing * 0.3, -1); ctx.stroke();
+  /* avental de hospital */
+  ctx.fillStyle = gown;
+  ctx.beginPath();
+  ctx.moveTo(-11, -46);
+  ctx.lineTo(11, -46);
+  ctx.lineTo(14, -16);
+  ctx.lineTo(-14, -16);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = gownDk;
+  ctx.fillRect(-14, -27, 28, 3);
+  ctx.fillStyle = blood;
+  ctx.beginPath(); ctx.arc(4, -36, 4, 0, 7); ctx.fill();
+  ctx.fillRect(-8, -24, 3, 9);
+  /* bracos caidos */
+  ctx.strokeStyle = skin;
+  ctx.lineWidth = 4.4;
+  ctx.beginPath(); ctx.moveTo(-10, -42); ctx.lineTo(-15, -22 + swing); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(15, -22 - swing); ctx.stroke();
+  /* cabeca enfaixada */
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(0, -52, 8.5, 0, 7); ctx.fill();
+  ctx.fillStyle = flash ? '#ffffff' : '#d8d4c8';
+  ctx.fillRect(-9, -60, 18, 5);
+  ctx.fillRect(-9, -54, 18, 3);
+  ctx.fillStyle = '#1a1410';
+  ctx.fillRect(-6, -53, 3, 3);
+  ctx.fillRect(3, -53, 3, 3);
+  ctx.fillStyle = '#2a1210';
+  ctx.fillRect(-4, -47, 8, 3);
+  /* olhos esverdeados */
+  ctx.fillStyle = 'rgba(150,220,120,0.7)';
+  ctx.fillRect(-6, -53, 3, 1);
+  ctx.fillRect(3, -53, 3, 1);
+  ctx.restore();
+}
+
+function drawWalker(e, x, base, flash) {  const c = flash ? '#ffffff' : '#241a14';
   const c2 = flash ? '#ffffff' : '#3a2a20';
   ctx.save();
   ctx.translate(x, base);
@@ -5040,7 +5410,8 @@ function drawPickups() {
     const y = it.base + Math.sin(it.bob * 2.2) * 5;
     ctx.save();
     ctx.translate(it.x, y);
-    const col = it.type === 'ammo' ? '#e8d9a0' : it.type === 'hp' ? '#e05a4a' : it.type === 'coin' ? '#ffd75a' : '#9fc85a';
+    const col = it.type === 'ammo' ? '#e8d9a0' : it.type === 'hp' ? '#e05a4a' : it.type === 'coin' ? '#ffd75a'
+      : it.type === 'weapon_ak' ? '#ffcf5a' : it.type === 'weapon_doze' ? '#ff9a4a' : '#9fc85a';
     ctx.globalAlpha = 0.35;
     const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
     g.addColorStop(0, col);
@@ -5071,6 +5442,29 @@ function drawPickups() {
       ctx.beginPath(); ctx.arc(0, 2, 4.4, 0, 7); ctx.stroke();
       ctx.fillStyle = 'rgba(90,60,8,0.6)';
       ctx.beginPath(); ctx.arc(0, 2, 1.6, 0, 7); ctx.fill();
+    } else if (it.type === 'weapon_ak' || it.type === 'weapon_doze') {
+      const ak = it.type === 'weapon_ak';
+      ctx.save();
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#2a241c';
+      if (ak) {
+        ctx.fillRect(-14, -2, 26, 4);
+        ctx.fillStyle = '#4a3a24';
+        ctx.fillRect(-15, -3, 9, 6);
+        ctx.fillStyle = col;
+        ctx.fillRect(-4, -5, 10, 3);
+        ctx.fillStyle = '#5a4630';
+        ctx.fillRect(2, 2, 4, 7);
+        ctx.fillRect(-2, 2, 3, 6);
+      } else {
+        ctx.fillRect(-14, -4, 26, 3);
+        ctx.fillRect(-14, 1, 26, 3);
+        ctx.fillStyle = '#5a3a24';
+        ctx.fillRect(-15, -4, 10, 8);
+        ctx.fillStyle = col;
+        ctx.fillRect(8, -4, 4, 8);
+      }
+      ctx.restore();
     } else {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(0, 2, 8, 0, 7); ctx.fill();
@@ -5227,6 +5621,7 @@ function spawnBoss() {
     t: 0, intro: 1.8, hitFlash: 0,
     action: null, actionTimer: 1.5, lastAttack: null,
     dir: rev ? 1 : -1, enraged: false, dead: false, deadT: 0,
+    fast: !!cfg.fast,
     dy: 0, dvy: 0, bob: 0, alpha: 1,
     ghostly: def.id === 'hospital',
     ghostVisible: true, ghostT: 2.2, diving: false
@@ -5245,6 +5640,15 @@ function spawnBoss() {
   const side = rev ? -1 : 1;
   Game.pickups.push({ x: def.arena.start + 70 * side, y: GROUND - 34, base: GROUND - 34, type: 'ammo', bob: 0, taken: false });
   Game.pickups.push({ x: def.arena.start + 140 * side, y: GROUND - 34, base: GROUND - 34, type: 'hp', bob: 2, taken: false });
+
+  /* Duas plataformas na arena: uma em cada ponta, para o jogador lutar por cima.
+     Ficam a 150 px do chão: dentro do alcance do pulo de Pedricoph (160 px). */
+  const platY = GROUND - 150;
+  const pw = 156;
+  const leftX = rev ? 60 : def.arena.start + 46;
+  const rightX = rev ? Math.max(240, def.arena.start - 220) : def.width - 236;
+  Game.platforms.push({ x: leftX, y: platY, w: pw, h: 16, type: 'oneway', move: null, baseY: platY, prevY: platY, phase: 0 });
+  Game.platforms.push({ x: rightX, y: platY, w: pw, h: 16, type: 'oneway', move: null, baseY: platY, prevY: platY, phase: 0 });
 }
 
 /* posição visual do chefe (o corpo flutuante da Bruxa fica acima do pé lógico) */
@@ -5320,7 +5724,7 @@ function updateBoss(dt) {
     if (b.action && b.action.t > b.action.dur) {
       b.diving = false;
       b.action = null;
-      b.actionTimer = b.enraged ? 0.9 : 1.25;
+      b.actionTimer = (b.enraged ? 0.9 : 1.25) * (b.fast ? 0.66 : 1);
     }
   } else {
     b.actionTimer -= dt;
@@ -5345,7 +5749,7 @@ function pickBossAction(b) {
     spikes: 1.7, dash: 1.6, summon: 1.3, ring: 1.5, orbs: 1.7,
     blink: 1.7, rain: 2.5, pillars: 1.9, wave: 1.7, leap: 2.1,
     claw: 1.1, lunge: 1.2, slam: 1.4, charge: 1.35, pounce: 1.9,
-    shoot: 1.8, dive: 2.5, crows: 1.7
+    shoot: 1.8, dive: 2.5, crows: 1.7, whip: 1.35, doze: 1.6
   };
   b.action = { name, t: 0, dur: durs[name] || 1.6, fired: false, fired2: false, spawnT: 0, landed: false, jumping: false };
 }
@@ -5576,6 +5980,41 @@ function runBossAction(b, dt) {
       /* depois dos tiros ele recarrega: janela ideal para contra-atacar */
       break;
 
+    case 'whip':
+      if (!a.fired && a.t > 0.42) {
+        a.fired = true;
+        b.dir = sign(px - b.x) || b.dir;
+        const reach = b.w * 1.15;
+        const box = { x: b.dir > 0 ? b.x - 10 : b.x - reach + 10, y: b.y - b.h + 8, w: reach, h: b.h - 10 };
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(17, b.x);
+        spawnBurst(b.x + b.dir * b.w * 0.7, b.y - b.h * 0.55, 7, '#b89a68', { max: 140, lifeMax: 0.3, grav: 800 });
+        AudioSys.knife();
+        Game.shake = Math.max(Game.shake, 4);
+      }
+      break;
+
+    case 'doze':
+      if (!a.fired && a.t > 0.5) {
+        a.fired = true;
+        b.dir = sign(px - b.x) || b.dir;
+        for (let i = -2; i <= 2; i++) {
+          const sx = b.x + b.dir * b.w * 0.35;
+          const sy = bossVisualY(b) - b.h * 0.56;
+          const ang = Math.atan2((p.y + p.h * 0.5) - sy, px - sx) + i * 0.13;
+          spawnBullet(sx, sy, ang, 980, 12, false, {
+            kind: 'bullet', r: 3, color: '#ffcf7a', life: 0.5
+          });
+        }
+        /* a coronha e o cano curto tambem machucam de perto */
+        if (!playerAboveBoss(p, b) && Math.abs(px - b.x) < 128 && Math.abs(py - (b.y - b.h * 0.5)) < b.h * 0.7) {
+          hurtPlayer(20, b.x);
+        }
+        spawnBurst(b.x + b.dir * b.w * 0.45, bossVisualY(b) - b.h * 0.56, 12, '#ffe6a2', { max: 220, lifeMax: 0.3 });
+        AudioSys.shoot(true);
+        Game.shake = Math.max(Game.shake, 7);
+      }
+      break;
+
     case 'dive':
       if (!a.fired && a.t > 0.5) {
         a.fired = true;
@@ -5691,6 +6130,11 @@ function drawBoss() {
     ctx.fill();
   }
 
+  ctx.save();
+  const flip = b.dir || -1;
+  ctx.translate(b.x, 0);
+  ctx.scale(flip, 1);
+  ctx.translate(-b.x, 0);
   if (theme === 'forest') drawBossCorpo(b, y, flash);
   else if (theme === 'cave') drawBossCriatura(b, y, flash);
   else if (theme === 'mansion') drawBossCoronel(b, y, flash);
@@ -5699,6 +6143,7 @@ function drawBoss() {
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);
   else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
   else drawBossOuro(b, y, flash);
+  ctx.restore();
 
   if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
@@ -6520,7 +6965,7 @@ function drawBossCoronel(b, y, flash) {
 
   ctx.save();
   ctx.translate(b.x, y);
-  ctx.scale(dir, 1);
+  /* direção agora é aplicada no drawBoss (todos os chefes viram) */
 
   /* pernas */
   ctx.fillStyle = pantsDk;
@@ -6607,6 +7052,38 @@ function drawBossCoronel(b, y, flash) {
   /* dedos */
   ctx.fillStyle = hand;
   for (let i = 0; i < 3; i++) ctx.fillRect(85 + tx, armY + 3 + i * 3, 6, 2);
+
+  /* doze (espingarda de cano curto) na mao da frente */
+  const whipA = b.action && b.action.name === 'whip' ? Math.min(1, b.action.t / 0.5) : 0;
+  ctx.fillStyle = '#2a1d14';
+  ctx.fillRect(70 + tx, armY + 3, 32, 6);
+  ctx.fillStyle = '#5a3a22';
+  ctx.fillRect(66 + tx, armY + 2, 12, 8);
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(98 + tx, armY + 2, 5, 7);
+  ctx.fillStyle = '#1c120a';
+  ctx.fillRect(74 + tx, armY + 9, 8, 6);
+  if (b.action && b.action.name === 'doze' && b.action.t > 0.5 && b.action.t < 0.72) {
+    const g = ctx.createRadialGradient(105 + tx, armY + 5, 1, 105 + tx, armY + 5, 20);
+    g.addColorStop(0, '#fff8c8');
+    g.addColorStop(0.4, '#ffcf5a');
+    g.addColorStop(1, 'rgba(255,140,30,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(105 + tx, armY + 5, 20, 0, 7); ctx.fill();
+  }
+  /* chicote na mao de tras */
+  ctx.strokeStyle = '#6a4a2a';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(84 + tx, -111 + br);
+  ctx.quadraticCurveTo(112 + tx, -118 + br + whipA * 20, 138 + tx + whipA * 34, -96 + br - whipA * 52);
+  ctx.stroke();
+  ctx.strokeStyle = '#3a2618';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(80 + tx, -108 + br);
+  ctx.lineTo(88 + tx, -113 + br);
+  ctx.stroke();
 
   /* pescoco */
   ctx.fillStyle = skinSh;
@@ -7036,6 +7513,7 @@ function drawCampfire(x, y, t) {
 function drawHunterFigure(charId, x, y, scale, facing, t, skinId) {
   const s = charStats(charId, skinId);
   if (!s) return;
+  const sk = skinId === undefined ? currentSkin() : (findSkin(skinId) || SKINS[0]);
   const f = facing || 1;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.34)';
@@ -7050,7 +7528,7 @@ function drawHunterFigure(charId, x, y, scale, facing, t, skinId) {
     charId, vx: 0, vy: 0, onGround: true, legPhase: 0,
     facing: 1, aim: 0, knifeT: 0, knifeDir: 1
   };
-  if (charId === 'trex') drawTRex(dummy, s);
+  if (charId === 'trex' || (sk && sk.figure === 'trex')) drawTRex(dummy, s);
   else drawHuman(dummy, s);
   ctx.restore();
 }
@@ -7214,29 +7692,30 @@ function drawCampScene(t, withHunters) {
 
   const show = withHunters !== false;
   if (show) {
-    if (isRescued('william')) drawHunterFigure('william', 596, 470, 1.5, 1, t);
-    if (isRescued('miguel')) drawHunterFigure('miguel', 648, 440, 1.35, 1, t);
-    if (isRescued('leo')) drawHunterFigure('leo', 742, 414, 1.45, 1, t);
+    /* Todos os oito caçadores em volta da fogueira, em pares que se olham. */
+    drawHunterFigure('renato', 624, 420, 1.35, 1, t, 'classico');
+    drawHunterFigure('william', 756, 420, 1.35, -1, t, 'classico');
+    drawHunterFigure('tiagao', 588, 448, 1.45, 1, t, 'classico');
+    drawHunterFigure('miguel', 792, 448, 1.45, -1, t, 'classico');
+    drawHunterFigure('leo', 566, 476, 1.55, 1, t, 'classico');
+    drawHunterFigure('emanuel', 814, 476, 1.55, -1, t, 'classico');
   }
 
-  drawCampfire(690, 438, t);
+  drawCampfire(690, 490, t);
 
   if (show) {
-    if (isRescued('emanuel')) drawHunterFigure('emanuel', 800, 452, 1.4, -1, t);
-    if (isRescued('roma')) drawHunterFigure('roma', 850, 414, 1.5, -1, t);
-    if (isRescued('tiagao')) drawHunterFigure('tiagao', 894, 476, 1.75, -1, t);
-    if (isRescued('renan')) drawHunterFigure('renan', 932, 454, 1.5, -1, t);
-    drawHunterFigure('renato', 540, 474, 1.8, 1, t);
+    drawHunterFigure('roma', 600, 502, 1.6, 1, t, 'classico');
+    drawHunterFigure('renan', 780, 502, 1.6, -1, t, 'classico');
 
     /* luz quente da fogueira sobre os caçadores e o chão */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(690, 410, 10, 690, 430, 290);
+    const lg = ctx.createRadialGradient(690, 440, 10, 690, 460, 290);
     lg.addColorStop(0, 'rgba(255,190,90,0.18)');
     lg.addColorStop(0.35, 'rgba(255,120,40,0.10)');
     lg.addColorStop(1, 'rgba(255,80,20,0)');
     ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(690, 420, 290, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(690, 450, 290, 0, 7); ctx.fill();
     ctx.restore();
   }
 
@@ -7328,7 +7807,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.7', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -7391,6 +7870,136 @@ function drawMenu() {
     W - 24, 76, 9.5, 'rgba(180,172,156,0.5)', 'right', UI.uiFont, 'bold');
   drawText(Input.touchMode ? 'toque em uma opção para escolher' : '↑ ↓ navegar  •  ENTER escolher  •  M som  •  T dublagem',
     48, 526, 11, 'rgba(170,162,145,0.55)', 'left');
+  drawPointer();
+}
+
+/* ---------------- escolha de ajudante (1 por fase) ---------------- */
+function helperPickRows() {
+  const pick = Game.helperPick;
+  if (!pick) return [];
+  const n = pick.options.length;
+  const cw = 172, chh = 96, gapX = 12, gapY = 10;
+  const cols = Math.min(4, n);
+  const totalW = cols * cw + (cols - 1) * gapX;
+  const x0 = W / 2 - totalW / 2;
+  const y0 = 168;
+  const rows = [];
+  for (let i = 0; i < n; i++) {
+    rows.push({
+      i,
+      x: x0 + (i % cols) * (cw + gapX),
+      y: y0 + Math.floor(i / cols) * (chh + gapY),
+      w: cw, h: chh
+    });
+  }
+  return rows;
+}
+
+function helperPickChoose(id) {
+  const pick = Game.helperPick;
+  if (!pick) return;
+  const def = LEVELS[Game.levelIndex];
+  saveData.helpers[def.id] = id;
+  persist();
+  Game.helper = id;
+  Game.helperPick = null;
+  AudioSys.uiSelect();
+  AudioSys.unlock();
+  pick.done();
+}
+
+function updateHelperPick() {
+  const pick = Game.helperPick;
+  if (!pick) { enterMenu(); return; }
+  const rows = helperPickRows();
+  pick.index = clamp(pick.index || 0, 0, pick.options.length - 1);
+  const m = Input.mouse;
+
+  for (const r of rows) {
+    if (pointInRect(m.x, m.y, r)) {
+      if (pick.index !== r.i) { pick.index = r.i; AudioSys.uiMove(); }
+      if (m.clicked) { helperPickChoose(pick.options[r.i]); return; }
+    }
+  }
+
+  const cols = Math.min(4, pick.options.length);
+  if (Input.hit('ArrowLeft') || Input.hit('KeyA')) {
+    pick.index = (pick.index + pick.options.length - 1) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowRight') || Input.hit('KeyD')) {
+    pick.index = (pick.index + 1) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowUp') || Input.hit('KeyW')) {
+    pick.index = (pick.index - cols + pick.options.length) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowDown') || Input.hit('KeyS')) {
+    pick.index = (pick.index + cols) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('KeyE')) {
+    helperPickChoose(pick.options[pick.index]);
+    return;
+  }
+  if (Input.hit('Escape') || Input.hit('KeyM')) { enterMenu(); return; }
+}
+
+function drawHelperPick() {
+  const t = Game.time;
+  const pick = Game.helperPick;
+  const def = LEVELS[Game.levelIndex];
+  const theme = def ? def.theme : 'forest';
+  drawBackdrop(theme, t * 4, t);
+  ctx.fillStyle = 'rgba(4,6,9,0.58)';
+  ctx.fillRect(0, 0, W, H);
+  drawVignette(0.8);
+  Tex.filmGrain(t, 0.04);
+  if (!pick) return;
+
+  drawPanelBox(W / 2 - 392, 78, 784, 386, { radius: 2, bg: 'rgba(20,24,28,0.96)' });
+  drawText('ESCOLHA SEU AJUDANTE', W / 2, 118, 24, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('Um caçador por fase. O poder é usado com Q e recarrega em 1 minuto.',
+    W / 2, 144, 10, 'rgba(210,202,184,0.72)', 'center', UI.uiFont);
+  drawText(def ? def.name.toUpperCase() : '', W / 2, 160, 9, 'rgba(255,215,120,0.6)', 'center', UI.uiFont, 'bold');
+
+  const rows = helperPickRows();
+  for (const r of rows) {
+    const id = pick.options[r.i];
+    const info = helperInfo(id);
+    const ch = CHARACTERS[id];
+    const sel = r.i === pick.index;
+    drawPanelBox(r.x, r.y, r.w, r.h, {
+      radius: 2,
+      bg: sel ? 'rgba(48,44,34,0.98)' : 'rgba(28,32,36,0.95)',
+      border: sel ? '#e8c96a' : '#6f767e',
+      rivets: false
+    });
+    drawPortrait(id, r.x + 34, r.y + 38, 20, t);
+    drawText((ch ? ch.name : info.name).toUpperCase(), r.x + 62, r.y + 26, 10,
+      sel ? '#fff0c8' : '#e2e6ea', 'left', UI.uiFont, 'bold');
+    drawText(info.power, r.x + 62, r.y + 42, 9, sel ? '#ffd27a' : '#9fd7ff', 'left', UI.uiFont, 'bold');
+    let dy = r.y + 60;
+    for (const ln of wrapText(info.desc, r.w - 20, '9px ' + UI.uiFont).slice(0, 2)) {
+      drawText(ln, r.x + 10, dy, 9, sel ? '#d8dde2' : '#9aa2aa', 'left', UI.uiFont);
+      dy += 12;
+    }
+    if (sel) {
+      ctx.save();
+      ctx.fillStyle = '#ffbf3a';
+      ctx.fillRect(r.x + 4, r.y + 8, 3, r.h - 16);
+      ctx.restore();
+    }
+  }
+
+  const chosen = pick.options[pick.index];
+  drawText(Input.touchMode
+    ? 'toque no ajudante para confirmar'
+    : 'SETAS escolher  •  ENTER confirmar  •  ESC voltar ao menu',
+    W / 2, 440, 10, 'rgba(225,218,200,0.7)', 'center', UI.uiFont, 'bold');
+  drawText('Poder escolhido: ' + helperInfo(chosen).name + ' — ' + helperInfo(chosen).power,
+    W / 2, 494, 11, '#ffe08a', 'center', UI.uiFont, 'bold');
   drawPointer();
 }
 
@@ -7954,7 +8563,7 @@ function drawLendas() {
 
 /* ---------------- caçadores ---------------- */
 function huntersList() {
-  const ids = ['renato', 'william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan', 'trex'];
+  const ids = ['renato', 'william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan'];
   return ids;
 }
 function hunterCards() {
@@ -8058,7 +8667,7 @@ function drawHunters() {
     const unlocked = c.id === 'trex' ? rescued.indexOf('trex') !== -1 : rescued.indexOf(c.id) !== -1;
     drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
-    drawHunterBadge(c.id, c.x + 42, c.y + 38, 26, t, !unlocked);
+    drawHunterBadge(c.id, c.x + 42, c.y + 38, 26, t, !unlocked, 'classico');
     drawText(unlocked ? ch.name : '???', c.x + 78, c.y + 30, 13, unlocked ? '#f2f2ea' : '#7c828a', 'left', UI.pixelFont, 'bold');
     drawText(unlocked ? (c.id === 'trex' ? 'VISUAL SECRETO' : 'RESGATADO') : hunterUnlockHint(c.id),
       c.x + 78, c.y + 46, 8, unlocked ? (c.id === 'trex' ? '#9fd36a' : '#9fd36a') : '#8a9098', 'left', UI.pixelFont, 'bold');
@@ -8090,7 +8699,7 @@ function drawHunters() {
 /* ---------------- loja ---------------- */
 function shopRows() {
   const rows = [];
-  const h = 60, gap = 8, startY = 92, w = 470, x = 30;
+  const h = 52, gap = 6, startY = 86, w = 470, x = 30;
   for (let i = 0; i < SKINS.length; i++) rows.push({ x, y: startY + i * (h + gap), w, h, i });
   return rows;
 }
@@ -8399,7 +9008,7 @@ function drawHowto() {
     ['CLIQUE  ou  J', 'Atirar  (munição limitada)'],
     ['K', 'Faca  (corpo a corpo, deflete projéteis)'],
     ['G', 'Granada'],
-    ['Q', 'Trocar de personagem resgatado'],
+    ['Q', 'Chamar o poder do ajudante (1x por minuto)'],
     ['ESC', 'Pausar'],
     ['M / T', 'Som  /  Dublagem (pt-BR)']
   ];
@@ -8413,11 +9022,11 @@ function drawHowto() {
   }
 
   y += 10;
-  drawText('Cada fase esconde 3 estrelas. Com as 15, o T-Rex aparece.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('Cada fase esconde 3 estrelas e uma arma secreta: AK-47 ou 12 Doze.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Chefes enfurecem com metade da vida. Gerencie munição e granadas.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('Chefes enfurecem com metade da vida. Pule na cabeça deles para ferir sem levar dano.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Se cair em abismos, você se machuca - mas os amigos não podem esperar.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('O T-Rex virou visual secreto da loja. Pedricoph é o único caçador controlável.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
 
   drawText(Input.touchMode ? 'toque para voltar' : 'ENTER / ESC voltar', W / 2, 516, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
@@ -8463,6 +9072,63 @@ function updateCutscene(dt) {
   }
 }
 
+function drawOuijaScene(t) {
+  /* casa abandonada: uma única janela no fundo, mesa e tabuleiro ouija */
+  ctx.save();
+  ctx.fillStyle = 'rgba(7,5,9,0.5)';
+  ctx.fillRect(0, 22, W, 340);
+
+  /* janela única */
+  const wx = W / 2, wy = 112;
+  const mg = ctx.createRadialGradient(wx, wy, 8, wx, wy, 150);
+  mg.addColorStop(0, 'rgba(150,170,210,0.30)');
+  mg.addColorStop(0.55, 'rgba(80,100,150,0.12)');
+  mg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(wx, wy, 150, 0, 7); ctx.fill();
+
+  ctx.fillStyle = '#0b0d14';
+  ctx.fillRect(wx - 74, wy - 84, 148, 168);
+  ctx.strokeStyle = '#3a3226';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(wx - 74, wy - 84, 148, 168);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(wx, wy - 84); ctx.lineTo(wx, wy + 84);
+  ctx.moveTo(wx - 74, wy); ctx.lineTo(wx + 74, wy);
+  ctx.stroke();
+
+  /* mesa comprida e cadeiras */
+  ctx.fillStyle = '#241a12';
+  ctx.fillRect(wx - 250, 276, 500, 22);
+  ctx.fillStyle = '#3a2a1a';
+  ctx.fillRect(wx - 250, 276, 500, 6);
+  ctx.fillStyle = '#1a120c';
+  ctx.fillRect(wx - 230, 298, 14, 66);
+  ctx.fillRect(wx + 216, 298, 14, 66);
+
+  /* tabuleiro ouija */
+  ctx.fillStyle = '#cfc6ae';
+  ctx.fillRect(wx - 96, 282, 192, 9);
+  ctx.fillStyle = 'rgba(40,30,20,0.75)';
+  for (let i = 0; i < 8; i++) ctx.fillRect(wx - 86 + i * 22, 285, 8, 2);
+  ctx.fillStyle = '#e8dcc0';
+  ctx.beginPath(); ctx.arc(wx + Math.sin(t * 0.9) * 46, 287, 4.2, 0, 7); ctx.fill();
+
+  /* vela acesa no centro */
+  const fl = 0.7 + Math.sin(t * 11) * 0.18 + Math.sin(t * 23) * 0.08;
+  const vg = ctx.createRadialGradient(wx, 254, 2, wx, 254, 70 * fl);
+  vg.addColorStop(0, 'rgba(255,210,120,0.45)');
+  vg.addColorStop(1, 'rgba(255,150,50,0)');
+  ctx.fillStyle = vg;
+  ctx.beginPath(); ctx.arc(wx, 254, 70 * fl, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8dcc0';
+  ctx.fillRect(wx - 4, 258, 8, 20);
+  ctx.fillStyle = '#ffcf6a';
+  ctx.beginPath(); ctx.ellipse(wx, 252, 3.4 * fl, 8 * fl, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
 function drawCutscene() {
   const c = Game.cutscene;
   if (!c) return;
@@ -8470,6 +9136,7 @@ function drawCutscene() {
   drawBackdrop(c.theme || 'forest', t * 7, t);
   drawVignette(0.85);
   Tex.filmGrain(t, 0.055);
+  if (c.key === 'casa') drawOuijaScene(t);
 
   // barras de cinema
   ctx.fillStyle = '#000';
@@ -8623,7 +9290,7 @@ function drawHUD() {
   ctx.save();
   ctx.beginPath(); ctx.arc(48, 48, 22, 0, 7); ctx.clip();
   ctx.fillStyle = '#11130f'; ctx.fillRect(26, 26, 44, 44);
-  if (p.charId === 'trex') {
+  if (p.charId === 'trex' || (currentSkin() && currentSkin().figure === 'trex')) {
     ctx.fillStyle = s.color;
     ctx.beginPath(); ctx.ellipse(48, 52, 16, 12, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#2c1e12'; ctx.fillRect(50, 46, 12, 3);
@@ -8667,7 +9334,34 @@ function drawHUD() {
   const ammoPct = s.ammo > 0 ? Math.round(clamp(p.ammo / s.ammo, 0, 1) * 100) : 0;
   drawText('MUN ' + p.ammo + '/' + s.ammo + ' (' + ammoPct + '%)', 78, 72, 11.5, p.ammo > 0 ? 'rgba(232,216,170,0.9)' : '#e05a4a', 'left', UI.uiFont, 'bold');
   drawText('GRN ' + p.grenades, 232, 72, 11.5, p.grenades > 0 ? 'rgba(190,220,140,0.9)' : 'rgba(150,150,130,0.4)', 'left', UI.uiFont, 'bold');
-  if (Game.unlocked.length > 1) drawText('[Q] trocar', 322, 72, 10, 'rgba(170,162,145,0.5)', 'right');
+
+  /* ajudante escolhido: botão com o rosto + recarga de 1 minuto */
+  const hId = Game.helper;
+  const hInfo = helperInfo(hId);
+  const cd = Math.max(0, Game.helperCd || 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,8,10,0.5)';
+  roundRect(14, 94, 252, 42, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(232,201,106,0.14)';
+  ctx.lineWidth = 1;
+  roundRect(14, 94, 252, 42, 10); ctx.stroke();
+  ctx.restore();
+  if (hId) {
+    drawPortrait(hId, 38, 115, 16, Game.time);
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = cd > 0 ? 'rgba(255,154,106,0.85)' : 'rgba(159,215,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(38, 115, 19, -Math.PI / 2, -Math.PI / 2 + (1 - cd / 60) * Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawText(hInfo.name.toUpperCase(), 62, 109, 10, '#e8d8ae', 'left', UI.uiFont, 'bold');
+    drawText(cd > 0 ? 'RECARGA ' + Math.ceil(cd) + 's' : '[Q] ' + hInfo.power.toUpperCase(),
+      62, 124, 9, cd > 0 ? '#ff9a6a' : '#9fd7ff', 'left', UI.uiFont, 'bold');
+  } else {
+    drawText('SEM AJUDANTE', 62, 109, 10, '#8a9098', 'left', UI.uiFont, 'bold');
+    drawText('[Q] escolha antes da fase', 62, 124, 9, '#8a9098', 'left', UI.uiFont);
+  }
 
   // estrelas
   ctx.save();
@@ -8690,8 +9384,8 @@ function drawHUD() {
 
   if (Game.levelDef) {
     drawText(Game.levelDef.name.toUpperCase(), W - 24, 92, 11, 'rgba(200,192,176,0.45)', 'right', UI.uiFont, 'bold');
-    if (Game.levelDef.stage2) {
-      const et = Game.stage2Shown ? 'ETAPA 2/2' : 'ETAPA 1/2';
+    if (Game.stageGates && Game.stageGates.length) {
+      const et = 'ETAPA ' + Math.min(stageCount(), Game.stageIndex + 1) + '/' + stageCount();
       drawText(et, W - 24, 106, 9, 'rgba(255,215,120,0.55)', 'right', UI.uiFont, 'bold');
     }
   }
@@ -8726,8 +9420,8 @@ function drawHUD() {
     roundRect(W / 2 - 360, H - 52, 720, 30, 8);
     ctx.fill();
     drawText(Input.touchMode
-      ? '◀ ▶ mover  •  PULAR  •  TIRO  •  FACA  •  GRN  •  Q trocar  •  II pausar'
-      : 'A/D mover  •  ESPAÇO pular  •  MOUSE mirar  •  CLIQUE/J atirar  •  K faca  •  G granada  •  Q trocar',
+      ? '◀ ▶ mover  •  PULAR  •  TIRO  •  FACA  •  GRN  •  AJUDANTE  •  II pausar'
+      : 'A/D mover  •  ESPAÇO pular  •  MOUSE mirar  •  CLIQUE/J atirar  •  K faca  •  G granada  •  Q ajudante',
       W / 2, H - 32, 11.5, 'rgba(225,218,200,0.85)', 'center', UI.uiFont);
     ctx.restore();
   }
@@ -8830,14 +9524,74 @@ function drawUnlock() {
   drawText(ch.name.toUpperCase(), W / 2, 338, 28, '#f4e8c4', 'center', UI.pixelFont, 'bold');
   drawText(ch.desc, W / 2, 366, 13, '#d8dde2', 'center', UI.pixelFont);
   if (u.trex) {
-    drawText('As 15 estrelas despertaram a lenda.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
+    drawText('A lenda agora é um visual da loja.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
   } else {
-    drawText('Novo personagem disponível!  (Q para trocar)', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
+    drawText('Novo ajudante disponível! Escolha na próxima fase.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
   }
   const a = 0.45 + 0.55 * Math.sin(t * 5);
   drawText(Input.touchMode ? 'TOQUE para continuar' : 'ENTER para continuar', W / 2, 432, 12, 'rgba(255,224,138,' + a + ')', 'center', UI.pixelFont, 'bold');
   ctx.restore();
   drawPointer();
+}
+
+function drawHunterTree(cx, baseY, t) {
+  ctx.save();
+  /* aura */
+  const gl = ctx.createRadialGradient(cx, baseY - 84, 8, cx, baseY - 70, 140);
+  gl.addColorStop(0, 'rgba(255,214,120,0.18)');
+  gl.addColorStop(1, 'rgba(255,180,60,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.arc(cx, baseY - 70, 140, 0, 7); ctx.fill();
+  /* tronco e raizes */
+  ctx.strokeStyle = '#2a1c10';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.quadraticCurveTo(cx - 4, baseY - 30, cx - 2, baseY - 68);
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(cx - 2, baseY - 62);
+  ctx.lineTo(cx - 32, baseY - 92);
+  ctx.moveTo(cx - 2, baseY - 62);
+  ctx.lineTo(cx + 30, baseY - 94);
+  ctx.moveTo(cx - 2, baseY - 74);
+  ctx.lineTo(cx - 44, baseY - 118);
+  ctx.moveTo(cx - 2, baseY - 74);
+  ctx.lineTo(cx + 46, baseY - 120);
+  ctx.stroke();
+  /* raizes no chão */
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.lineTo(cx - 26, baseY + 8);
+  ctx.moveTo(cx, baseY);
+  ctx.lineTo(cx + 28, baseY + 8);
+  ctx.stroke();
+  /* copa */
+  const canopy = [
+    [0, -132, 58], [-48, -112, 44], [48, -112, 44],
+    [-26, -166, 40], [28, -164, 40], [0, -190, 32]
+  ];
+  for (let i = 0; i < canopy.length; i++) {
+    const c = canopy[i];
+    ctx.fillStyle = i % 2 ? '#223a20' : '#2b4826';
+    ctx.beginPath(); ctx.arc(cx + c[0], baseY + c[1], c[2], 0, 7); ctx.fill();
+  }
+  /* oito marcas de mão brilhando na copa */
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI * 0.92 + (i / 7) * Math.PI * 0.84;
+    const hx = cx + Math.cos(a) * 86;
+    const hy = baseY - 116 + Math.sin(a) * 58;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.3);
+    ctx.fillStyle = 'rgba(255,224,138,' + (0.35 + pulse * 0.45) + ')';
+    ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.18 + pulse * 0.2;
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
 }
 
 function drawCredits() {
@@ -8848,14 +9602,17 @@ function drawCredits() {
   drawVignette(0.72);
   drawBackButton();
 
-  drawPanelBox(W / 2 - 300, 120, 600, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
-  drawText('FIM DO EPISÓDIO', W / 2, 176, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
-  drawText('"As lendas continuam."', W / 2, 216, 14, '#ffd27a', 'center', UI.pixelFont);
-  drawText('Obrigado por jogar.', W / 2, 266, 16, '#f2f2ea', 'center', UI.pixelFont);
-  drawText('Pedricoph  *  Roma  *  Samuelzera  *  Guga  *  Boto BC', W / 2, 306, 10, '#b8c0c8', 'center', UI.pixelFont);
-  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
-  if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita voce.', W / 2, 366, 11, '#9fd36a', 'center', UI.pixelFont);
-  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 452, 10, '#8a9098', 'center', UI.pixelFont);
+  drawPanelBox(W / 2 - 340, 84, 680, 404, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText('FIM DO EPISÓDIO', W / 2, 126, 32, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('"As lendas continuam."', W / 2, 156, 13, '#ffd27a', 'center', UI.pixelFont);
+
+  drawHunterTree(W / 2, 352, t);
+
+  drawText('A ÁRVORE DOS CAÇADORES', W / 2, 378, 10, 'rgba(255,224,138,0.78)', 'center', UI.uiFont, 'bold');
+  drawText('Pedricoph  •  Guga  •  Samuelzera  •  Moonskull', W / 2, 402, 11, '#d8dde2', 'center', UI.uiFont, 'bold');
+  drawText('Miguel  •  Emanuel  •  Boto BC  •  William', W / 2, 420, 11, '#d8dde2', 'center', UI.uiFont, 'bold');
+  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 448, 11, '#ffe08a', 'center', UI.uiFont, 'bold');
+  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 470, 10, '#8a9098', 'center', UI.uiFont);
   drawPointer();
 }
 /* ---------------- controles de toque ---------------- */
@@ -8871,6 +9628,18 @@ function drawTouchControls() {
     ctx.strokeStyle = held ? '#ffe9a8' : 'rgba(232,201,106,0.75)';
     ctx.lineWidth = held ? 2.4 : 1.4;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+    if (b.id === 'helper' && Game.helper) {
+      drawPortrait(Game.helper, b.x, b.y, b.r - 7, Game.time);
+      const cd = Math.max(0, Game.helperCd || 0);
+      if (cd > 0) {
+        ctx.strokeStyle = 'rgba(255,154,106,0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r - 2, -Math.PI / 2, -Math.PI / 2 + (1 - cd / 60) * Math.PI * 2);
+        ctx.stroke();
+      }
+      continue;
+    }
     const size = b.label.length > 3 ? 10 : (b.label.length > 1 ? 11 : 14);
     drawText(b.label, b.x, b.y + size * 0.35, size, '#f4e8c4', 'center', UI.uiFont, 'bold', held ? 1 : 0.9);
   }
@@ -8976,7 +9745,14 @@ const Game = {
   bossDefeated: false,
   stage2Shown: false,
   stageGate: null,
+  stageGates: [],
+  stageIndex: 0,
+  stageFade: 0,
   arenaWall: null,
+  helper: null,
+  helperCd: 0,
+  drone: null,
+  helperPick: null,
   clearTimer: 0,
   hitStop: 0,
   camX: 0,
@@ -9014,7 +9790,24 @@ function startChapter(idx) {
   Game.levelIndex = clamp(idx, 0, LEVELS.length - 1);
   Game.unlocked = computeUnlocked();
   const def = LEVELS[Game.levelIndex];
-  startCutscene(def.intro, def.theme, def.name, () => startLevel(Game.levelIndex));
+  startCutscene(def.intro, def.theme, def.name, () => askHelperThenStart());
+}
+
+/* Em cada fase o jogador escolhe UM ajudante resgatado para apoiar Pedricoph. */
+function askHelperThenStart() {
+  const def = LEVELS[Game.levelIndex];
+  const avail = computeUnlocked().filter(id => id !== 'renato' && HELPERS[id]);
+  const saved = saveData.helpers ? saveData.helpers[def.id] : null;
+  if (!avail.length) {
+    startLevel(Game.levelIndex);
+    return;
+  }
+  let pick = avail.indexOf(saved);
+  if (pick < 0) pick = 0;
+  Game.helperPick = { options: avail, index: pick, levelIndex: Game.levelIndex, done: () => startLevel(Game.levelIndex) };
+  Game.state = 'helper';
+  AudioSys.droneStop();
+  AudioSys.stopSpeech();
 }
 
 function startCutscene(key, theme, title, done) {
@@ -9088,15 +9881,29 @@ function startLevel(idx) {
   Game.deadT = 0;
   Game.camX = def.reverse ? def.width - W : 0;
   Game.stage2Shown = false;
-  Game.stageGate = def.stage2 ? { x: def.stage2.x, t: 0 } : null;
+  Game.stageIndex = 0;
+  Game.stageFade = 0;
+  Game.stageGates = stageListFor(def);
+  Game.stageGate = Game.stageGates[0] || null;
   Game.shake = 0;
   Game.flash = 0;
   Game.banner = { title: def.name, sub: def.objective, t: 4.4, age: 0 };
   Game.hintT = 8;
+  Game.helperCd = 0;
+  Game.drone = null;
 
   const p = new Player(def.reverse ? def.width - 140 : 70, GROUND - 48, 'renato');
   p.safe = { x: p.x, y: GROUND - 48 };
   Game.player = p;
+
+  /* ajudante escolhido para esta fase (saves antigos podem nao ter) */
+  const avail = computeUnlocked().filter(id => id !== 'renato' && HELPERS[id]);
+  const savedHelper = saveData.helpers ? saveData.helpers[def.id] : null;
+  Game.helper = avail.indexOf(savedHelper) !== -1 ? savedHelper : (avail[0] || null);
+  if (Game.helper && !savedHelper) {
+    saveData.helpers[def.id] = Game.helper;
+    persist();
+  }
 
   Game.state = 'play';
   AudioSys.droneStart(def.theme);
@@ -9106,6 +9913,33 @@ function startLevel(idx) {
 function restartLevel() {
   if (Game.levelDef == null) { enterMenu(); return; }
   startLevel(Game.levelIndex);
+}
+
+/* Define as etapas (atos) de uma fase. Fases antigas com stage2 continuam
+   funcionando; fases novas podem usar def.stages com 2, 3 ou mais atos. */
+function stageListFor(def) {
+  if (!def) return [];
+  if (def.stages && def.stages.length) {
+    return def.stages.map((s, i) => ({
+      x: s.x,
+      title: s.title || ('ETAPA ' + (i + 2)),
+      sub: s.sub || def.stage2Sub || 'A lenda muda. Continue em frente.',
+      theme: s.theme || null
+    }));
+  }
+  if (def.stage2) {
+    return [{
+      x: def.stage2.x,
+      title: 'ETAPA 2',
+      sub: def.stage2Sub || 'A lenda fica mais forte daqui pra frente.',
+      theme: def.stage2Theme || null
+    }];
+  }
+  return [];
+}
+
+function stageCount() {
+  return 1 + (Game.stageGates ? Game.stageGates.length : 0);
 }
 
 function finishLevel() {
@@ -9130,20 +9964,11 @@ function finishLevel() {
       startChapter(Game.levelIndex + 1);
     }
   };
-  const maybeTrex = (next) => {
-    if (totalStars() >= 15 && !saveData.trexShown) {
-      saveData.trexShown = true;
-      persist();
-      showUnlock('trex', next);
-    } else {
-      next();
-    }
-  };
   const after = () => {
     if (rescueNew) {
-      showUnlock(def.rescue, () => maybeTrex(goNext));
+      showUnlock(def.rescue, goNext);
     } else {
-      maybeTrex(goNext);
+      goNext();
     }
   };
   startCutscene(def.outro, def.theme, isLast ? 'Fim do Episódio' : def.name, after);
@@ -9185,10 +10010,12 @@ function updatePlay(dt) {
   updateHazards(dt);
   updatePickups(dt);
   updateStars(dt);
+  updateHelper(dt);
   updateParticles(dt);
   updateBanner(dt);
   updateCamera(dt);
   Game.hintT = Math.max(0, (Game.hintT || 0) - dt);
+  Game.stageFade = Math.max(0, (Game.stageFade || 0) - dt * 1.4);
 
   /* dispara quando o corpo inteiro já entrou na arena (evita nascer preso atrás da parede) */
   const arenaStart = Game.levelDef.arena.start;
@@ -9203,25 +10030,29 @@ function updatePlay(dt) {
   }
 }
 
-/* Segunda etapa: restaura vida/munição e avisa o jogador. */
+/* Atravessa as etapas: restaura vida/munição, troca o clima e avisa o jogador. */
 function updateStageGate(dt) {
-  const gate = Game.stageGate;
   const p = Game.player;
-  if (!gate || !p) return;
-  gate.t += dt;
-  if (Game.stage2Shown) return;
+  if (!p) return;
+  const gates = Game.stageGates;
+  if (!gates || !gates.length) return;
+  const gate = gates[Game.stageIndex];
+  if (!gate) return;
   const passed = Game.levelDef.reverse ? p.x < gate.x : p.x > gate.x;
   if (!passed) return;
-  Game.stage2Shown = true;
+  Game.stageIndex++;
+  Game.stage2Shown = Game.stageIndex >= 1;
   p.hp = p.stats.hp;
   p.ammo = p.stats.ammo;
   p.grenades = p.stats.grenades;
   p.safe = { x: clamp(p.x, 0, Game.levelDef.width - p.w), y: p.y };
   Game.banner = {
-    title: 'ETAPA 2',
-    sub: Game.levelDef.stage2Sub || 'A lenda fica mais forte daqui pra frente.',
+    title: gate.title,
+    sub: gate.sub,
     t: 3.6, age: 0
   };
+  Game.stageFade = 0.75;
+  Game.stageGate = gates[Game.stageIndex] || null;
   addText(p.x + p.w / 2, p.y - 26, 'VIDA E MUNICAO RESTAURADAS', '#ffe07a');
   spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 16, '#ffe07a', { max: 220 });
   AudioSys.unlock();
@@ -9272,6 +10103,7 @@ function drawPlay() {
   }
   drawBoss();
   drawPlayer(Game.player);
+  drawHelperWorld();
   for (const pr of Game.projectiles) {
     if (!inView(pr.x - 40, 80, 60)) continue;
     drawProjectile(pr);
@@ -9284,6 +10116,13 @@ function drawPlay() {
 
   if (Game.lowFx) Tex.atmosphereLite(theme, Game.camX, Game.player, Game.time);
   else Tex.atmosphere(theme, Game.camX, Game.player, Game.time);
+  if ((Game.stageFade || 0) > 0) {
+    ctx.save();
+    ctx.globalAlpha = clamp(Game.stageFade, 0, 0.8);
+    ctx.fillStyle = '#03050a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
   const hpRatio = Game.player && Game.player.stats ? Game.player.hp / Game.player.stats.hp : 1;
   if (Game.state === 'play' && Game.player && !Game.player.dead && hpRatio < 0.3) {
     const pulse = 0.5 + 0.5 * Math.sin(Game.time * 5.5);
@@ -9557,10 +10396,15 @@ function drawStageGate() {
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  /* numeral II = segunda etapa */
+  /* numeral romano da etapa que começa: II, III... */
+  const stageNo = (Game.stageIndex || 0) + 2;
+  const bars = Math.max(2, Math.min(5, stageNo));
+  const bw = 5, bgap = 6;
+  const numW = bars * bw + (bars - 1) * bgap;
   ctx.fillStyle = open ? 'rgba(255,230,170,0.5)' : '#ffd98a';
-  ctx.fillRect(-11, -79, 5, 19);
-  ctx.fillRect(6, -79, 5, 19);
+  for (let i = 0; i < bars; i++) {
+    ctx.fillRect(-numW / 2 + i * (bw + bgap), -79, bw, 19);
+  }
   /* tochas */
   for (const s of [-1, 1]) {
     const tx = s * 64;
@@ -9758,6 +10602,7 @@ function update(dt) {
     case 'settings': updateSettings(); break;
     case 'howto': updateHowto(); break;
     case 'cutscene': updateCutscene(dt); break;
+    case 'helper': updateHelperPick(); break;
     case 'play':
       if (Input.hit('Escape')) {
         Game.state = 'paused';
@@ -9785,6 +10630,7 @@ function draw() {
     case 'settings': drawSettings(); break;
     case 'howto': drawHowto(); break;
     case 'cutscene': drawCutscene(); break;
+    case 'helper': drawHelperPick(); break;
     case 'play': drawPlay(); break;
     case 'paused': drawPlay(); drawPaused(); break;
     case 'dead': drawPlay(); drawDead(); break;
@@ -9834,6 +10680,15 @@ function boot() {
   Game.lowFxMax = saveData.lowFx === true;
   Game.unlocked = computeUnlocked();
   enterMenu();
+  /* Cutscene de abertura (casa abandonada / ouija) antes do menu, na
+     primeira vez que o jogo roda. Pode ser pulada com ESC. */
+  let noOpening = false;
+  try { noOpening = new URLSearchParams(location.search).get('nointro') === '1'; } catch (e) {}
+  if (!noOpening && !saveData.openingSeen) {
+    saveData.openingSeen = true;
+    persist();
+    startCutscene('casa', 'mansion', 'A Casa Abandonada', () => enterMenu());
+  }
   window.__gameBooted = true;
   /* Alguns WebViews informam o tamanho da tela só depois do primeiro layout. */
   setTimeout(resizeCanvas, 120);

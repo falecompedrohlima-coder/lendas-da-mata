@@ -41,15 +41,17 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 ## História
 
-Interior do Paraná. Renato e mais quatro amigos entram na mata para gravar um ritual de
-contato com uma entidade antiga. O grupo é capturado por criaturas do folclore. Renato
-sobrevive graças a uma árvore misteriosa e faz uma promessa: resgatar cada amigo, um por um.
+Interior do Paraná. Oito amigos gravam um ritual com um tabuleiro ouija numa casa abandonada.
+Uma a uma, as lendas levam todos — menos Pedricoph. Ele sobrevive graças a uma árvore
+misteriosa e faz uma promessa: resgatar cada amigo, um por um.
 
 ## Fases
 
-Todas as fases têm **duas etapas**: ao cruzar o portão no meio do mapa, a vida e a
-munição são restauradas e o desafio aumenta. Cada uma tem caminhos alternativos (pelo
-chão ou pelas plataformas altas) e um layout próprio.
+As fases são divididas em **etapas** (no estilo Sonic): ao cruzar cada portão, a vida e a
+munição são restauradas e o desafio aumenta. A maioria tem 2 etapas; o **Hospital
+Abandonado** tem 3 e a **Mãe do Ouro** começa na superfície e desce por um túnel para a
+caverna dourada. Cada fase tem caminhos alternativos e esconde **uma arma secreta**
+(AK-47 ou 12 Doze), além de 3 estrelas.
 
 | # | Fase | Chefe | Resgate |
 |---|------|-------|---------|
@@ -63,20 +65,38 @@ chão ou pelas plataformas altas) e um layout próprio.
 | 8 | Campo do Espantalho | O Espantalho | — |
 | 9 | Caverna da Mãe do Ouro | A Mãe do Ouro | Episódio final |
 
-Cada fase esconde **3 estrelas** (27 no total). Junte as **15** para desbloquear a
-fantasia de **T-Rex**.
+Cada fase esconde **3 estrelas** (27 no total). O **T-Rex** virou uma **fantasia secreta
+da Loja**: compre com moedas e equipe em Pedricoph.
+
+## Ajudantes e poderes
+
+Pedricoph é o único personagem controlável. Em cada fase você escolhe **um dos caçadores
+resgatados** para ajudar, e o botão `Q` (ou o botão com o rosto dele no celular) ativa o
+poder — **uma vez por minuto**:
+
+| Ajudante | Poder |
+|----------|-------|
+| William | Chuva de balas: mata inimigos comuns e fere o chefe |
+| Samuelzera | Saca uma AK-47 ou uma 12 Doze |
+| Miguel | Munição cheia e granadas extras |
+| Guga | Escudo por 8 segundos e munição extra |
+| Emanuel | Vida extra e cura quando a vida está baixa |
+| Moonskull | Drone que persegue e atira nos inimigos e no chefe |
+| Boto BC | +10 granadas |
 
 ## Acampamento e menus
 
-O menu principal é o acampamento dos caçadores ao redor da fogueira:
+O menu principal é o acampamento com os oito caçadores ao redor da fogueira. Antes dele,
+na primeira vez, roda a cutscene da casa abandonada com o tabuleiro ouija e a única janela
+no fundo.
 
 - **Continuar / Novo Jogo** — retoma a fase atual ou começa a introdução.
 - **Lendas** — escolhe qualquer episódio liberado e mostra a história da criatura,
   a missão, o caçador resgatado e as estrelas conquistadas.
 - **Caçadores** — elenco resgatado, com atributos e descrições. Quem ainda não foi
   salvo aparece como silhueta.
-- **Loja** — compra e equipa visuais com as moedas ganhas no jogo. Os visuais mudam
-  apenas as cores dos caçadores, nunca os atributos de combate.
+- **Loja** — compra e equipa visuais com as moedas ganhas no jogo, incluindo a fantasia
+  de T-Rex. Os visuais não alteram os atributos de combate.
 - **Como Jogar** — controles e dicas.
 - **Configurações** — som, dublagem pt-BR, **modo leve (máxima otimização)**, rever a
   introdução, como jogar, créditos e recomeçar a história (com confirmação).
@@ -90,12 +110,12 @@ episódios. Tudo fica salvo no mesmo `localStorage`, inclusive os visuais compra
 | Tecla | Ação |
 |-------|------|
 | `A` / `D` ou `←` / `→` | Mover |
-| `Espaço` / `W` / `↑` | Pular (Léo: pulo duplo) |
+| `Espaço` / `W` / `↑` | Pular |
 | Mouse | Mirar |
 | Clique ou `J` | Atirar (munição limitada) |
 | `K` | Faca (corpo a corpo, deflete projéteis) |
 | `G` | Granada |
-| `Q` | Trocar de personagem resgatado (inclui o T-Rex) |
+| `Q` | Poder do ajudante escolhido (recarga de 1 minuto) |
 | `Esc` | Pausar / voltar |
 | `M` | Ligar/desligar som |
 | `T` | Ligar/desligar dublagem (voz sintetizada em pt-BR) |
@@ -114,7 +134,7 @@ abrindo `index.html?touch=1`.
 | `TIRO` | Atirar; a mira é automática no inimigo mais próximo |
 | `FACA` | Faca (deflete projéteis) |
 | `GRN` | Granada |
-| `Q` | Trocar de personagem |
+| `Q` | Poder do ajudante escolhido (rosto no botão) |
 | `II` | Pausar / continuar |
 | Toque fora dos botões | Avançar diálogos e escolher menus |
 | `‹ VOLTAR` | Voltar de Lendas, Caçadores, Loja ou Configurações |
@@ -123,12 +143,16 @@ Na pausa por toque há botões para **continuar**, **reiniciar** ou **voltar ao 
 
 ## Jogabilidade e feedback
 
-- **Troca de personagem por porcentagem:** vida e munição mantêm a mesma proporção ao
-  trocar com `Q` (50 de 100 vira 75 de 150, por exemplo). As granadas continuam guardadas
-  por personagem.
+- **Pedricoph é o único controlável:** os demais caçadores resgatados viram ajudantes,
+  escolhidos antes de cada fase. O poder fica no botão com o rosto do ajudante e recarrega
+  em 1 minuto.
+- **Armas secretas:** cada fase esconde uma AK-47 (tiro rápido) ou uma 12 Doze (quatro
+  balas por disparo). Samuelzera também pode sacar uma delas com o poder.
 - **Pular em cima dos chefes:** a cabeça do chefe funciona como plataforma segura; o
   impacto dá um quique, causa dano ao chefe e não machuca o jogador. O contato lateral
   continua perigoso.
+- **Arenas com duas plataformas:** cada chefe luta numa arena com uma plataforma em cada
+  ponta, e todos os chefes viram para o lado em que caminham.
 - **Granadas com arco previsível:** seguem a direção da mira, explodem ao encostar em
   plataformas e não ferem o jogador no instante do arremesso.
 - **Combate com peso:** micro-congelamento (hit-stop) nos impactos, tremor de tela,
@@ -171,17 +195,15 @@ O passo a passo completo está em **[COMO-PUBLICAR.md](COMO-PUBLICAR.md)**. Resu
 O site funciona porque `index.html` é a página inicial e os scripts ficam em `js/`.
 O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do mesmo código.
 
-## Personagens jogáveis
+## Caçadores e ajudantes
 
-- **Renato** — equilibrado; pistola .38, faca e 3 granadas.
-- **Roma** — rápido, mais munição e cadência alta.
-- **Tiagão** — tanque; espingarda de três balas e 150 de vida.
-- **Léo** — pulo duplo para alcançar plataformas altas.
-- **Renan** — especialista em explosivos, com 5 granadas.
-- **T-Rex** — fantasia secreta: mordida devastadora (libere com 15 estrelas).
+- **Pedricoph** — único personagem controlável; pistola .38, faca e 3 granadas.
+- **William, Samuelzera, Miguel, Guga, Emanuel, Moonskull e Boto BC** — resgatados ao
+  longo da história e escolhidos como ajudantes (veja a tabela de poderes acima).
+- **T-Rex** — fantasia secreta da Loja; muda o visual de Pedricoph, sem alterar atributos.
 
-Os cinco caçadores podem usar os visuais da Loja (Manto Noturno, Couro Sangue,
-Filho do Ouro e Pele Espectral). O T-Rex mantém o visual próprio.
+Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
+Espectral e Fantasia de T-Rex).
 
 ## Detalhes técnicos
 
@@ -194,8 +216,9 @@ Filho do Ouro e Pele Espectral). O T-Rex mantém o visual próprio.
 - Dublagem opcional via `speechSynthesis` em português.
 - Código em scripts clássicos: `js/audio.js`, `js/story.js`, `js/levels.js`,
   `js/util.js`, `js/textures.js`, `js/entities.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
-- Save: chave `lendasdamata_save_v1` (fase, estrelas, som, dublagem, T-Rex, moedas e
-  visuais comprados). Saves antigos são migrados automaticamente.
+- Save: chave `lendasdamata_save_v1` (fase, estrelas, som, dublagem, moedas, visuais
+  comprados, ajudante escolhido por fase e abertura já vista). Saves antigos são migrados
+  automaticamente.
 - Controles de teclado, mouse e toque no mesmo build; detecção automática de tela sensível
   ao toque, mira assistida e botões virtuais.
 - **Modo leve:** opção nas Configurações que força a otimização máxima (desenho em 30 fps,

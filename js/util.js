@@ -64,7 +64,7 @@ const Input = {
     { id: 'fire', x: 918, y: 386, r: 35, code: 'KeyJ', label: 'TIRO' },
     { id: 'knife', x: 748, y: 500, r: 28, code: 'KeyK', label: 'FACA' },
     { id: 'grenade', x: 800, y: 394, r: 28, code: 'KeyG', label: 'GRN' },
-    { id: 'swap', x: 900, y: 300, r: 25, code: 'KeyQ', label: 'Q' },
+    { id: 'helper', x: 900, y: 300, r: 25, code: 'KeyQ', label: 'Q' },
     { id: 'pause', x: 922, y: 126, r: 22, code: 'Escape', label: 'II' }
   ],
   init() {
@@ -207,7 +207,8 @@ let saveData = loadSave();
 function loadSave() {
   const base = {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
-    coins: 0, skin: 'classico', skins: ['classico'], lowFx: null
+    coins: 0, skin: 'classico', skins: ['classico'], lowFx: null,
+    helpers: {}, openingSeen: false
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -231,6 +232,14 @@ function loadSave() {
   let skin = validSkins.indexOf(raw.skin) !== -1 ? raw.skin : 'classico';
   if (skins.indexOf(skin) === -1) skin = 'classico';
 
+  /* ajudante escolhido por fase (saves antigos simplesmente nao tem) */
+  const helpers = {};
+  if (raw.helpers && typeof raw.helpers === 'object') {
+    for (const key of Object.keys(raw.helpers)) {
+      if (typeof raw.helpers[key] === 'string') helpers[key] = raw.helpers[key];
+    }
+  }
+
   return {
     chapter: clamp(Number.isFinite(ch) ? ch : 0, 0, LEVELS.length),
     stars,
@@ -240,7 +249,9 @@ function loadSave() {
     coins: clamp(Number.isFinite(coins) ? coins : 0, 0, 9999999),
     skin,
     skins,
-    lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null
+    lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null,
+    helpers,
+    openingSeen: !!raw.openingSeen
   };
 }
 function persist() {
@@ -289,9 +300,8 @@ function computeUnlocked() {
   const reached = Math.max(0, Math.min(saveData.chapter, CHAPTER_UNLOCKS.length - 1));
   for (let i = 0; i <= reached; i++) {
     const id = CHAPTER_UNLOCKS[i];
-    if (id && list.indexOf(id) === -1) list.push(id);
+    if (id && id !== 'trex' && list.indexOf(id) === -1) list.push(id);
   }
-  if (totalStars() >= 15 && list.indexOf('trex') === -1) list.push('trex');
   return list;
 }
 

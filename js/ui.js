@@ -267,6 +267,7 @@ function drawCampfire(x, y, t) {
 function drawHunterFigure(charId, x, y, scale, facing, t, skinId) {
   const s = charStats(charId, skinId);
   if (!s) return;
+  const sk = skinId === undefined ? currentSkin() : (findSkin(skinId) || SKINS[0]);
   const f = facing || 1;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.34)';
@@ -281,7 +282,7 @@ function drawHunterFigure(charId, x, y, scale, facing, t, skinId) {
     charId, vx: 0, vy: 0, onGround: true, legPhase: 0,
     facing: 1, aim: 0, knifeT: 0, knifeDir: 1
   };
-  if (charId === 'trex') drawTRex(dummy, s);
+  if (charId === 'trex' || (sk && sk.figure === 'trex')) drawTRex(dummy, s);
   else drawHuman(dummy, s);
   ctx.restore();
 }
@@ -445,29 +446,30 @@ function drawCampScene(t, withHunters) {
 
   const show = withHunters !== false;
   if (show) {
-    if (isRescued('william')) drawHunterFigure('william', 596, 470, 1.5, 1, t);
-    if (isRescued('miguel')) drawHunterFigure('miguel', 648, 440, 1.35, 1, t);
-    if (isRescued('leo')) drawHunterFigure('leo', 742, 414, 1.45, 1, t);
+    /* Todos os oito caçadores em volta da fogueira, em pares que se olham. */
+    drawHunterFigure('renato', 624, 420, 1.35, 1, t, 'classico');
+    drawHunterFigure('william', 756, 420, 1.35, -1, t, 'classico');
+    drawHunterFigure('tiagao', 588, 448, 1.45, 1, t, 'classico');
+    drawHunterFigure('miguel', 792, 448, 1.45, -1, t, 'classico');
+    drawHunterFigure('leo', 566, 476, 1.55, 1, t, 'classico');
+    drawHunterFigure('emanuel', 814, 476, 1.55, -1, t, 'classico');
   }
 
-  drawCampfire(690, 438, t);
+  drawCampfire(690, 490, t);
 
   if (show) {
-    if (isRescued('emanuel')) drawHunterFigure('emanuel', 800, 452, 1.4, -1, t);
-    if (isRescued('roma')) drawHunterFigure('roma', 850, 414, 1.5, -1, t);
-    if (isRescued('tiagao')) drawHunterFigure('tiagao', 894, 476, 1.75, -1, t);
-    if (isRescued('renan')) drawHunterFigure('renan', 932, 454, 1.5, -1, t);
-    drawHunterFigure('renato', 540, 474, 1.8, 1, t);
+    drawHunterFigure('roma', 600, 502, 1.6, 1, t, 'classico');
+    drawHunterFigure('renan', 780, 502, 1.6, -1, t, 'classico');
 
     /* luz quente da fogueira sobre os caçadores e o chão */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(690, 410, 10, 690, 430, 290);
+    const lg = ctx.createRadialGradient(690, 440, 10, 690, 460, 290);
     lg.addColorStop(0, 'rgba(255,190,90,0.18)');
     lg.addColorStop(0.35, 'rgba(255,120,40,0.10)');
     lg.addColorStop(1, 'rgba(255,80,20,0)');
     ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(690, 420, 290, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(690, 450, 290, 0, 7); ctx.fill();
     ctx.restore();
   }
 
@@ -559,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.7', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -622,6 +624,136 @@ function drawMenu() {
     W - 24, 76, 9.5, 'rgba(180,172,156,0.5)', 'right', UI.uiFont, 'bold');
   drawText(Input.touchMode ? 'toque em uma opção para escolher' : '↑ ↓ navegar  •  ENTER escolher  •  M som  •  T dublagem',
     48, 526, 11, 'rgba(170,162,145,0.55)', 'left');
+  drawPointer();
+}
+
+/* ---------------- escolha de ajudante (1 por fase) ---------------- */
+function helperPickRows() {
+  const pick = Game.helperPick;
+  if (!pick) return [];
+  const n = pick.options.length;
+  const cw = 172, chh = 96, gapX = 12, gapY = 10;
+  const cols = Math.min(4, n);
+  const totalW = cols * cw + (cols - 1) * gapX;
+  const x0 = W / 2 - totalW / 2;
+  const y0 = 168;
+  const rows = [];
+  for (let i = 0; i < n; i++) {
+    rows.push({
+      i,
+      x: x0 + (i % cols) * (cw + gapX),
+      y: y0 + Math.floor(i / cols) * (chh + gapY),
+      w: cw, h: chh
+    });
+  }
+  return rows;
+}
+
+function helperPickChoose(id) {
+  const pick = Game.helperPick;
+  if (!pick) return;
+  const def = LEVELS[Game.levelIndex];
+  saveData.helpers[def.id] = id;
+  persist();
+  Game.helper = id;
+  Game.helperPick = null;
+  AudioSys.uiSelect();
+  AudioSys.unlock();
+  pick.done();
+}
+
+function updateHelperPick() {
+  const pick = Game.helperPick;
+  if (!pick) { enterMenu(); return; }
+  const rows = helperPickRows();
+  pick.index = clamp(pick.index || 0, 0, pick.options.length - 1);
+  const m = Input.mouse;
+
+  for (const r of rows) {
+    if (pointInRect(m.x, m.y, r)) {
+      if (pick.index !== r.i) { pick.index = r.i; AudioSys.uiMove(); }
+      if (m.clicked) { helperPickChoose(pick.options[r.i]); return; }
+    }
+  }
+
+  const cols = Math.min(4, pick.options.length);
+  if (Input.hit('ArrowLeft') || Input.hit('KeyA')) {
+    pick.index = (pick.index + pick.options.length - 1) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowRight') || Input.hit('KeyD')) {
+    pick.index = (pick.index + 1) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowUp') || Input.hit('KeyW')) {
+    pick.index = (pick.index - cols + pick.options.length) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('ArrowDown') || Input.hit('KeyS')) {
+    pick.index = (pick.index + cols) % pick.options.length;
+    AudioSys.uiMove();
+  }
+  if (Input.hit('Enter') || Input.hit('Space') || Input.hit('KeyE')) {
+    helperPickChoose(pick.options[pick.index]);
+    return;
+  }
+  if (Input.hit('Escape') || Input.hit('KeyM')) { enterMenu(); return; }
+}
+
+function drawHelperPick() {
+  const t = Game.time;
+  const pick = Game.helperPick;
+  const def = LEVELS[Game.levelIndex];
+  const theme = def ? def.theme : 'forest';
+  drawBackdrop(theme, t * 4, t);
+  ctx.fillStyle = 'rgba(4,6,9,0.58)';
+  ctx.fillRect(0, 0, W, H);
+  drawVignette(0.8);
+  Tex.filmGrain(t, 0.04);
+  if (!pick) return;
+
+  drawPanelBox(W / 2 - 392, 78, 784, 386, { radius: 2, bg: 'rgba(20,24,28,0.96)' });
+  drawText('ESCOLHA SEU AJUDANTE', W / 2, 118, 24, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('Um caçador por fase. O poder é usado com Q e recarrega em 1 minuto.',
+    W / 2, 144, 10, 'rgba(210,202,184,0.72)', 'center', UI.uiFont);
+  drawText(def ? def.name.toUpperCase() : '', W / 2, 160, 9, 'rgba(255,215,120,0.6)', 'center', UI.uiFont, 'bold');
+
+  const rows = helperPickRows();
+  for (const r of rows) {
+    const id = pick.options[r.i];
+    const info = helperInfo(id);
+    const ch = CHARACTERS[id];
+    const sel = r.i === pick.index;
+    drawPanelBox(r.x, r.y, r.w, r.h, {
+      radius: 2,
+      bg: sel ? 'rgba(48,44,34,0.98)' : 'rgba(28,32,36,0.95)',
+      border: sel ? '#e8c96a' : '#6f767e',
+      rivets: false
+    });
+    drawPortrait(id, r.x + 34, r.y + 38, 20, t);
+    drawText((ch ? ch.name : info.name).toUpperCase(), r.x + 62, r.y + 26, 10,
+      sel ? '#fff0c8' : '#e2e6ea', 'left', UI.uiFont, 'bold');
+    drawText(info.power, r.x + 62, r.y + 42, 9, sel ? '#ffd27a' : '#9fd7ff', 'left', UI.uiFont, 'bold');
+    let dy = r.y + 60;
+    for (const ln of wrapText(info.desc, r.w - 20, '9px ' + UI.uiFont).slice(0, 2)) {
+      drawText(ln, r.x + 10, dy, 9, sel ? '#d8dde2' : '#9aa2aa', 'left', UI.uiFont);
+      dy += 12;
+    }
+    if (sel) {
+      ctx.save();
+      ctx.fillStyle = '#ffbf3a';
+      ctx.fillRect(r.x + 4, r.y + 8, 3, r.h - 16);
+      ctx.restore();
+    }
+  }
+
+  const chosen = pick.options[pick.index];
+  drawText(Input.touchMode
+    ? 'toque no ajudante para confirmar'
+    : 'SETAS escolher  •  ENTER confirmar  •  ESC voltar ao menu',
+    W / 2, 440, 10, 'rgba(225,218,200,0.7)', 'center', UI.uiFont, 'bold');
+  drawText('Poder escolhido: ' + helperInfo(chosen).name + ' — ' + helperInfo(chosen).power,
+    W / 2, 494, 11, '#ffe08a', 'center', UI.uiFont, 'bold');
   drawPointer();
 }
 
@@ -1185,7 +1317,7 @@ function drawLendas() {
 
 /* ---------------- caçadores ---------------- */
 function huntersList() {
-  const ids = ['renato', 'william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan', 'trex'];
+  const ids = ['renato', 'william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan'];
   return ids;
 }
 function hunterCards() {
@@ -1289,7 +1421,7 @@ function drawHunters() {
     const unlocked = c.id === 'trex' ? rescued.indexOf('trex') !== -1 : rescued.indexOf(c.id) !== -1;
     drawPanelBox(c.x, c.y, c.w, c.h, { radius: 2, bg: unlocked ? 'rgba(28,32,36,0.94)' : 'rgba(20,22,26,0.92)', border: unlocked ? '#8a9098' : '#555b62' });
 
-    drawHunterBadge(c.id, c.x + 42, c.y + 38, 26, t, !unlocked);
+    drawHunterBadge(c.id, c.x + 42, c.y + 38, 26, t, !unlocked, 'classico');
     drawText(unlocked ? ch.name : '???', c.x + 78, c.y + 30, 13, unlocked ? '#f2f2ea' : '#7c828a', 'left', UI.pixelFont, 'bold');
     drawText(unlocked ? (c.id === 'trex' ? 'VISUAL SECRETO' : 'RESGATADO') : hunterUnlockHint(c.id),
       c.x + 78, c.y + 46, 8, unlocked ? (c.id === 'trex' ? '#9fd36a' : '#9fd36a') : '#8a9098', 'left', UI.pixelFont, 'bold');
@@ -1321,7 +1453,7 @@ function drawHunters() {
 /* ---------------- loja ---------------- */
 function shopRows() {
   const rows = [];
-  const h = 60, gap = 8, startY = 92, w = 470, x = 30;
+  const h = 52, gap = 6, startY = 86, w = 470, x = 30;
   for (let i = 0; i < SKINS.length; i++) rows.push({ x, y: startY + i * (h + gap), w, h, i });
   return rows;
 }
@@ -1630,7 +1762,7 @@ function drawHowto() {
     ['CLIQUE  ou  J', 'Atirar  (munição limitada)'],
     ['K', 'Faca  (corpo a corpo, deflete projéteis)'],
     ['G', 'Granada'],
-    ['Q', 'Trocar de personagem resgatado'],
+    ['Q', 'Chamar o poder do ajudante (1x por minuto)'],
     ['ESC', 'Pausar'],
     ['M / T', 'Som  /  Dublagem (pt-BR)']
   ];
@@ -1644,11 +1776,11 @@ function drawHowto() {
   }
 
   y += 10;
-  drawText('Cada fase esconde 3 estrelas. Com as 15, o T-Rex aparece.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('Cada fase esconde 3 estrelas e uma arma secreta: AK-47 ou 12 Doze.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Chefes enfurecem com metade da vida. Gerencie munição e granadas.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('Chefes enfurecem com metade da vida. Pule na cabeça deles para ferir sem levar dano.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
   y += 22;
-  drawText('Se cair em abismos, você se machuca - mas os amigos não podem esperar.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
+  drawText('O T-Rex virou visual secreto da loja. Pedricoph é o único caçador controlável.', W / 2, y, 11, '#b8c0c8', 'center', UI.pixelFont);
 
   drawText(Input.touchMode ? 'toque para voltar' : 'ENTER / ESC voltar', W / 2, 516, 10, '#8a9098', 'center', UI.pixelFont);
   drawPointer();
@@ -1694,6 +1826,63 @@ function updateCutscene(dt) {
   }
 }
 
+function drawOuijaScene(t) {
+  /* casa abandonada: uma única janela no fundo, mesa e tabuleiro ouija */
+  ctx.save();
+  ctx.fillStyle = 'rgba(7,5,9,0.5)';
+  ctx.fillRect(0, 22, W, 340);
+
+  /* janela única */
+  const wx = W / 2, wy = 112;
+  const mg = ctx.createRadialGradient(wx, wy, 8, wx, wy, 150);
+  mg.addColorStop(0, 'rgba(150,170,210,0.30)');
+  mg.addColorStop(0.55, 'rgba(80,100,150,0.12)');
+  mg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(wx, wy, 150, 0, 7); ctx.fill();
+
+  ctx.fillStyle = '#0b0d14';
+  ctx.fillRect(wx - 74, wy - 84, 148, 168);
+  ctx.strokeStyle = '#3a3226';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(wx - 74, wy - 84, 148, 168);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(wx, wy - 84); ctx.lineTo(wx, wy + 84);
+  ctx.moveTo(wx - 74, wy); ctx.lineTo(wx + 74, wy);
+  ctx.stroke();
+
+  /* mesa comprida e cadeiras */
+  ctx.fillStyle = '#241a12';
+  ctx.fillRect(wx - 250, 276, 500, 22);
+  ctx.fillStyle = '#3a2a1a';
+  ctx.fillRect(wx - 250, 276, 500, 6);
+  ctx.fillStyle = '#1a120c';
+  ctx.fillRect(wx - 230, 298, 14, 66);
+  ctx.fillRect(wx + 216, 298, 14, 66);
+
+  /* tabuleiro ouija */
+  ctx.fillStyle = '#cfc6ae';
+  ctx.fillRect(wx - 96, 282, 192, 9);
+  ctx.fillStyle = 'rgba(40,30,20,0.75)';
+  for (let i = 0; i < 8; i++) ctx.fillRect(wx - 86 + i * 22, 285, 8, 2);
+  ctx.fillStyle = '#e8dcc0';
+  ctx.beginPath(); ctx.arc(wx + Math.sin(t * 0.9) * 46, 287, 4.2, 0, 7); ctx.fill();
+
+  /* vela acesa no centro */
+  const fl = 0.7 + Math.sin(t * 11) * 0.18 + Math.sin(t * 23) * 0.08;
+  const vg = ctx.createRadialGradient(wx, 254, 2, wx, 254, 70 * fl);
+  vg.addColorStop(0, 'rgba(255,210,120,0.45)');
+  vg.addColorStop(1, 'rgba(255,150,50,0)');
+  ctx.fillStyle = vg;
+  ctx.beginPath(); ctx.arc(wx, 254, 70 * fl, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8dcc0';
+  ctx.fillRect(wx - 4, 258, 8, 20);
+  ctx.fillStyle = '#ffcf6a';
+  ctx.beginPath(); ctx.ellipse(wx, 252, 3.4 * fl, 8 * fl, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
 function drawCutscene() {
   const c = Game.cutscene;
   if (!c) return;
@@ -1701,6 +1890,7 @@ function drawCutscene() {
   drawBackdrop(c.theme || 'forest', t * 7, t);
   drawVignette(0.85);
   Tex.filmGrain(t, 0.055);
+  if (c.key === 'casa') drawOuijaScene(t);
 
   // barras de cinema
   ctx.fillStyle = '#000';
@@ -1854,7 +2044,7 @@ function drawHUD() {
   ctx.save();
   ctx.beginPath(); ctx.arc(48, 48, 22, 0, 7); ctx.clip();
   ctx.fillStyle = '#11130f'; ctx.fillRect(26, 26, 44, 44);
-  if (p.charId === 'trex') {
+  if (p.charId === 'trex' || (currentSkin() && currentSkin().figure === 'trex')) {
     ctx.fillStyle = s.color;
     ctx.beginPath(); ctx.ellipse(48, 52, 16, 12, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#2c1e12'; ctx.fillRect(50, 46, 12, 3);
@@ -1898,7 +2088,34 @@ function drawHUD() {
   const ammoPct = s.ammo > 0 ? Math.round(clamp(p.ammo / s.ammo, 0, 1) * 100) : 0;
   drawText('MUN ' + p.ammo + '/' + s.ammo + ' (' + ammoPct + '%)', 78, 72, 11.5, p.ammo > 0 ? 'rgba(232,216,170,0.9)' : '#e05a4a', 'left', UI.uiFont, 'bold');
   drawText('GRN ' + p.grenades, 232, 72, 11.5, p.grenades > 0 ? 'rgba(190,220,140,0.9)' : 'rgba(150,150,130,0.4)', 'left', UI.uiFont, 'bold');
-  if (Game.unlocked.length > 1) drawText('[Q] trocar', 322, 72, 10, 'rgba(170,162,145,0.5)', 'right');
+
+  /* ajudante escolhido: botão com o rosto + recarga de 1 minuto */
+  const hId = Game.helper;
+  const hInfo = helperInfo(hId);
+  const cd = Math.max(0, Game.helperCd || 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,8,10,0.5)';
+  roundRect(14, 94, 252, 42, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(232,201,106,0.14)';
+  ctx.lineWidth = 1;
+  roundRect(14, 94, 252, 42, 10); ctx.stroke();
+  ctx.restore();
+  if (hId) {
+    drawPortrait(hId, 38, 115, 16, Game.time);
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = cd > 0 ? 'rgba(255,154,106,0.85)' : 'rgba(159,215,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(38, 115, 19, -Math.PI / 2, -Math.PI / 2 + (1 - cd / 60) * Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawText(hInfo.name.toUpperCase(), 62, 109, 10, '#e8d8ae', 'left', UI.uiFont, 'bold');
+    drawText(cd > 0 ? 'RECARGA ' + Math.ceil(cd) + 's' : '[Q] ' + hInfo.power.toUpperCase(),
+      62, 124, 9, cd > 0 ? '#ff9a6a' : '#9fd7ff', 'left', UI.uiFont, 'bold');
+  } else {
+    drawText('SEM AJUDANTE', 62, 109, 10, '#8a9098', 'left', UI.uiFont, 'bold');
+    drawText('[Q] escolha antes da fase', 62, 124, 9, '#8a9098', 'left', UI.uiFont);
+  }
 
   // estrelas
   ctx.save();
@@ -1921,8 +2138,8 @@ function drawHUD() {
 
   if (Game.levelDef) {
     drawText(Game.levelDef.name.toUpperCase(), W - 24, 92, 11, 'rgba(200,192,176,0.45)', 'right', UI.uiFont, 'bold');
-    if (Game.levelDef.stage2) {
-      const et = Game.stage2Shown ? 'ETAPA 2/2' : 'ETAPA 1/2';
+    if (Game.stageGates && Game.stageGates.length) {
+      const et = 'ETAPA ' + Math.min(stageCount(), Game.stageIndex + 1) + '/' + stageCount();
       drawText(et, W - 24, 106, 9, 'rgba(255,215,120,0.55)', 'right', UI.uiFont, 'bold');
     }
   }
@@ -1957,8 +2174,8 @@ function drawHUD() {
     roundRect(W / 2 - 360, H - 52, 720, 30, 8);
     ctx.fill();
     drawText(Input.touchMode
-      ? '◀ ▶ mover  •  PULAR  •  TIRO  •  FACA  •  GRN  •  Q trocar  •  II pausar'
-      : 'A/D mover  •  ESPAÇO pular  •  MOUSE mirar  •  CLIQUE/J atirar  •  K faca  •  G granada  •  Q trocar',
+      ? '◀ ▶ mover  •  PULAR  •  TIRO  •  FACA  •  GRN  •  AJUDANTE  •  II pausar'
+      : 'A/D mover  •  ESPAÇO pular  •  MOUSE mirar  •  CLIQUE/J atirar  •  K faca  •  G granada  •  Q ajudante',
       W / 2, H - 32, 11.5, 'rgba(225,218,200,0.85)', 'center', UI.uiFont);
     ctx.restore();
   }
@@ -2061,14 +2278,74 @@ function drawUnlock() {
   drawText(ch.name.toUpperCase(), W / 2, 338, 28, '#f4e8c4', 'center', UI.pixelFont, 'bold');
   drawText(ch.desc, W / 2, 366, 13, '#d8dde2', 'center', UI.pixelFont);
   if (u.trex) {
-    drawText('As 15 estrelas despertaram a lenda.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
+    drawText('A lenda agora é um visual da loja.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
   } else {
-    drawText('Novo personagem disponível!  (Q para trocar)', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
+    drawText('Novo ajudante disponível! Escolha na próxima fase.', W / 2, 392, 12, '#9fd36a', 'center', UI.pixelFont, 'bold');
   }
   const a = 0.45 + 0.55 * Math.sin(t * 5);
   drawText(Input.touchMode ? 'TOQUE para continuar' : 'ENTER para continuar', W / 2, 432, 12, 'rgba(255,224,138,' + a + ')', 'center', UI.pixelFont, 'bold');
   ctx.restore();
   drawPointer();
+}
+
+function drawHunterTree(cx, baseY, t) {
+  ctx.save();
+  /* aura */
+  const gl = ctx.createRadialGradient(cx, baseY - 84, 8, cx, baseY - 70, 140);
+  gl.addColorStop(0, 'rgba(255,214,120,0.18)');
+  gl.addColorStop(1, 'rgba(255,180,60,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.arc(cx, baseY - 70, 140, 0, 7); ctx.fill();
+  /* tronco e raizes */
+  ctx.strokeStyle = '#2a1c10';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.quadraticCurveTo(cx - 4, baseY - 30, cx - 2, baseY - 68);
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(cx - 2, baseY - 62);
+  ctx.lineTo(cx - 32, baseY - 92);
+  ctx.moveTo(cx - 2, baseY - 62);
+  ctx.lineTo(cx + 30, baseY - 94);
+  ctx.moveTo(cx - 2, baseY - 74);
+  ctx.lineTo(cx - 44, baseY - 118);
+  ctx.moveTo(cx - 2, baseY - 74);
+  ctx.lineTo(cx + 46, baseY - 120);
+  ctx.stroke();
+  /* raizes no chão */
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.lineTo(cx - 26, baseY + 8);
+  ctx.moveTo(cx, baseY);
+  ctx.lineTo(cx + 28, baseY + 8);
+  ctx.stroke();
+  /* copa */
+  const canopy = [
+    [0, -132, 58], [-48, -112, 44], [48, -112, 44],
+    [-26, -166, 40], [28, -164, 40], [0, -190, 32]
+  ];
+  for (let i = 0; i < canopy.length; i++) {
+    const c = canopy[i];
+    ctx.fillStyle = i % 2 ? '#223a20' : '#2b4826';
+    ctx.beginPath(); ctx.arc(cx + c[0], baseY + c[1], c[2], 0, 7); ctx.fill();
+  }
+  /* oito marcas de mão brilhando na copa */
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI * 0.92 + (i / 7) * Math.PI * 0.84;
+    const hx = cx + Math.cos(a) * 86;
+    const hy = baseY - 116 + Math.sin(a) * 58;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.3);
+    ctx.fillStyle = 'rgba(255,224,138,' + (0.35 + pulse * 0.45) + ')';
+    ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.18 + pulse * 0.2;
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
 }
 
 function drawCredits() {
@@ -2079,14 +2356,17 @@ function drawCredits() {
   drawVignette(0.72);
   drawBackButton();
 
-  drawPanelBox(W / 2 - 300, 120, 600, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
-  drawText('FIM DO EPISÓDIO', W / 2, 176, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
-  drawText('"As lendas continuam."', W / 2, 216, 14, '#ffd27a', 'center', UI.pixelFont);
-  drawText('Obrigado por jogar.', W / 2, 266, 16, '#f2f2ea', 'center', UI.pixelFont);
-  drawText('Pedricoph  *  Roma  *  Samuelzera  *  Guga  *  Boto BC', W / 2, 306, 10, '#b8c0c8', 'center', UI.pixelFont);
-  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 340, 12, '#ffe08a', 'center', UI.pixelFont, 'bold');
-  if (totalStars() >= 15) drawText('T-Rex desbloqueado. A mata respeita voce.', W / 2, 366, 11, '#9fd36a', 'center', UI.pixelFont);
-  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 452, 10, '#8a9098', 'center', UI.pixelFont);
+  drawPanelBox(W / 2 - 340, 84, 680, 404, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
+  drawText('FIM DO EPISÓDIO', W / 2, 126, 32, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('"As lendas continuam."', W / 2, 156, 13, '#ffd27a', 'center', UI.pixelFont);
+
+  drawHunterTree(W / 2, 352, t);
+
+  drawText('A ÁRVORE DOS CAÇADORES', W / 2, 378, 10, 'rgba(255,224,138,0.78)', 'center', UI.uiFont, 'bold');
+  drawText('Pedricoph  •  Guga  •  Samuelzera  •  Moonskull', W / 2, 402, 11, '#d8dde2', 'center', UI.uiFont, 'bold');
+  drawText('Miguel  •  Emanuel  •  Boto BC  •  William', W / 2, 420, 11, '#d8dde2', 'center', UI.uiFont, 'bold');
+  drawText('Estrelas coletadas: ' + totalStars() + ' / 27', W / 2, 448, 11, '#ffe08a', 'center', UI.uiFont, 'bold');
+  drawText(Input.touchMode ? 'TOQUE para voltar ao menu' : 'ENTER voltar ao menu', W / 2, 470, 10, '#8a9098', 'center', UI.uiFont);
   drawPointer();
 }
 /* ---------------- controles de toque ---------------- */
@@ -2102,6 +2382,18 @@ function drawTouchControls() {
     ctx.strokeStyle = held ? '#ffe9a8' : 'rgba(232,201,106,0.75)';
     ctx.lineWidth = held ? 2.4 : 1.4;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+    if (b.id === 'helper' && Game.helper) {
+      drawPortrait(Game.helper, b.x, b.y, b.r - 7, Game.time);
+      const cd = Math.max(0, Game.helperCd || 0);
+      if (cd > 0) {
+        ctx.strokeStyle = 'rgba(255,154,106,0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r - 2, -Math.PI / 2, -Math.PI / 2 + (1 - cd / 60) * Math.PI * 2);
+        ctx.stroke();
+      }
+      continue;
+    }
     const size = b.label.length > 3 ? 10 : (b.label.length > 1 ? 11 : 14);
     drawText(b.label, b.x, b.y + size * 0.35, size, '#f4e8c4', 'center', UI.uiFont, 'bold', held ? 1 : 0.9);
   }

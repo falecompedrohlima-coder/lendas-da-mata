@@ -219,7 +219,7 @@ const LEVELS = [
       { kind: 'trap', x: 4700, period: 2.8, phase: 0.7 },
       { kind: 'trap', x: 5500, period: 2.7, phase: 1.5 }
     ],
-    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['shoot', 'summon', 'lunge'], palette: '#5a3a2a', eyes: '#d8b070' },
+    boss: { name: 'O Coronel', hp: 820, w: 118, h: 176, speed: 46, attacks: ['whip', 'doze', 'shoot', 'summon', 'lunge'], palette: '#5a3a2a', eyes: '#d8b070' },
     arena: { start: 6320, wall: 6290 }
   },
 
@@ -371,12 +371,15 @@ const LEVELS = [
     id: 'hospital',
     name: 'Hospital Abandonado',
     theme: 'hospital',
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 1400, theme: 'hospital' }],
     width: 7300,
     intro: 'l6i', outro: 'l6o', rescue: 'roma',
-    objective: 'Cruze os corredores em duas etapas e derrote o Fantasma para salvar Moonskull.',
+    objective: 'Três etapas: chegue ao hospital, cruze os corredores e derrote o Fantasma para salvar Moonskull.',
     legend: 'Espírito ligado a um antigo hospital desativado marcado por décadas de dor, sofrimento e diversas mortes. As almas presas nos corredores escuros e no necrotério assombram o prédio em ruínas e atacam os invasores.',
-    stage2: { x: 3450 },
-    stage2Sub: 'O andar superior cedeu. Use as macas ou o piso que restou.',
+    stages: [
+      { x: 1400, title: 'ETAPA 2', sub: 'Dentro do hospital: os corredores já têm donos. Cuidado com os pacientes.', theme: 'hospital' },
+      { x: 3900, title: 'ETAPA 3', sub: 'Três caminhos: baixo, reto ou alto. O Fantasma ataca mais rápido.', theme: 'hospital' }
+    ],
     platforms: [
       G(0, 700), G(840, 540), G(1540, 540), G(2240, 540), G(2940, 560),
       G(3660, 540), G(4360, 540), G(5060, 560), G(5780, 1520),
@@ -389,6 +392,8 @@ const LEVELS = [
       B(3660, 400, 220), B(3960, 350, 220), B(4260, 400, 220),
       B(4560, 350, 220), B(4860, 400, 220), B(5160, 350, 220),
       B(5460, 400, 220), B(5760, 390, 200),
+      /* etapa 3: caminho de baixo (lajes rebaixadas entre os vãos) */
+      B(4180, 432, 190), B(4880, 432, 190), B(5580, 432, 190),
       ...RUN(3700, 250, 2, 190, 120),
       ...RUN(4080, 200, 2, 190, 120),
       ...RUN(4460, 250, 2, 190, 120),
@@ -397,15 +402,18 @@ const LEVELS = [
       ...RUN(5600, 300, 2, 190, 120), P(5900, 360, 160)
     ],
     enemies: [
-      E('walker', 300, GROUND), E('walker', 900, GROUND), E('walker', 1600, GROUND),
-      E('walker', 2300, GROUND), E('walker', 3000, GROUND), E('walker', 3720, GROUND),
-      E('walker', 4420, GROUND), E('walker', 5120, GROUND), E('walker', 5820, GROUND),
+      /* etapa 1 (fora do hospital): nenhum inimigo, só a caminhada até a porta */
+      E('walker', 1580, GROUND), E('walker', 2300, GROUND), E('walker', 3000, GROUND),
+      E('walker', 3720, GROUND), E('walker', 4420, GROUND), E('walker', 5120, GROUND),
+      E('walker', 5820, GROUND),
       E('walker', 3960, 350, 80), E('walker', 4860, 400, 80),
-      E('spitter', 480, 370, 55), E('spitter', 1200, 310, 55),
-      E('spitter', 1900, 370, 55), E('spitter', 2600, 370, 55),
+      E('patient', 2050, GROUND), E('patient', 2750, GROUND), E('patient', 3350, GROUND),
+      E('patient', 4100, GROUND), E('patient', 4750, GROUND), E('patient', 5480, GROUND),
+      E('patient', 6100, GROUND, 90),
+      E('spitter', 1750, 370, 55), E('spitter', 2600, 370, 55),
       E('spitter', 3300, 310, 55), E('spitter', 4300, 400, 55), E('spitter', 5460, 400, 55),
-      E('flyer', 700, 270), E('flyer', 1500, 250), E('flyer', 2200, 270),
-      E('flyer', 2900, 250), E('flyer', 4100, 220), E('flyer', 5300, 220)
+      E('flyer', 1900, 250), E('flyer', 2650, 270), E('flyer', 3400, 250),
+      E('flyer', 4100, 220), E('flyer', 5300, 220)
     ],
     stars: [S(865, 265), S(2125, 265), S(4895, 155)],
     pickups: [
@@ -426,7 +434,7 @@ const LEVELS = [
       { kind: 'trap', x: 5500, period: 2.7, phase: 1.7 },
       { kind: 'trap', x: 6100, period: 2.5, phase: 0.4 }
     ],
-    boss: { name: 'O Fantasma', hp: 900, w: 110, h: 160, speed: 54, attacks: ['blink', 'orbs', 'rain', 'summon'], palette: '#8aa6b8', eyes: '#d8f6ff', floating: true },
+    boss: { name: 'O Fantasma', hp: 900, w: 110, h: 160, speed: 54, fast: true, attacks: ['blink', 'orbs', 'rain', 'summon'], palette: '#8aa6b8', eyes: '#d8f6ff', floating: true },
     arena: { start: 6420, wall: 6390 }
   },
 
@@ -572,13 +580,14 @@ const LEVELS = [
     id: 'ouro',
     name: 'Caverna da Mãe do Ouro',
     theme: 'gold',
-    themeZones: [{ x: 0, theme: 'forest' }, { x: 2200, theme: 'gold' }],
+    themeZones: [{ x: 0, theme: 'forest' }, { x: 3100, theme: 'gold' }],
     width: 7400,
     intro: 'l9i', outro: 'final', rescue: null,
-    objective: 'Saia da floresta, cruze a caverna dourada em duas etapas e derrote a Mãe do Ouro.',
+    objective: 'Na superfície, ache o túnel descendente. Na caverna, cuidado com os besouros de ouro e derrote a Mãe do Ouro.',
     legend: 'Entidade do folclore que se manifesta como uma intensa bola de fogo voando sobre a floresta em direção a riachos e cavernas onde esconde suas riquezas. Ela protege o ouro guardado nas pedras e amaldiçoa ou persegue qualquer pessoa gananciosa que tente tocar em seu tesouro.',
-    stage2: { x: 3600 },
-    stage2Sub: 'O ouro pulsa. Cuidado com as armadilhas, os besouros e o sacerdote.',
+    stages: [
+      { x: 3100, title: 'ETAPA 2', sub: 'O túnel desce para a caverna dourada. Os besouros de ouro atacam.', theme: 'gold' }
+    ],
     platforms: [
       G(0, 700), G(840, 520), G(1500, 520), G(2160, 520), G(2820, 520),
       G(3480, 540), G(4160, 520), G(4820, 540), G(5500, 1900),
@@ -589,6 +598,8 @@ const LEVELS = [
       ...RUN(2200, 260, 3, 185, 120),
       ...RUN(2760, 310, 3, 185, 120),
       ...RUN(3320, 260, 2, 185, 120),
+      /* túnel descendente para a caverna (etapa 2) */
+      P(2860, 420, 150), P(3010, 438, 130), P(3140, 452, 140),
       B(3480, 400, 220), B(3780, 350, 200), B(4080, 400, 220),
       B(4380, 340, 220), B(4680, 390, 220), B(4980, 340, 220),
       B(5280, 400, 220), B(5580, 350, 220), B(5880, 400, 240),
@@ -612,9 +623,9 @@ const LEVELS = [
       E('spitter', 520, 260, 55), E('spitter', 1740, 240, 55),
       E('spitter', 2400, 240, 55), E('spitter', 3060, 240, 55),
       E('spitter', 4400, 340, 55), E('spitter', 5300, 400, 55),
-      E('beetle', 2350, GROUND), E('beetle', 2950, GROUND), E('beetle', 3520, GROUND),
-      E('beetle', 4200, GROUND), E('beetle', 4800, GROUND), E('beetle', 5450, GROUND),
-      E('beetle', 6100, GROUND),
+      E('beetle', 3220, GROUND), E('beetle', 3500, GROUND), E('beetle', 3900, GROUND),
+      E('beetle', 4300, GROUND), E('beetle', 4800, GROUND), E('beetle', 5480, GROUND),
+      E('beetle', 6120, GROUND),
       E('priest', 6180, GROUND, 0)
     ],
     stars: [S(1145, 215), S(2285, 215), S(5475, 155)],
@@ -639,6 +650,26 @@ const LEVELS = [
     arena: { start: 6520, wall: 6490 }
   }
 ];
+
+/* Armas secretas: uma em cada fase, escondida nos caminhos altos.
+   Alternam entre AK-47 (rajada rápida) e 12 Doze (quatro balas por tiro). */
+const SECRET_WEAPONS = {
+  floresta:   { type: 'weapon_ak',   x: 5195, y: 245 },
+  covil:      { type: 'weapon_doze', x: 5155, y: 245 },
+  casarao:    { type: 'weapon_ak',   x: 5035, y: 275 },
+  bruxa:      { type: 'weapon_doze', x: 5015, y: 185 },
+  bode:       { type: 'weapon_ak',   x: 5045, y: 245 },
+  hospital:   { type: 'weapon_doze', x: 4895, y: 195 },
+  inferno:    { type: 'weapon_ak',   x: 5095, y: 245 },
+  espantalho: { type: 'weapon_doze', x: 4935, y: 195 },
+  ouro:       { type: 'weapon_ak',   x: 5475, y: 195 }
+};
+for (const def of LEVELS) {
+  const sw = SECRET_WEAPONS[def.id];
+  if (!sw) continue;
+  def.pickups = def.pickups || [];
+  if (!def.pickups.some(p => p.type === sw.type)) def.pickups.push(Object.assign({}, sw));
+}
 
 const CHAPTER_UNLOCKS = ['renato','william','tiagao','miguel','leo','emanuel','roma','renan','renan'];
 

@@ -20,6 +20,7 @@ function spawnBoss() {
     t: 0, intro: 1.8, hitFlash: 0,
     action: null, actionTimer: 1.5, lastAttack: null,
     dir: rev ? 1 : -1, enraged: false, dead: false, deadT: 0,
+    fast: !!cfg.fast,
     dy: 0, dvy: 0, bob: 0, alpha: 1,
     ghostly: def.id === 'hospital',
     ghostVisible: true, ghostT: 2.2, diving: false
@@ -38,6 +39,15 @@ function spawnBoss() {
   const side = rev ? -1 : 1;
   Game.pickups.push({ x: def.arena.start + 70 * side, y: GROUND - 34, base: GROUND - 34, type: 'ammo', bob: 0, taken: false });
   Game.pickups.push({ x: def.arena.start + 140 * side, y: GROUND - 34, base: GROUND - 34, type: 'hp', bob: 2, taken: false });
+
+  /* Duas plataformas na arena: uma em cada ponta, para o jogador lutar por cima.
+     Ficam a 150 px do chão: dentro do alcance do pulo de Pedricoph (160 px). */
+  const platY = GROUND - 150;
+  const pw = 156;
+  const leftX = rev ? 60 : def.arena.start + 46;
+  const rightX = rev ? Math.max(240, def.arena.start - 220) : def.width - 236;
+  Game.platforms.push({ x: leftX, y: platY, w: pw, h: 16, type: 'oneway', move: null, baseY: platY, prevY: platY, phase: 0 });
+  Game.platforms.push({ x: rightX, y: platY, w: pw, h: 16, type: 'oneway', move: null, baseY: platY, prevY: platY, phase: 0 });
 }
 
 /* posição visual do chefe (o corpo flutuante da Bruxa fica acima do pé lógico) */
@@ -113,7 +123,7 @@ function updateBoss(dt) {
     if (b.action && b.action.t > b.action.dur) {
       b.diving = false;
       b.action = null;
-      b.actionTimer = b.enraged ? 0.9 : 1.25;
+      b.actionTimer = (b.enraged ? 0.9 : 1.25) * (b.fast ? 0.66 : 1);
     }
   } else {
     b.actionTimer -= dt;
@@ -138,7 +148,7 @@ function pickBossAction(b) {
     spikes: 1.7, dash: 1.6, summon: 1.3, ring: 1.5, orbs: 1.7,
     blink: 1.7, rain: 2.5, pillars: 1.9, wave: 1.7, leap: 2.1,
     claw: 1.1, lunge: 1.2, slam: 1.4, charge: 1.35, pounce: 1.9,
-    shoot: 1.8, dive: 2.5, crows: 1.7
+    shoot: 1.8, dive: 2.5, crows: 1.7, whip: 1.35, doze: 1.6
   };
   b.action = { name, t: 0, dur: durs[name] || 1.6, fired: false, fired2: false, spawnT: 0, landed: false, jumping: false };
 }
@@ -369,6 +379,41 @@ function runBossAction(b, dt) {
       /* depois dos tiros ele recarrega: janela ideal para contra-atacar */
       break;
 
+    case 'whip':
+      if (!a.fired && a.t > 0.42) {
+        a.fired = true;
+        b.dir = sign(px - b.x) || b.dir;
+        const reach = b.w * 1.15;
+        const box = { x: b.dir > 0 ? b.x - 10 : b.x - reach + 10, y: b.y - b.h + 8, w: reach, h: b.h - 10 };
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(17, b.x);
+        spawnBurst(b.x + b.dir * b.w * 0.7, b.y - b.h * 0.55, 7, '#b89a68', { max: 140, lifeMax: 0.3, grav: 800 });
+        AudioSys.knife();
+        Game.shake = Math.max(Game.shake, 4);
+      }
+      break;
+
+    case 'doze':
+      if (!a.fired && a.t > 0.5) {
+        a.fired = true;
+        b.dir = sign(px - b.x) || b.dir;
+        for (let i = -2; i <= 2; i++) {
+          const sx = b.x + b.dir * b.w * 0.35;
+          const sy = bossVisualY(b) - b.h * 0.56;
+          const ang = Math.atan2((p.y + p.h * 0.5) - sy, px - sx) + i * 0.13;
+          spawnBullet(sx, sy, ang, 980, 12, false, {
+            kind: 'bullet', r: 3, color: '#ffcf7a', life: 0.5
+          });
+        }
+        /* a coronha e o cano curto tambem machucam de perto */
+        if (!playerAboveBoss(p, b) && Math.abs(px - b.x) < 128 && Math.abs(py - (b.y - b.h * 0.5)) < b.h * 0.7) {
+          hurtPlayer(20, b.x);
+        }
+        spawnBurst(b.x + b.dir * b.w * 0.45, bossVisualY(b) - b.h * 0.56, 12, '#ffe6a2', { max: 220, lifeMax: 0.3 });
+        AudioSys.shoot(true);
+        Game.shake = Math.max(Game.shake, 7);
+      }
+      break;
+
     case 'dive':
       if (!a.fired && a.t > 0.5) {
         a.fired = true;
@@ -484,6 +529,11 @@ function drawBoss() {
     ctx.fill();
   }
 
+  ctx.save();
+  const flip = b.dir || -1;
+  ctx.translate(b.x, 0);
+  ctx.scale(flip, 1);
+  ctx.translate(-b.x, 0);
   if (theme === 'forest') drawBossCorpo(b, y, flash);
   else if (theme === 'cave') drawBossCriatura(b, y, flash);
   else if (theme === 'mansion') drawBossCoronel(b, y, flash);
@@ -492,6 +542,7 @@ function drawBoss() {
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);
   else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
   else drawBossOuro(b, y, flash);
+  ctx.restore();
 
   if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
@@ -1313,7 +1364,7 @@ function drawBossCoronel(b, y, flash) {
 
   ctx.save();
   ctx.translate(b.x, y);
-  ctx.scale(dir, 1);
+  /* direção agora é aplicada no drawBoss (todos os chefes viram) */
 
   /* pernas */
   ctx.fillStyle = pantsDk;
@@ -1400,6 +1451,38 @@ function drawBossCoronel(b, y, flash) {
   /* dedos */
   ctx.fillStyle = hand;
   for (let i = 0; i < 3; i++) ctx.fillRect(85 + tx, armY + 3 + i * 3, 6, 2);
+
+  /* doze (espingarda de cano curto) na mao da frente */
+  const whipA = b.action && b.action.name === 'whip' ? Math.min(1, b.action.t / 0.5) : 0;
+  ctx.fillStyle = '#2a1d14';
+  ctx.fillRect(70 + tx, armY + 3, 32, 6);
+  ctx.fillStyle = '#5a3a22';
+  ctx.fillRect(66 + tx, armY + 2, 12, 8);
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(98 + tx, armY + 2, 5, 7);
+  ctx.fillStyle = '#1c120a';
+  ctx.fillRect(74 + tx, armY + 9, 8, 6);
+  if (b.action && b.action.name === 'doze' && b.action.t > 0.5 && b.action.t < 0.72) {
+    const g = ctx.createRadialGradient(105 + tx, armY + 5, 1, 105 + tx, armY + 5, 20);
+    g.addColorStop(0, '#fff8c8');
+    g.addColorStop(0.4, '#ffcf5a');
+    g.addColorStop(1, 'rgba(255,140,30,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(105 + tx, armY + 5, 20, 0, 7); ctx.fill();
+  }
+  /* chicote na mao de tras */
+  ctx.strokeStyle = '#6a4a2a';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(84 + tx, -111 + br);
+  ctx.quadraticCurveTo(112 + tx, -118 + br + whipA * 20, 138 + tx + whipA * 34, -96 + br - whipA * 52);
+  ctx.stroke();
+  ctx.strokeStyle = '#3a2618';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(80 + tx, -108 + br);
+  ctx.lineTo(88 + tx, -113 + br);
+  ctx.stroke();
 
   /* pescoco */
   ctx.fillStyle = skinSh;

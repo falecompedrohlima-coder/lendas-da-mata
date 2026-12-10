@@ -86,8 +86,28 @@ const SKINS = [
     id: 'espectral', name: 'Pele Espectral', price: 650,
     desc: 'Pálido como o que anda entre as árvores.',
     colors: { coat: '#3a4a52', pants: '#1a2228', hair: '#0c1014', skin: '#9fb8b0' }, accent: '#9fd7ff'
+  },
+  {
+    id: 'trex', name: 'Fantasia de T-Rex', price: 500,
+    desc: 'A mordida da lenda virou roupa de caçador. Visual secreto da loja.',
+    colors: null, accent: '#9fd36a', figure: 'trex'
   }
 ];
+
+/* Ajudantes resgatados: cada um entra em uma fase com um poder proprio. */
+const HELPER_IDS = ['william', 'tiagao', 'miguel', 'leo', 'emanuel', 'roma', 'renan'];
+const HELPERS = {
+  william: { name: 'William', power: 'Chuva de balas', desc: 'Mata inimigos comuns e fere o chefe.' },
+  tiagao:  { name: 'Samuelzera', power: 'Arma surpresa', desc: 'Saca uma AK-47 ou uma 12 na hora.' },
+  miguel:  { name: 'Miguel', power: 'Reforço', desc: 'Munição cheia e granadas extras.' },
+  leo:     { name: 'Guga', power: 'Proteção', desc: 'Escudo por 8s e munição extra.' },
+  emanuel: { name: 'Emanuel', power: 'Segunda chance', desc: 'Cura e garante uma vida extra.' },
+  roma:    { name: 'Moonskull', power: 'Drone', desc: 'Drone persegue e atira nos inimigos.' },
+  renan:   { name: 'Boto BC', power: 'Arsenal', desc: '+10 granadas para a luta.' }
+};
+function helperInfo(id) {
+  return HELPERS[id] || { name: 'Ajudante', power: 'Apoio', desc: 'Ajuda Pedricoph na fase.' };
+}
 
 function findSkin(id) {
   for (const s of SKINS) if (s.id === id) return s;
@@ -125,6 +145,27 @@ const SPEAKERS = {
 };
 
 const STORY = {
+  /* Cutscene de abertura: a noite do tabuleiro ouija na casa abandonada. */
+  casa: [
+    { s: 'narrator', t: 'Antes da mata, antes das lendas, havia uma casa abandonada no fim da estrada. Uma única janela no fundo, coberta pela noite.' },
+    { s: 'narrator', t: 'Oito amigos gravaram um vídeo ao redor de um tabuleiro ouija. A vela acendeu sozinha.' },
+    { s: 'renato', t: 'Ninguém tira a mão do tabuleiro. Se alguma coisa responder, a gente pergunta o nome.' },
+    { s: 'william', t: 'Pedricoph... a janela tá aberta. Eu fechei ela antes de gravar.' },
+    { s: 'narrator', t: 'A primeira lenda entrou pela janela e levou William. Sem barulho. Sem porta.' },
+    { s: 'tiagao', t: 'Will? WILL! Ele tava do meu lado...' },
+    { s: 'narrator', t: 'Depois veio Samuelzera. O tabuleiro marcou uma letra e ele sumiu da mesa.' },
+    { s: 'leo', t: 'Gente, as cadeiras... tem mais cadeiras do que a gente.' },
+    { s: 'narrator', t: 'Guga foi o terceiro. Miguel tentou correr, mas a casa já não tinha saída.' },
+    { s: 'miguel', t: 'A porta! A porta tá no mesmo lugar, mas não abre!' },
+    { s: 'narrator', t: 'Emanuel segurou a vela para iluminar o corredor. A chama o engoliu em silêncio.' },
+    { s: 'emanuel', t: 'Não solta a luz. Não deixa ela apagar...' },
+    { s: 'narrator', t: 'Moonskull foi o quinto. Boto BC o sexto. Um a um, as cadeiras foram ficando vazias.' },
+    { s: 'roma', t: 'Pedricoph, corre. A casa não quer a gente. Ela quer você.' },
+    { s: 'renan', t: 'Não olha pra janela! NÃO OLHA PRA JANELA!' },
+    { s: 'narrator', t: 'Quando a vela apagou, só restava Pedricoph. O tabuleiro apontava para a única janela do fundo.' },
+    { s: 'renato', t: 'Se eles estão vivos, eu vou buscar. Um por um. Mesmo que eu tenha que entrar na boca da mata.' },
+    { s: 'narrator', t: 'A janela se abriu. Do outro lado, a floresta esperava.' }
+  ],
   prologo: [
     { s: 'narrator', t: 'Interior do Paraná. Estrada velha, mata fechada, sinal morto desde o km 12.' },
     { s: 'narrator', t: 'Pedricoph, William, Moonskull, Samuelzera, Guga, Miguel, Emanuel e Boto BC vieram gravar mais um episódio do canal. Desta vez, um ritual de contato com uma entidade antiga.' },
@@ -239,13 +280,14 @@ const STORY = {
     { s: 'renato', t: 'Então a gente abre caminho. O ouro que brilha lá no fundo é dela. E ela já sabe que a gente chegou.' }
   ],
   final: [
-    { s: 'narrator', t: 'A Mãe do Ouro se desfez em poeira dourada. A caverna inteira estremeceu, e a saída se abriu como uma ferida de luz.' },
-    { s: 'tiagao', t: 'O sol. Eu nunca fiquei tão feliz de ver esse sol rachando.' },
-    { s: 'leo', t: 'E as fitas? Ninguém vai acreditar na gente.' },
-    { s: 'renan', t: 'Ninguém precisa acreditar. A gente sabe o que aconteceu. E o que ficou lá embaixo.' },
-    { s: 'roma', t: 'E a árvore que te salvou, Pedricoph? Ainda tá lá?' },
-    { s: 'renato', t: 'Ainda. E agora ela tem mais sete marcas de mão. Nós oito.' },
-    { s: 'narrator', t: 'A mata fechou atrás deles sem fazer barulho. Mas antes do motor da van ligar, todos ouviram a mesma coisa: uma voz de criança rindo entre as árvores.' },
+    { s: 'narrator', t: 'A Mãe do Ouro se desfez em poeira dourada. A caverna estremeceu e a saída se abriu como uma ferida de luz.' },
+    { s: 'tiagao', t: 'O sol! Eu nunca fiquei tão feliz de ver esse sol rachando.' },
+    { s: 'renan', t: 'E as fitas? Ninguém vai acreditar na gente.' },
+    { s: 'narrator', t: 'Ninguém precisa acreditar. Na van, alguém ligou o som no máximo. E a mata inteira ouviu a música.' },
+    { s: 'leo', t: 'Dança comigo, Pedricoph! A casa ficou pra trás, a mata ficou pra trás!' },
+    { s: 'roma', t: 'A árvore que te salvou... ainda tá lá. E agora tem oito marcas de mão.' },
+    { s: 'renato', t: 'Oito. Nós oito. William, Guga, Samuelzera, Moonskull, Miguel, Emanuel, Boto BC... e eu.' },
+    { s: 'narrator', t: 'Eles dançaram até o sol raiar, rindo alto para espantar o medo. A música venceu o silêncio da mata.' },
     { s: 'narrator', t: 'FIM DO EPISÓDIO. Obrigado por jogar. As lendas continuam.' }
   ]
 };
