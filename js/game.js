@@ -14,6 +14,7 @@ const Game = {
   confirmNew: false,
   levelIndex: 0,
   lowFx: false,
+  lowFxMax: false,
   levelDef: null,
   player: null,
   platforms: [],
@@ -413,6 +414,27 @@ function drawOrganicTerrain(pl, theme) {
 
   ctx.save();
   ctx.clip();
+  if (Game.lowFxMax) {
+    /* modo leve máximo: terreno chapado, sem textura/pedras/raízes */
+    const cols = TERRAIN_GRASS[theme] || TERRAIN_GRASS.forest;
+    ctx.fillStyle = cols[1];
+    ctx.fillRect(x - 12, y - 12, w + 24, thick + 28);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(x, y + Math.min(14, thick * 0.42), w, thick);
+    ctx.fillStyle = cols[2];
+    ctx.fillRect(x, y, w, 2);
+    for (let gx = x + 2; gx < x + w - 2; gx += 14) {
+      const gh = 3 + ((gx * 7919) % 5);
+      ctx.fillStyle = cols[((gx / 14) | 0) % cols.length];
+      ctx.fillRect(Math.round(gx), Math.round(y - gh), 2, gh + 1);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(5,7,5,0.42)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = terrainTexture(theme);
   ctx.fillRect(x - 12, y - 12, w + 24, thick + 28);
 
@@ -835,7 +857,9 @@ function frame(now) {
   try {
     Game.time += dt;
     update(dt);
-    draw();
+    /* no modo leve máximo desenha em 30 fps (atualiza a física em 60) */
+    Game._drawFlip = !Game._drawFlip;
+    if (!Game.lowFxMax || Game._drawFlip) draw();
     window.__framesDrawn = (window.__framesDrawn || 0) + 1;
     /* Só esconde o "Carregando..." depois do primeiro quadro desenhado de
        verdade. Se o canvas falhar, a mensagem continua visível. */
@@ -861,6 +885,7 @@ function boot() {
   AudioSys.muted = !!saveData.muted;
   AudioSys.tts = !!saveData.tts;
   Game.lowFx = computeLowFx();
+  Game.lowFxMax = saveData.lowFx === true;
   Game.unlocked = computeUnlocked();
   enterMenu();
   window.__gameBooted = true;

@@ -559,7 +559,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.6', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.7', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1494,12 +1494,13 @@ function settingsItems() {
       }
     },
     {
-      label: 'Modo leve (celular)', glyph: 'gear',
+      label: 'Modo leve (máxima otimização)', glyph: 'gear',
       value: saveData.lowFx === true ? 'Ligado' : saveData.lowFx === false ? 'Desligado' : 'Automático',
-      on: !!Game.lowFx,
+      on: saveData.lowFx === true ? true : saveData.lowFx === false ? false : undefined,
       act: () => {
         saveData.lowFx = saveData.lowFx === null ? true : saveData.lowFx === true ? false : null;
         Game.lowFx = computeLowFx();
+        Game.lowFxMax = saveData.lowFx === true;
         persist();
         AudioSys.uiSelect();
         Game.confirmNew = false;
@@ -1881,6 +1882,7 @@ function drawHUD() {
 
   // barra de vida
   const ratio = clamp(p.hp / s.hp, 0, 1);
+  const hpPct = Math.round(ratio * 100);
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   roundRect(106, 42, 190, 10, 4); ctx.fill();
@@ -1891,10 +1893,11 @@ function drawHUD() {
   ctx.fillStyle = hg;
   roundRect(106, 42, 190 * ratio, 10, 4); ctx.fill();
   ctx.restore();
-  drawText(Math.ceil(p.hp) + ' / ' + s.hp, 300, 51, 9.5, 'rgba(220,212,196,0.75)', 'right', UI.uiFont, 'bold');
+  drawText(Math.ceil(p.hp) + ' / ' + s.hp + ' (' + hpPct + '%)', 300, 51, 9.5, 'rgba(220,212,196,0.75)', 'right', UI.uiFont, 'bold');
 
-  drawText('MUN ' + p.ammo + '/' + s.ammo, 78, 72, 11.5, p.ammo > 0 ? 'rgba(232,216,170,0.9)' : '#e05a4a', 'left', UI.uiFont, 'bold');
-  drawText('GRN ' + p.grenades, 190, 72, 11.5, p.grenades > 0 ? 'rgba(190,220,140,0.9)' : 'rgba(150,150,130,0.4)', 'left', UI.uiFont, 'bold');
+  const ammoPct = s.ammo > 0 ? Math.round(clamp(p.ammo / s.ammo, 0, 1) * 100) : 0;
+  drawText('MUN ' + p.ammo + '/' + s.ammo + ' (' + ammoPct + '%)', 78, 72, 11.5, p.ammo > 0 ? 'rgba(232,216,170,0.9)' : '#e05a4a', 'left', UI.uiFont, 'bold');
+  drawText('GRN ' + p.grenades, 232, 72, 11.5, p.grenades > 0 ? 'rgba(190,220,140,0.9)' : 'rgba(150,150,130,0.4)', 'left', UI.uiFont, 'bold');
   if (Game.unlocked.length > 1) drawText('[Q] trocar', 322, 72, 10, 'rgba(170,162,145,0.5)', 'right');
 
   // estrelas
@@ -1997,25 +2000,23 @@ function pauseActions() {
 }
 function pauseLayout() {
   const acts = pauseActions();
-  const w = 320, h = 44, gap = 10, startY = 288;
+  const w = 320, h = 48, gap = 12;
+  const startY = H / 2 - 44;
   return { acts, rects: acts.map((a, i) => ({ x: W / 2 - w / 2, y: startY + i * (h + gap), w, h })) };
 }
 function updatePaused() {
   if (Input.hit('Escape') || Input.hit('Enter')) { Game.state = 'play'; return; }
   if (Input.hit('KeyR')) { startLevel(Game.levelIndex); return; }
   if (Input.hit('KeyM')) { enterMenu(); return; }
-  if (Input.touchMode && Input.mouse.clicked) {
-    const bw = 260, bh = 44, bx = W / 2 - bw / 2;
-    const opts = [{ y: H / 2 - 24, a: 'resume' }, { y: H / 2 + 26, a: 'restart' }, { y: H / 2 + 76, a: 'menu' }];
-    for (const b of opts) {
-      if (pointInRect(Input.mouse.x, Input.mouse.y, { x: bx, y: b.y, w: bw, h: bh })) {
-        if (b.a === 'resume') Game.state = 'play';
-        else if (b.a === 'restart') startLevel(Game.levelIndex);
-        else enterMenu();
+  if (Input.mouse.clicked) {
+    const layout = pauseLayout();
+    for (let i = 0; i < layout.rects.length; i++) {
+      if (pointInRect(Input.mouse.x, Input.mouse.y, layout.rects[i])) {
+        layout.acts[i].act();
         return;
       }
     }
-    // toque fora dos botões tambem continua (conveniencia)
+    // clique/toque fora dos botões também continua (conveniência)
     Game.state = 'play';
   }
 }
@@ -2108,17 +2109,33 @@ function drawTouchControls() {
 }
 
 function drawPaused() {
-  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.fillStyle = 'rgba(0,0,0,0.56)';
   ctx.fillRect(0, 0, W, H);
-  drawPanelBox(W / 2 - 220, H / 2 - 150, 440, 300, { radius: 2, bg: 'rgba(24,28,32,0.96)' });
-  drawText('PAUSADO', W / 2, H / 2 - 90, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
   const layout = pauseLayout();
+  drawPanelBox(W / 2 - 250, H / 2 - 160, 500, 355, { radius: 2, bg: 'rgba(24,28,32,0.97)' });
+  drawText('PAUSADO', W / 2, H / 2 - 110, 34, '#f4e8c4', 'center', UI.pixelFont, 'bold');
+  drawText('A mata espera. Respire e escolha.', W / 2, H / 2 - 82, 11, '#9aa2aa', 'center', UI.pixelFont);
+
+  const m = Input.mouse;
   layout.rects.forEach((r, i) => {
-    const sel = i === 0 ? false : false;
-    drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: 'rgba(38,42,48,0.96)', border: '#8a9098', rivets: false });
-    drawText(layout.acts[i].label, r.x + r.w / 2, r.y + 28, 13, '#f2f2ea', 'center', UI.pixelFont, 'bold');
+    const hover = pointInRect(m.x, m.y, r);
+    drawPanelBox(r.x, r.y, r.w, r.h, {
+      radius: 2,
+      bg: hover ? 'rgba(56,50,38,0.98)' : 'rgba(38,42,48,0.96)',
+      border: hover ? '#e8c96a' : '#8a9098',
+      rivets: false
+    });
+    if (hover) {
+      ctx.save();
+      ctx.fillStyle = '#ffbf3a';
+      ctx.fillRect(r.x + 5, r.y + 10, 3, r.h - 20);
+      ctx.restore();
+    }
+    drawText(layout.acts[i].label, r.x + r.w / 2, r.y + 30, 13,
+      hover ? '#fff0c8' : '#f2f2ea', 'center', UI.pixelFont, 'bold');
   });
-  drawText(Input.touchMode ? 'Toque em uma opcao' : 'ENTER continuar  *  R reiniciar  *  M menu', W / 2, H / 2 + 120, 10, '#aab0b8', 'center', UI.pixelFont);
+  drawText(Input.touchMode ? 'Toque em uma opção' : 'ENTER continuar  *  R reiniciar  *  M menu',
+    W / 2, H / 2 + 158, 10, '#aab0b8', 'center', UI.pixelFont);
   drawPointer();
 }
 

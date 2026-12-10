@@ -78,8 +78,8 @@ O menu principal é o acampamento dos caçadores ao redor da fogueira:
 - **Loja** — compra e equipa visuais com as moedas ganhas no jogo. Os visuais mudam
   apenas as cores dos caçadores, nunca os atributos de combate.
 - **Como Jogar** — controles e dicas.
-- **Configurações** — som, dublagem pt-BR, rever a introdução, como jogar, créditos
-  e recomeçar a história (com confirmação).
+- **Configurações** — som, dublagem pt-BR, **modo leve (máxima otimização)**, rever a
+  introdução, como jogar, créditos e recomeçar a história (com confirmação).
 
 No topo direito ficam os contadores de **moedas** e **estrelas**. As moedas caem dos
 inimigos, aparecem como itens nas fases e são premiadas ao derrotar chefes e concluir
@@ -123,8 +123,12 @@ Na pausa por toque há botões para **continuar**, **reiniciar** ou **voltar ao 
 
 ## Jogabilidade e feedback
 
-- **Troca de personagem com recursos próprios:** vida, munição e granadas de cada
-  personagem ficam guardadas ao trocar com `Q` — nada é perdido permanentemente.
+- **Troca de personagem por porcentagem:** vida e munição mantêm a mesma proporção ao
+  trocar com `Q` (50 de 100 vira 75 de 150, por exemplo). As granadas continuam guardadas
+  por personagem.
+- **Pular em cima dos chefes:** a cabeça do chefe funciona como plataforma segura; o
+  impacto dá um quique, causa dano ao chefe e não machuca o jogador. O contato lateral
+  continua perigoso.
 - **Granadas com arco previsível:** seguem a direção da mira, explodem ao encostar em
   plataformas e não ferem o jogador no instante do arremesso.
 - **Combate com peso:** micro-congelamento (hit-stop) nos impactos, tremor de tela,
@@ -134,8 +138,8 @@ Na pausa por toque há botões para **continuar**, **reiniciar** ou **voltar ao 
 - **Vitória segura:** depois de derrotar um chefe, projéteis e inimigos não podem mais
   matar o jogador durante a transição.
 - **Inimigos terrestres não atravessam abismos:** andarilhos e lacaios viram na borda.
-- **HUD de perigo:** vinheta vermelha pulsante com pouca vida e aviso quando a munição
-  acaba.
+- **HUD de perigo:** vinheta vermelha pulsante com pouca vida, porcentagem de vida e de
+  munição ao lado dos valores e aviso quando a munição acaba.
 - **Progressão consistente:** rejogar uma fase não repete a tela de resgate já obtida;
   após o episódio final, o menu oferece os créditos.
 - **Moedas com uso claro:** os visuais da Loja são cosméticos e não quebram o equilíbrio;
@@ -194,6 +198,9 @@ Filho do Ouro e Pele Espectral). O T-Rex mantém o visual próprio.
   visuais comprados). Saves antigos são migrados automaticamente.
 - Controles de teclado, mouse e toque no mesmo build; detecção automática de tela sensível
   ao toque, mira assistida e botões virtuais.
+- **Modo leve:** opção nas Configurações que força a otimização máxima (desenho em 30 fps,
+  partículas reduzidas, cenário e terreno simplificados) para rodar melhor em celulares
+  de entrada. O valor escolhido fica salvo no `localStorage`.
 - `LendasDaMata.html` é gerado pela combinação de `index.html` com todos os arquivos de
   `js/` (versão portátil para celular). O site pode ser publicado como está, sem build.
 - `jogar.bat` (Windows) e `jogar.sh` (Linux/macOS) apenas abrem o `index.html` no navegador.

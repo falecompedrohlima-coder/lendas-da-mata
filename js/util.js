@@ -476,7 +476,7 @@ function drawBackdrop(theme, camX, time) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  if (bd.stars.length) {
+  if (bd.stars.length && !(typeof Game !== 'undefined' && Game && Game.lowFxMax)) {
     for (const s of bd.stars) {
       const x = ((s.x - camX * 0.03) % 1400 + 1400) % 1400 - 150;
       ctx.globalAlpha = s.a * (0.65 + 0.35 * Math.sin(time * 1.4 + s.x));
@@ -501,6 +501,7 @@ function drawBackdrop(theme, camX, time) {
   }
 
   const lowFx = typeof Game !== 'undefined' && Game && Game.lowFx;
+  const maxLow = typeof Game !== 'undefined' && Game && Game.lowFxMax;
   for (const layer of bd.layers) {
     ctx.fillStyle = layer.color;
     const span = 1500;
@@ -528,7 +529,7 @@ function drawBackdrop(theme, camX, time) {
   if (theme === 'cave' && bd.caveSpires && !lowFx) drawCaveNear(camX, time, bd);
   if (theme === 'mansion' && bd.mansionFence && !lowFx) drawMansionNear(camX, time, bd);
 
-  if (bd.crystals) {
+  if (bd.crystals && !maxLow) {
     for (let ci = 0; ci < bd.crystals.length; ci++) {
       if (lowFx && (ci % 2 === 1)) continue;
       const c = bd.crystals[ci];
@@ -558,12 +559,14 @@ function drawBackdrop(theme, camX, time) {
     : theme === 'witch' ? '86,54,110'
     : theme === 'cave' ? '110,44,60'
     : theme === 'gold' ? '112,92,40' : '58,86,62';
-  const depth = ctx.createLinearGradient(0, H * 0.42, 0, H);
-  depth.addColorStop(0, 'rgba(' + hazeCol + ',0)');
-  depth.addColorStop(0.55, 'rgba(' + hazeCol + ',0.10)');
-  depth.addColorStop(1, 'rgba(' + hazeCol + ',0.26)');
-  ctx.fillStyle = depth;
-  ctx.fillRect(0, H * 0.42, W, H * 0.58);
+  if (!maxLow) {
+    const depth = ctx.createLinearGradient(0, H * 0.42, 0, H);
+    depth.addColorStop(0, 'rgba(' + hazeCol + ',0)');
+    depth.addColorStop(0.55, 'rgba(' + hazeCol + ',0.10)');
+    depth.addColorStop(1, 'rgba(' + hazeCol + ',0.26)');
+    ctx.fillStyle = depth;
+    ctx.fillRect(0, H * 0.42, W, H * 0.58);
+  }
 
   // feixes de luz (lua / frestas)
   if ((theme === 'forest' || theme === 'witch') && !lowFx) {
@@ -591,12 +594,14 @@ function drawBackdrop(theme, camX, time) {
   }
 
   // névoa rente ao chão
-  const gf = ctx.createLinearGradient(0, H - 170, 0, H - 30);
-  gf.addColorStop(0, 'rgba(' + hazeCol + ',0)');
-  gf.addColorStop(0.6, 'rgba(' + hazeCol + ',0.12)');
-  gf.addColorStop(1, 'rgba(' + hazeCol + ',0.2)');
-  ctx.fillStyle = gf;
-  ctx.fillRect(0, H - 170, W, 140);
+  if (!maxLow) {
+    const gf = ctx.createLinearGradient(0, H - 170, 0, H - 30);
+    gf.addColorStop(0, 'rgba(' + hazeCol + ',0)');
+    gf.addColorStop(0.6, 'rgba(' + hazeCol + ',0.12)');
+    gf.addColorStop(1, 'rgba(' + hazeCol + ',0.2)');
+    ctx.fillStyle = gf;
+    ctx.fillRect(0, H - 170, W, 140);
+  }
 
   // névoa / faixas
   if (!lowFx) for (let i = 0; i < 4; i++) {
@@ -610,7 +615,7 @@ function drawBackdrop(theme, camX, time) {
   }
 
   // brasas / partículas ambientes
-  if (bd.embers) {
+  if (bd.embers && !maxLow) {
     for (let ei = 0; ei < bd.embers.length; ei++) {
       if (lowFx && (ei % 2 === 1)) continue;
       const e = bd.embers[ei];
@@ -630,7 +635,7 @@ function drawBackdrop(theme, camX, time) {
   }
 
   // vaga-lumes / poeira flutuante
-  if (theme === 'forest' || theme === 'witch') {
+  if ((theme === 'forest' || theme === 'witch') && !maxLow) {
     for (let mi = 0; mi < bd.motes.length; mi++) {
       if (lowFx && (mi % 2 === 1)) continue;
       const m = bd.motes[mi];
@@ -642,7 +647,7 @@ function drawBackdrop(theme, camX, time) {
     }
     ctx.globalAlpha = 1;
   }
-  if (theme === 'gold') {
+  if (theme === 'gold' && !maxLow) {
     for (let mi = 0; mi < bd.motes.length; mi++) {
       if (lowFx && (mi % 2 === 1)) continue;
       const m = bd.motes[mi];

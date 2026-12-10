@@ -46,6 +46,22 @@ function bossVisualY(b) {
   return b.y + b.dy - (b.floating ? (b.diving ? 4 : 26 + Math.sin(b.bob) * 10) : 0);
 }
 
+/* caixa de colisão do corpo do chefe */
+function bossBodyBox(b) {
+  return { x: b.x - b.w / 2, y: bossVisualY(b) - b.h, w: b.w, h: b.h };
+}
+
+/* o jogador está acima da cabeça do chefe (pulando/aterrissando nela)?
+   Nessa faixa ele não toma dano de contato nem de golpes corporais. */
+function playerAboveBoss(p, b) {
+  if (!p || !b || b.dead) return false;
+  if ((p.stompT || 0) > 0) return true;
+  const top = bossVisualY(b) - b.h;
+  return p.y + p.h <= top + 18 &&
+    p.x + p.w > b.x - b.w / 2 - 10 &&
+    p.x < b.x + b.w / 2 + 10;
+}
+
 function updateBoss(dt) {
   const b = Game.boss;
   if (!b) return;
@@ -105,8 +121,8 @@ function updateBoss(dt) {
   }
 
   if (!p.dead) {
-    const box = { x: b.x - b.w / 2, y: bossVisualY(b) - b.h, w: b.w, h: b.h };
-    if (overlap(box, p.box())) hurtPlayer(16, b.x);
+    const box = bossBodyBox(b);
+    if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(16, b.x);
   }
 }
 
@@ -281,7 +297,7 @@ function runBossAction(b, dt) {
         else if (b.name && b.name.indexOf('Corpo Seco') >= 0) { reachF = 0.98; boxW = 90; }
         const reach = b.w * reachF;
         const box = { x: b.x + b.dir * reach - boxW / 2, y: b.y - b.h + 18, w: boxW, h: b.h - 20 };
-        if (overlap(box, p.box())) hurtPlayer(18, b.x);
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(18, b.x);
         spawnBurst(b.x + b.dir * (b.w * 0.45), b.y - b.h * 0.45, 8, '#cfc7b8', { max: 160, lifeMax: 0.35, grav: 500 });
         AudioSys.dash();
       }
@@ -298,7 +314,7 @@ function runBossAction(b, dt) {
         b.x += b.dashDir * 420 * dt;
         b.x = clamp(b.x, b.minX, b.maxX);
         const box = { x: b.x - b.w * 0.45, y: b.y - b.h, w: b.w * 0.9, h: b.h };
-        if (overlap(box, p.box())) hurtPlayer(20, b.x);
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(20, b.x);
       }
       break;
 
@@ -331,7 +347,7 @@ function runBossAction(b, dt) {
         b.x = clamp(b.x, b.minX, b.maxX);
         if (Math.random() < 0.45) spawnBurst(b.x - b.dashDir * 50, b.y - 26, 1, '#ddd6ca', { max: 80, lifeMax: 0.25, grav: 300 });
         const box = { x: b.x - b.w * 0.45, y: b.y - b.h, w: b.w * 0.9, h: b.h };
-        if (overlap(box, p.box())) hurtPlayer(22, b.x);
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(22, b.x);
       }
       break;
 
@@ -370,7 +386,7 @@ function runBossAction(b, dt) {
         b.x += b.dashDir * 640 * dt;
         b.x = clamp(b.x, b.minX, b.maxX);
         const box = { x: b.x - b.w * 0.45, y: bossVisualY(b) - b.h, w: b.w * 0.9, h: b.h };
-        if (overlap(box, p.box())) hurtPlayer(18, b.x);
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(18, b.x);
       }
       if (a.t > 1.55) b.diving = false;
       break;

@@ -15,7 +15,7 @@ class Player {
     this.ammo = s.ammo;
     this.grenades = s.grenades;
     this.loadouts = {};
-    this.loadouts[charId] = { hp: this.hp, ammo: this.ammo, grenades: this.grenades };
+    this.loadouts[charId] = { grenades: this.grenades };
     this.facing = 1;
     this.onGround = false; this.onPlat = null;
     this.wasOnGround = false;
@@ -25,6 +25,7 @@ class Player {
     this.invuln = 0; this.legPhase = 0;
     this.knifeT = 0; this.knifeDir = 1;
     this.aim = 0;
+    this.stompT = 0;
     this.dead = false;
     this.safe = { x, y };
     this.safeT = 0;
@@ -36,14 +37,18 @@ class Player {
 function switchCharacter(p, id) {
   const s = CHARACTERS[id];
   if (!s || id === p.charId) return;
-  p.loadouts[p.charId] = { hp: p.hp, ammo: p.ammo, grenades: p.grenades };
+  const old = p.stats;
+  /* Vida e munição viajam em PORCENTAGEM: 50% continua 50% em qualquer
+     caçador, mesmo que a vida/munição máxima mude. */
+  const hpPct = old.hp > 0 ? clamp(p.hp / old.hp, 0, 1) : 0;
+  const ammoPct = old.ammo > 0 ? clamp(p.ammo / old.ammo, 0, 1) : 0;
+  /* granadas continuam guardadas por personagem */
+  p.loadouts[p.charId] = { grenades: p.grenades };
   p.charId = id;
-  const saved = p.loadouts[id] || (p.loadouts[id] = {
-    hp: s.hp, ammo: s.ammo, grenades: s.grenades
-  });
-  p.hp = clamp(saved.hp, 1, s.hp);
-  p.ammo = clamp(saved.ammo, 0, s.ammo);
-  p.grenades = clamp(saved.grenades, 0, s.grenades);
+  p.hp = Math.max(hpPct > 0 ? 1 : 0, Math.round(s.hp * hpPct));
+  p.ammo = Math.max(ammoPct > 0 ? 1 : 0, Math.round(s.ammo * ammoPct));
+  const saved = p.loadouts[id];
+  p.grenades = clamp(saved && saved.grenades != null ? saved.grenades : s.grenades, 0, s.grenades);
   spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 14, s.color);
   addText(p.x + p.w / 2, p.y - 8, s.short.toUpperCase(), s.color);
   AudioSys.switchChar();
@@ -78,6 +83,7 @@ function updatePlayer(dt) {
   const s = p.stats;
 
   p.invuln = Math.max(0, p.invuln - dt);
+  p.stompT = Math.max(0, (p.stompT || 0) - dt);
   p.fireCd = Math.max(0, p.fireCd - dt);
   p.knifeCd = Math.max(0, p.knifeCd - dt);
   p.grenadeCd = Math.max(0, p.grenadeCd - dt);
@@ -239,6 +245,29 @@ function moveBody(p, dt) {
       }
     } else if (p.vy >= 0 && prevBottom <= pl.y + 7) {
       p.y = pl.y - p.h; p.vy = 0; p.onGround = true; p.onPlat = pl;
+    }
+  }
+
+  /* pular em cima do chefe: a cabeça vira uma plataforma segura e o
+     impacto dá um pequeno impulso para cima, sem dano no jogador. */
+  const boss = Game.boss;
+  if (boss && !boss.dead && p.vy >= 0 && typeof bossBodyBox === 'function') {
+    const bb = bossBodyBox(boss);
+    const top = bb.y;
+    if (p.x + p.w > bb.x + 6 && p.x < bb.x + bb.w - 6 &&
+        prevBottom <= top + 10 && p.y + p.h >= top) {
+      p.y = top - p.h;
+      p.vy = -520;
+      p.onGround = false;
+      p.stompT = 0.32;
+      p.doubleUsed = false;
+      spawnDust(p.x + p.w / 2, top, 7);
+      spawnBurst(p.x + p.w / 2, top, 8, '#ffe08a', { max: 160, lifeMax: 0.35 });
+      Game.shake = Math.max(Game.shake, 5);
+      AudioSys.land();
+      if (typeof damageBoss === 'function') {
+        damageBoss(10 + Math.round((p.stats.melee || 40) * 0.18));
+      }
     }
   }
 }
@@ -637,7 +666,8 @@ function explodeGrenade(pr) {
 const MAX_PARTICLES = 260;
 function _pushParticle(p) {
   const arr = Game.particles;
-  const cap = (typeof Game !== 'undefined' && Game.lowFx) ? 120 : MAX_PARTICLES;
+  const cap = (typeof Game !== 'undefined' && Game.lowFxMax) ? 55
+    : (typeof Game !== 'undefined' && Game.lowFx) ? 120 : MAX_PARTICLES;
   if (arr.length >= cap) {
     // descarta o mais velho para manter custo estavel em mobile
     arr.shift();
@@ -647,7 +677,9 @@ function _pushParticle(p) {
 
 function spawnBurst(x, y, n, color, opts) {
   const o = opts || {};
-  const maxN = Math.min(n, (typeof Game !== 'undefined' && Game.lowFx) ? 12 : 24);
+  const capN = (typeof Game !== 'undefined' && Game.lowFxMax) ? 7
+    : (typeof Game !== 'undefined' && Game.lowFx) ? 12 : 24;
+  const maxN = Math.min(n, capN);
   for (let i = 0; i < maxN; i++) {
     const a = rnd(0, Math.PI * 2);
     const sp = rnd(30, o.max || 240);
