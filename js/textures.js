@@ -143,7 +143,9 @@ const TEX_GROUND = {
   cave: { lo: [14, 10, 13], base: [48, 38, 40], hi: [108, 88, 82], moss: [160, 64, 38], mossAmt: 0.16, seed: 211, relief: 4.6 },
   witch: { lo: [14, 10, 19], base: [39, 30, 44], hi: [79, 61, 90], moss: [63, 49, 78], mossAmt: 0.34, seed: 307, relief: 3.8 },
   infernal: { lo: [12, 5, 4], base: [44, 23, 16], hi: [96, 48, 31], moss: [89, 54, 30], mossAmt: 0.16, seed: 401, relief: 4.2 },
-  gold: { lo: [13, 11, 6], base: [46, 39, 23], hi: [109, 89, 44], moss: [85, 71, 36], mossAmt: 0.16, seed: 509, relief: 3.7 }
+  gold: { lo: [13, 11, 6], base: [46, 39, 23], hi: [109, 89, 44], moss: [85, 71, 36], mossAmt: 0.16, seed: 509, relief: 3.7 },
+  mansion: { lo: [12, 8, 16], base: [40, 28, 44], hi: [88, 62, 92], moss: [62, 44, 68], mossAmt: 0.3, seed: 811, relief: 3.8 },
+  hospital: { lo: [10, 12, 13], base: [36, 44, 44], hi: [88, 104, 100], moss: [58, 88, 82], mossAmt: 0.22, seed: 817, relief: 3.6 }
 };
 
 function texGroundCanvas(theme) {
@@ -207,7 +209,8 @@ const TEX_BARK = {
   witch: { lo: [10, 7, 13], base: [38, 29, 42], hi: [91, 74, 98], moss: [78, 60, 92], mossAmt: 0.3, seed: 607, relief: 5.0 },
   infernal: { lo: [8, 3, 2], base: [37, 19, 13], hi: [102, 52, 32], moss: [120, 60, 30], mossAmt: 0.18, seed: 613, relief: 5.4 },
   cave: { lo: [9, 12, 15], base: [34, 42, 48], hi: [84, 99, 104], moss: [48, 84, 88], mossAmt: 0.2, seed: 617, relief: 4.8 },
-  gold: { lo: [11, 9, 5], base: [45, 37, 21], hi: [122, 98, 48], moss: [90, 74, 36], mossAmt: 0.14, seed: 619, relief: 4.9 }
+  gold: { lo: [11, 9, 5], base: [45, 37, 21], hi: [122, 98, 48], moss: [90, 74, 36], mossAmt: 0.14, seed: 619, relief: 4.9 },
+  mansion: { lo: [10, 7, 12], base: [42, 31, 46], hi: [96, 78, 104], moss: [72, 54, 78], mossAmt: 0.26, seed: 823, relief: 4.6 }
 };
 
 function texBarkCanvas(theme) {
@@ -262,7 +265,8 @@ const TEX_ROCK = {
   infernal: { lo: [10, 4, 3], base: [46, 25, 18], hi: [112, 58, 36], vein: [255, 112, 44], seed: 709, relief: 6.2 },
   gold: { lo: [12, 10, 5], base: [49, 41, 24], hi: [121, 99, 51], vein: [255, 214, 120], seed: 719, relief: 5.6 },
   forest: { lo: [11, 13, 9], base: [44, 50, 35], hi: [99, 112, 77], vein: [150, 190, 120], seed: 727, relief: 5.4 },
-  witch: { lo: [12, 8, 16], base: [43, 33, 48], hi: [101, 82, 112], vein: [199, 155, 255], seed: 733, relief: 5.5 }
+  witch: { lo: [12, 8, 16], base: [43, 33, 48], hi: [101, 82, 112], vein: [199, 155, 255], seed: 733, relief: 5.5 },
+  hospital: { lo: [11, 12, 13], base: [44, 50, 52], hi: [104, 116, 116], vein: [160, 220, 220], seed: 839, relief: 5.0 }
 };
 
 function texRockCanvas(theme) {

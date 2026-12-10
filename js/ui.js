@@ -559,7 +559,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.5', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.6', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1918,6 +1918,10 @@ function drawHUD() {
 
   if (Game.levelDef) {
     drawText(Game.levelDef.name.toUpperCase(), W - 24, 92, 11, 'rgba(200,192,176,0.45)', 'right', UI.uiFont, 'bold');
+    if (Game.levelDef.stage2) {
+      const et = Game.stage2Shown ? 'ETAPA 2/2' : 'ETAPA 1/2';
+      drawText(et, W - 24, 106, 9, 'rgba(255,215,120,0.55)', 'right', UI.uiFont, 'bold');
+    }
   }
 
   // barra do chefe

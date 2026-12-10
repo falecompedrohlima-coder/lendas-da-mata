@@ -27,6 +27,8 @@ const Game = {
   boss: null,
   bossActive: false,
   bossDefeated: false,
+  stage2Shown: false,
+  stageGate: null,
   arenaWall: null,
   clearTimer: 0,
   hitStop: 0,
@@ -137,7 +139,9 @@ function startLevel(idx) {
   Game.hitStop = 0;
   Game.slowMo = 0;
   Game.deadT = 0;
-  Game.camX = 0;
+  Game.camX = def.reverse ? def.width - W : 0;
+  Game.stage2Shown = false;
+  Game.stageGate = def.stage2 ? { x: def.stage2.x, t: 0 } : null;
   Game.shake = 0;
   Game.flash = 0;
   Game.banner = { title: def.name, sub: def.objective, t: 4.4, age: 0 };
@@ -227,6 +231,7 @@ function updatePlay(dt) {
   updatePlatforms(dt);
   updatePlayer(dt);
   if (Game.state !== 'play') return;
+  updateStageGate(dt);
   updateEnemies(dt);
   updateBoss(dt);
   updateProjectiles(dt);
@@ -249,6 +254,30 @@ function updatePlay(dt) {
     Game.clearTimer -= dt;
     if (Game.clearTimer <= 0) finishLevel();
   }
+}
+
+/* Segunda etapa: restaura vida/munição e avisa o jogador. */
+function updateStageGate(dt) {
+  const gate = Game.stageGate;
+  const p = Game.player;
+  if (!gate || !p) return;
+  gate.t += dt;
+  if (Game.stage2Shown) return;
+  const passed = Game.levelDef.reverse ? p.x < gate.x : p.x > gate.x;
+  if (!passed) return;
+  Game.stage2Shown = true;
+  p.hp = p.stats.hp;
+  p.ammo = p.stats.ammo;
+  p.grenades = p.stats.grenades;
+  p.safe = { x: clamp(p.x, 0, Game.levelDef.width - p.w), y: p.y };
+  Game.banner = {
+    title: 'ETAPA 2',
+    sub: Game.levelDef.stage2Sub || 'A lenda fica mais forte daqui pra frente.',
+    t: 3.6, age: 0
+  };
+  addText(p.x + p.w / 2, p.y - 26, 'VIDA E MUNICAO RESTAURADAS', '#ffe07a');
+  spawnBurst(p.x + p.w / 2, p.y + p.h / 2, 16, '#ffe07a', { max: 220 });
+  AudioSys.unlock();
 }
 
 function updateCamera(dt) {
@@ -285,6 +314,7 @@ function drawPlay() {
     drawPlatform(pl);
   }
   drawArenaBarrier();
+  drawStageGate();
   if (theme === 'mansion' && Game.levelDef.id === 'casarao') drawTiedHostage(Game.levelDef.width - 104, GROUND, Game.time);
   drawStars();
   drawPickups();
@@ -330,121 +360,251 @@ function drawPlay() {
   if (Game.state === 'play' && Game.player && !Game.player.dead) drawReticle();
 }
 
+/* ---- terreno orgânico no estilo pixel art do jogo original ---- */
+const TERRAIN_GRASS = {
+  forest: ['#24461b', '#356b26', '#4f8f33', '#6fb247'],
+  witch: ['#2d2140', '#4a3560', '#6f4f8c', '#9670b5'],
+  farm: ['#3f421a', '#63681f', '#8a8a2f', '#b5a844'],
+  cave: ['#3a2620', '#5a3a30', '#7e4e3c', '#a86a4a'],
+  infernal: ['#3f140d', '#69200f', '#94351a', '#c25227'],
+  gold: ['#4d4118', '#77601f', '#a88528', '#d6ae3c'],
+  hospital: ['#2b3636', '#3f5250', '#5c716c', '#7e938a'],
+  mansion: ['#241a28', '#3d2a44', '#5a3d5e', '#7a5877']
+};
+
+function terrainTexture(theme) {
+  if (theme === 'forest' || theme === 'witch' || theme === 'farm' || theme === 'mansion') return Tex.ground(theme);
+  return Tex.rock(theme);
+}
+
+function drawOrganicTerrain(pl, theme) {
+  const x = pl.x, y = pl.y, w = pl.w;
+  if (w <= 0) return;
+  const solid = pl.type === 'solid';
+  const low = !!Game.lowFx;
+  const rng = mulberry32(((x * 13 + y * 7) | 0) + 23);
+  const thick = solid ? pl.h : 20 + Math.floor(rng() * 10);
+  const segs = Math.max(2, Math.round(thick / 18));
+  const taper = solid ? Math.min(16, Math.max(4, thick * 0.13)) : 0;
+  const jags = [];
+  for (let i = 0; i <= segs; i++) jags.push(rng() * 5 - 2.5);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  /* borda direita irregular, afunilando como encosta */
+  for (let i = 1; i <= segs; i++) {
+    ctx.lineTo(x + w + 1 + jags[i] - taper * (i / segs), y + thick * i / segs);
+  }
+  /* base com lóbulos, como pedra/terra quebrada */
+  for (let i = segs; i >= 0; i--) {
+    const t = i / segs;
+    const bx = (x + taper) + (w - taper * 2) * t;
+    let by = y + thick;
+    if (i > 0 && i < segs) by += rng() * 7 - 3;
+    ctx.lineTo(bx, by);
+  }
+  /* borda esquerda irregular */
+  for (let i = segs - 1; i >= 1; i--) {
+    ctx.lineTo(x - 1 - jags[i] + taper * (i / segs), y + thick * i / segs);
+  }
+  ctx.closePath();
+
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = terrainTexture(theme);
+  ctx.fillRect(x - 12, y - 12, w + 24, thick + 28);
+
+  const g = ctx.createLinearGradient(0, y, 0, y + Math.min(thick, 260));
+  if (solid) {
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.45, 'rgba(0,0,0,0.16)');
+    g.addColorStop(1, 'rgba(0,0,0,0.72)');
+  } else {
+    g.addColorStop(0, 'rgba(255,240,210,0.10)');
+    g.addColorStop(0.4, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.64)');
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 2, y, w + 4, thick + 8);
+  /* faixa de terra iluminada logo abaixo da grama */
+  ctx.fillStyle = 'rgba(255,236,196,0.07)';
+  ctx.fillRect(x, y, w, Math.min(10, thick));
+  /* placas de musgo na encosta */
+  if (solid) {
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = (TERRAIN_GRASS[theme] || TERRAIN_GRASS.forest)[1];
+    const patches = low ? 1 : Math.max(1, Math.floor(w / 90));
+    for (let i = 0; i < patches; i++) {
+      const mx = x + 8 + rng() * Math.max(1, w - 16);
+      const my = y + 10 + rng() * Math.max(1, Math.min(24, thick - 12));
+      ctx.fillRect(Math.round(mx), Math.round(my), 4 + rng() * 5, 2 + rng() * 3);
+    }
+    ctx.restore();
+  }
+
+  /* camadas de terra/rocha e rachaduras para quebrar o paredão reto */
+  if (solid) {
+    const bands = low ? 2 : 4;
+    for (let i = 0; i < bands; i++) {
+      const sy = y + 20 + i * Math.max(8, (thick - 34) / Math.max(1, bands - 1));
+      if (sy > y + thick - 8) break;
+      ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.14)' : 'rgba(255,240,210,0.05)';
+      ctx.fillRect(x + taper * 0.4, sy, Math.max(4, w - taper * 0.8), 2);
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    ctx.lineWidth = 1;
+    const cracks = low ? 1 : Math.max(1, Math.floor(w / 130));
+    for (let i = 0; i < cracks; i++) {
+      const cx = x + 16 + rng() * Math.max(1, w - 32);
+      const cy = y + 10 + rng() * Math.max(1, Math.min(26, thick - 16));
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + rng() * 7 - 3.5, cy + 10 + rng() * 16);
+      ctx.stroke();
+    }
+  }
+
+  /* pedras incrustadas na terra */
+  const stones = low ? Math.floor(w / 110) : Math.floor(w / 60);
+  for (let i = 0; i < stones; i++) {
+    const sx = x + 8 + rng() * Math.max(1, w - 16);
+    const sy = y + 6 + rng() * Math.max(1, Math.min(thick - 8, 40));
+    const ss = 2 + rng() * 4;
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillRect(Math.round(sx + 1), Math.round(sy + 1), Math.round(ss), Math.round(ss * 0.8));
+    ctx.fillStyle = theme === 'gold' ? 'rgba(214,174,60,0.5)'
+      : theme === 'hospital' ? 'rgba(140,165,160,0.45)'
+      : 'rgba(150,140,120,0.42)';
+    ctx.fillRect(Math.round(sx), Math.round(sy), Math.round(ss), Math.round(ss * 0.7));
+  }
+  ctx.restore();
+
+  /* contorno escuro */
+  ctx.strokeStyle = 'rgba(5,7,5,0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  /* luz na borda superior */
+  ctx.fillStyle = 'rgba(255,246,214,0.16)';
+  ctx.fillRect(x + 1, y, w - 2, 1.5);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(x, y + 1.5, w, 1);
+
+  /* franja de grama/musgo em blocos de pixel */
+  const cols = TERRAIN_GRASS[theme] || TERRAIN_GRASS.forest;
+  const step = low ? 12 : 6;
+  for (let gx = x + 2; gx < x + w - 2; gx += step + rng() * 4) {
+    const gh = 3 + rng() * (solid ? 10 : 8);
+    const px = Math.round(gx);
+    ctx.fillStyle = cols[(rng() * cols.length) | 0];
+    ctx.fillRect(px, Math.round(y - gh), 2, Math.round(gh) + 1);
+    if (rng() > 0.55) {
+      ctx.fillRect(px + 2, Math.round(y - gh * 0.55), 2, Math.max(1, Math.round(gh * 0.55)));
+    }
+  }
+
+  /* raízes, estalactites e cristais pendurados */
+  if (!solid) {
+    const isTree = theme === 'forest' || theme === 'witch' || theme === 'mansion';
+    const count = Math.max(1, Math.floor(w / (low ? 130 : 80)));
+    for (let i = 0; i < count; i++) {
+      const rx = x + 12 + rng() * Math.max(1, w - 24);
+      if (isTree) {
+        ctx.strokeStyle = 'rgba(8,6,4,0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx, y + 12);
+        ctx.quadraticCurveTo(rx + rng() * 8 - 4, y + 22 + rng() * 8, rx + rng() * 10 - 5, y + 32 + rng() * 12);
+        ctx.stroke();
+      } else {
+        const len = 5 + rng() * 10;
+        ctx.fillStyle = theme === 'gold' ? 'rgba(214,174,60,0.55)' : 'rgba(20,14,14,0.65)';
+        ctx.beginPath();
+        ctx.moveTo(rx - 3, y + 16);
+        ctx.lineTo(rx, y + 16 + len);
+        ctx.lineTo(rx + 3, y + 16);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    if (!low && (theme === 'gold' || theme === 'cave')) {
+      for (let i = 0; i < Math.max(1, Math.floor(w / 90)); i++) {
+        const cx2 = x + 10 + rng() * Math.max(1, w - 20);
+        const cy2 = y + 5 + rng() * 9;
+        ctx.fillStyle = theme === 'gold' ? 'rgba(255,214,110,0.7)' : 'rgba(255,120,80,0.55)';
+        ctx.fillRect(Math.round(cx2), Math.round(cy2), 2, 3);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 function drawPlatform(pl) {
   if (pl.invisible) return;
   const theme = levelThemeAt(Game.levelDef, pl.x + pl.w / 2);
-  const x = pl.x, y = pl.y, w = pl.w, h = pl.h;
-  const wood = theme === 'forest' || theme === 'witch';
+  drawOrganicTerrain(pl, theme);
 
-  if (pl.type === 'solid') {
-    /* corpo de terra / rocha texturizado */
-    ctx.save();
+  if (pl.move) {
+    const x = pl.x, y = pl.y, w = pl.w;
+    const rope = ctx.createLinearGradient(0, y - 70, 0, y);
+    rope.addColorStop(0, 'rgba(190,180,150,0)');
+    rope.addColorStop(1, 'rgba(190,180,150,0.20)');
+    ctx.strokeStyle = rope;
+    ctx.setLineDash([3, 5]);
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.clip();
-    ctx.fillStyle = Tex.ground(theme);
-    ctx.fillRect(x, y, w, h);
-
-    /* escurece em profundidade */
-    const g = ctx.createLinearGradient(0, y, 0, y + Math.min(h, 260));
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(0.35, 'rgba(0,0,0,0.24)');
-    g.addColorStop(1, 'rgba(0,0,0,0.92)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y, w, h);
-
-    /* bordas laterais em declive */
-    const lg = ctx.createLinearGradient(x, 0, x + 26, 0);
-    lg.addColorStop(0, 'rgba(0,0,0,0.55)');
-    lg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(x, y, 26, h);
-    const rg = ctx.createLinearGradient(x + w - 26, 0, x + w, 0);
-    rg.addColorStop(0, 'rgba(0,0,0,0)');
-    rg.addColorStop(1, 'rgba(0,0,0,0.55)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(x + w - 26, y, 26, h);
-    ctx.restore();
-
-    /* capa superior: casca ou pedra */
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y - 4, w, 20);
-    ctx.clip();
-    ctx.fillStyle = wood ? Tex.bark(theme) : Tex.rock(theme);
-    ctx.fillRect(x, y - 4, w, 20);
-    const tg = ctx.createLinearGradient(0, y - 4, 0, y + 16);
-    tg.addColorStop(0, 'rgba(255,240,205,0.22)');
-    tg.addColorStop(0.4, 'rgba(0,0,0,0)');
-    tg.addColorStop(1, 'rgba(0,0,0,0.6)');
-    ctx.fillStyle = tg;
-    ctx.fillRect(x, y - 4, w, 20);
-    ctx.restore();
-
-    /* linha de luz na quina */
-    ctx.fillStyle = 'rgba(255,246,214,0.20)';
-    ctx.fillRect(x, y, w, 1.2);
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(x, y + 15, w, 2);
-
-    /* raízes penduradas nas beiradas */
-    if (wood) {
-      const rng = mulberry32((x * 7 + 13) | 0);
-      ctx.strokeStyle = 'rgba(10,8,5,0.55)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 5; i++) {
-        const rx = x + 10 + rng() * (w - 20);
-        const len = 8 + rng() * 34;
-        ctx.beginPath();
-        ctx.moveTo(rx, y + 14);
-        ctx.quadraticCurveTo(rx + rng() * 10 - 5, y + 14 + len * 0.6, rx + rng() * 14 - 7, y + 14 + len);
-        ctx.stroke();
-      }
-    }
-
-    texTopDetails(x, y, w, theme);
-  } else {
-    /* plataforma suspensa: madeira ou laje de pedra */
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x - 1, y - 1, w + 2, h + 10);
-    ctx.clip();
-    ctx.fillStyle = Tex.platform(theme);
-    ctx.fillRect(x, y, w, h + 6);
-    const g = ctx.createLinearGradient(0, y, 0, y + h + 6);
-    g.addColorStop(0, 'rgba(255,240,205,0.16)');
-    g.addColorStop(0.4, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.62)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y, w, h + 6);
-    ctx.restore();
-
-    ctx.fillStyle = 'rgba(255,244,214,0.22)';
-    ctx.fillRect(x + 1, y, w - 2, 1.2);
-
-    /* sombra projetada sob a plataforma */
-    const sg = ctx.createLinearGradient(0, y + h, 0, y + h + 9);
-    sg.addColorStop(0, 'rgba(0,0,0,0.55)');
-    sg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = sg;
-    ctx.fillRect(x, y + h, w, 9);
-
-    texTopDetails(x, y, w, theme);
-
-    if (pl.move) {
-      const rope = ctx.createLinearGradient(0, y - 70, 0, y);
-      rope.addColorStop(0, 'rgba(190,180,150,0)');
-      rope.addColorStop(1, 'rgba(190,180,150,0.20)');
-      ctx.strokeStyle = rope;
-      ctx.setLineDash([3, 5]);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x + w / 2, y);
-      ctx.lineTo(x + w / 2, y - 70);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+    ctx.moveTo(x + w / 2, y);
+    ctx.lineTo(x + w / 2, y - 70);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
+}
+
+
+function drawStageGate() {
+  const gate = Game.stageGate;
+  if (!gate) return;
+  const open = Game.stage2Shown;
+  const time = Game.time;
+  ctx.save();
+  ctx.translate(gate.x, GROUND);
+  /* arco de pedra */
+  ctx.fillStyle = '#1c1712';
+  ctx.fillRect(-54, -86, 9, 86);
+  ctx.fillRect(45, -86, 9, 86);
+  ctx.fillStyle = '#33291e';
+  ctx.fillRect(-54, -86, 3, 86);
+  ctx.fillRect(45, -86, 3, 86);
+  ctx.fillStyle = '#241c14';
+  ctx.fillRect(-58, -96, 116, 12);
+  /* estandarte */
+  ctx.fillStyle = open ? 'rgba(88,68,40,0.86)' : 'rgba(124,38,30,0.92)';
+  ctx.beginPath();
+  ctx.moveTo(-34, -86); ctx.lineTo(34, -86); ctx.lineTo(30, -52);
+  ctx.lineTo(0, -58); ctx.lineTo(-30, -52); ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  /* numeral II = segunda etapa */
+  ctx.fillStyle = open ? 'rgba(255,230,170,0.5)' : '#ffd98a';
+  ctx.fillRect(-11, -79, 5, 19);
+  ctx.fillRect(6, -79, 5, 19);
+  /* tochas */
+  for (const s of [-1, 1]) {
+    const tx = s * 64;
+    ctx.fillStyle = '#2a1f16';
+    ctx.fillRect(tx - 2, -58, 5, 58);
+    const fl = 0.75 + Math.sin(time * 8 + s * 1.7) * 0.25;
+    ctx.fillStyle = 'rgba(255,150,50,0.22)';
+    ctx.beginPath(); ctx.arc(tx + 0.5, -64, 14 * fl, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffca5a';
+    ctx.beginPath(); ctx.arc(tx + 0.5, -64, 4 * fl, 0, 7); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawArenaBarrier() {

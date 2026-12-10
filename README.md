@@ -47,15 +47,19 @@ sobrevive graças a uma árvore misteriosa e faz uma promessa: resgatar cada ami
 
 ## Fases
 
+Todas as fases têm **duas etapas**: ao cruzar o portão no meio do mapa, a vida e a
+munição são restauradas e o desafio aumenta. Cada uma tem caminhos alternativos (pelo
+chão ou pelas plataformas altas) e um layout próprio.
+
 | # | Fase | Chefe | Resgate |
 |---|------|-------|---------|
-| 1 | Floresta do Corpo Seco | O Corpo Seco | Roma |
-| 2 | Covil da Criatura | A Criatura | Tiagão |
-| 3 | Casarão do Coronel | O Coronel | — |
-| 4 | Domínio da Bruxa | A Bruxa | Léo |
-| 5 | Ritual da Cabeça de Bode | Cabeça de Bode | — |
-| 6 | Hospital Abandonado | O Fantasma | Renan |
-| 7 | Território do Velho Satânico | O Velho Satânico | — |
+| 1 | Floresta do Corpo Seco | O Corpo Seco | William |
+| 2 | Covil da Criatura | A Criatura | Samuelzera |
+| 3 | Casarão do Coronel | O Coronel | Miguel |
+| 4 | Domínio da Bruxa | A Bruxa | Guga |
+| 5 | Ritual da Cabeça de Bode | Cabeça de Bode | Emanuel |
+| 6 | Hospital Abandonado | O Fantasma | Moonskull |
+| 7 | Território do Velho Satânico | O Velho Satânico | Boto BC |
 | 8 | Campo do Espantalho | O Espantalho | — |
 | 9 | Caverna da Mãe do Ouro | A Mãe do Ouro | Episódio final |
 
