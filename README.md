@@ -36,6 +36,20 @@ O arquivo já contém todo o jogo, sem precisar da pasta `js/`.
 O arquivo **`LendasDaMata.apk`** (na raiz do projeto) instala o jogo como aplicativo,
 offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
+### Windows e Linux — app de desktop pronto
+
+Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
+
+- **Windows**: `MatadoresDeLendas-1.8.1-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.1-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.1-linux-x86_64.AppImage`
+  (`chmod +x` antes de abrir).
+
+Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
+Código e instruções de build em **[desktop/README.md](desktop/README.md)**. No app, **F11**
+alterna tela cheia. Os executáveis não têm assinatura digital, então o Windows pode pedir
+"Mais informações → Executar assim mesmo" na primeira vez.
+
 > O progresso fica salvo no navegador usado. O save do arquivo local não é o mesmo do
 > site publicado — cada endereço tem seu próprio `localStorage`.
 

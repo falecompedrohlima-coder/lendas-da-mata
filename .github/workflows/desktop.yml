@@ -1,0 +1,80 @@
+name: Desktop (Windows + Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag da release que recebe os instaladores (ex.: v1.8.1). Vazio = so artefatos."
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependencias
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Sincronizar o jogo
+        working-directory: desktop
+        run: npm run sync
+      - name: Empacotar EXE (portable + instalador)
+        working-directory: desktop
+        run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux (.AppImage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependencias
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Sincronizar o jogo
+        working-directory: desktop
+        run: npm run sync
+      - name: Empacotar AppImage
+        working-directory: desktop
+        run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: desktop/dist/*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Anexar na release
+    needs: [windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publicar instaladores
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Matadores de Lendas ${{ inputs.release_tag || github.ref_name }}
+          files: artifacts/*
+          fail_on_unmatched_files: true

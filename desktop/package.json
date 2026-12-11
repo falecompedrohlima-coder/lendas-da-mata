@@ -1,0 +1,90 @@
+{
+  "name": "matadores-de-lendas",
+  "productName": "Matadores de Lendas",
+  "version": "1.8.1",
+  "description": "Matadores de Lendas - jogo de terror folclorico offline",
+  "author": {
+    "name": "Lendas da Mata"
+  },
+  "homepage": "https://falecompedrohlima-coder.github.io/lendas-da-mata/",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "prestart": "node scripts/sync.js",
+    "start": "electron .",
+    "predist": "node scripts/sync.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "br.com.lendasdamata.desktop",
+    "productName": "Matadores de Lendas",
+    "copyright": "Lendas da Mata",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "icon.png",
+      "game/**/*"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "MatadoresDeLendas-${version}-windows-portable.exe",
+      "requestExecutionLevel": "user"
+    },
+    "nsis": {
+      "artifactName": "MatadoresDeLendas-${version}-windows-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Matadores de Lendas"
+    },
+    "linux": {
+      "icon": "icon.png",
+      "category": "Game",
+      "desktop": {
+        "entry": {
+          "Name": "Matadores de Lendas",
+          "Comment": "Jogo de terror folclorico offline",
+          "Categories": "Game;AdventureGame;"
+        }
+      },
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MatadoresDeLendas-${version}-linux-x86_64.AppImage"
+    }
+  }
+}
