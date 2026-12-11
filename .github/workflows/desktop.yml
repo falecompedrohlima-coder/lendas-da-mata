@@ -38,9 +38,12 @@ jobs:
         run: |
           $asar = "dist/win-unpacked/resources/app.asar"
           if (-not (Test-Path $asar)) { throw "app.asar nao encontrado" }
-          $list = npx --yes @electron/asar list $asar
-          if (-not ($list -match 'game/LendasDaMata.html')) { throw "jogo nao entrou no pacote" }
-          Write-Host "OK: game/LendasDaMata.html dentro do app.asar"
+          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $asar))
+          $jsonLen = [BitConverter]::ToUInt32($bytes, 4)
+          $json = [System.Text.Encoding]::UTF8.GetString($bytes, 8, $jsonLen)
+          if ($json -notmatch '"LendasDaMata\.html"') { throw "jogo nao entrou no app.asar" }
+          if ($json -notmatch '"main\.js"') { throw "main.js nao entrou no app.asar" }
+          Write-Host ("OK: jogo e main.js dentro do app.asar ({0:N0} KB)" -f ((Get-Item $asar).Length / 1KB))
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
@@ -67,8 +70,11 @@ jobs:
       - name: Testar o AppImage
         working-directory: desktop
         run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y xvfb
+          fi
           chmod +x dist/*.AppImage
-          ./dist/*.AppImage --appimage-extract-and-run --no-sandbox --remote-debugging-port=9333 > /tmp/appimage.log 2>&1 &
+          xvfb-run -a ./dist/*.AppImage --appimage-extract-and-run --no-sandbox --disable-dev-shm-usage --remote-debugging-port=9333 > /tmp/appimage.log 2>&1 &
           APP_PID=$!
           for i in $(seq 1 40); do
             if curl -fsS http://127.0.0.1:9333/json > /tmp/devtools.json 2>/dev/null; then break; fi
