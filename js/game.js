@@ -68,7 +68,9 @@ function newGame() {
   saveData.chapter = 0;
   persist();
   Game.unlocked = computeUnlocked();
-  startCutscene('prologo', 'forest', 'O Desaparecimento', () => startChapter(0));
+  /* A abertura da casa (ouija) já contou o desaparecimento. Começa direto
+     na primeira fase, com Pedricoph acordando depois da árvore. */
+  startChapter(0);
 }
 
 function startChapter(idx) {

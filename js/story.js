@@ -153,13 +153,14 @@ const STORY = {
     { s: 'william', t: 'Pedricoph... a janela tá aberta. Eu fechei ela antes de gravar.' },
     { s: 'narrator', t: 'A primeira lenda entrou pela janela e levou William. Sem barulho. Sem porta.' },
     { s: 'tiagao', t: 'Will? WILL! Ele tava do meu lado...' },
-    { s: 'narrator', t: 'Depois veio Samuelzera. O tabuleiro marcou uma letra e ele sumiu da mesa.' },
-    { s: 'leo', t: 'Gente, as cadeiras... tem mais cadeiras do que a gente.' },
-    { s: 'narrator', t: 'Guga foi o terceiro. Miguel tentou correr, mas a casa já não tinha saída.' },
+    { s: 'narrator', t: 'Samuelzera foi o segundo. O tabuleiro marcou uma letra e ele sumiu da mesa.' },
     { s: 'miguel', t: 'A porta! A porta tá no mesmo lugar, mas não abre!' },
-    { s: 'narrator', t: 'Emanuel segurou a vela para iluminar o corredor. A chama o engoliu em silêncio.' },
+    { s: 'narrator', t: 'Miguel foi o terceiro. A porta continuou ali, mas já não levava a lugar nenhum.' },
+    { s: 'leo', t: 'Gente, as cadeiras... tem mais cadeiras do que a gente.' },
+    { s: 'narrator', t: 'Guga foi o quarto. A cadeira dele rangeu uma vez e ficou vazia.' },
     { s: 'emanuel', t: 'Não solta a luz. Não deixa ela apagar...' },
-    { s: 'narrator', t: 'Moonskull foi o quinto. Boto BC o sexto. Um a um, as cadeiras foram ficando vazias.' },
+    { s: 'narrator', t: 'Emanuel foi o quinto. A chama da vela o engoliu em silêncio.' },
+    { s: 'narrator', t: 'Moonskull foi o sexto. Boto BC o sétimo. Um a um, as cadeiras foram ficando vazias.' },
     { s: 'roma', t: 'Pedricoph, corre. A casa não quer a gente. Ela quer você.' },
     { s: 'renan', t: 'Não olha pra janela! NÃO OLHA PRA JANELA!' },
     { s: 'narrator', t: 'Quando a vela apagou, só restava Pedricoph. O tabuleiro apontava para a única janela do fundo.' },
@@ -191,11 +192,11 @@ const STORY = {
     { s: 'william', t: 'Pedricoph... eu vi o que tem lá embaixo. Tem mais deles. Muito mais.' },
     { s: 'renato', t: 'Eu sei. E vou buscar todos. Um por um.' },
     { s: 'william', t: 'Então não vou ficar aqui esperando. Me dá uma arma. Eu vou com você.' },
-    { s: 'narrator', t: 'WILLIAM RESGATADO. Pressione Q durante o jogo para trocar de personagem.' }
+    { s: 'narrator', t: 'WILLIAM RESGATADO. Ele pode ser escolhido como ajudante antes das próximas fases.' }
   ],
   l2i: [
     { s: 'narrator', t: 'A trilha desce pela floresta até uma boca de pedra. O covil fica sob a mata: pedra úmida, ossos no chão e um cheiro doce de podridão.' },
-    { s: 'roma', t: 'Samuelzera gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
+    { s: 'william', t: 'Samuelzera gritava por aqui. O eco vinha das paredes, mas o eco não era dele.' },
     { s: 'renato', t: 'Fica atrás de mim. Essa coisa é rápida. Se ela pular, rola pra fora do caminho.' },
     { s: 'narrator', t: 'OBJETIVO: sobreviva ao Covil da Criatura e liberte Samuelzera.' }
   ],
@@ -204,45 +205,45 @@ const STORY = {
     { s: 'tiagao', t: 'Vocês vieram... vocês vieram mesmo. Achei que ia virar comida de coisa.' },
     { s: 'renato', t: 'Ninguém fica pra trás. Nem você, grandão.' },
     { s: 'tiagao', t: 'Então me empresta uma espingarda. Eu não corro rápido, mas eu seguro a linha.' },
-    { s: 'narrator', t: 'SAMUELZERA RESGATADO. Ele tem mais vida e dispara três balas por tiro.' }
+    { s: 'narrator', t: 'SAMUELZERA RESGATADO. Como ajudante, ele saca uma AK-47 ou uma 12 Doze.' }
   ],
   l3i: [
     { s: 'narrator', t: 'Um casarão podre surge no meio da mata. A varanda range como se alguém ainda mandasse ali.' },
     { s: 'tiagao', t: 'Esse lugar tem cheiro de terra velha e sangue seco.' },
     { s: 'renato', t: 'Coronel. Dono de terra, dono de culpa. Fica atento.' },
-    { s: 'roma', t: 'Se ele foi amaldiçoado, não foi à toa.' }
+    { s: 'william', t: 'Se ele foi amaldiçoado, não foi à toa.' }
   ],
   l3o: [
     { s: 'narrator', t: 'O Coronel caiu no salão quebrado. O casarão estremeceu e, atrás do trono, Miguel estava amarrado a um poste.' },
     { s: 'miguel', t: 'Eu achei que ia ficar aqui pra sempre... o velho não parava de falar sozinho.' },
     { s: 'renato', t: 'Acabou. Você vem com a gente.' },
     { s: 'miguel', t: 'Então me solta. E me dá uma arma. Eu não vou correr dessa vez.' },
-    { s: 'narrator', t: 'MIGUEL RESGATADO. Ele é ágil e tem pulo duplo.' }
+    { s: 'narrator', t: 'MIGUEL RESGATADO. Como ajudante, ele reabastece munição e granadas.' }
   ],
   l4i: [
     { s: 'narrator', t: 'As árvores ficaram tortas e um riacho preto cortava a trilha. No alto, plataformas balançavam sozinhas.' },
     { s: 'tiagao', t: 'Guga foi levado pra cima. Aquelas plataformas... elas se mexem sozinhas.' },
-    { s: 'roma', t: 'Bruxa. Minha avó contava que ela roubava o nome da gente.' },
+    { s: 'william', t: 'Bruxa. Minha avó contava que ela roubava o nome da gente.' },
     { s: 'renato', t: 'Então a gente chega antes do feitiço terminar. Rápido.' }
   ],
   l4o: [
     { s: 'narrator', t: 'O último feitiço se desfez em fumaça violeta. Guga caiu de joelhos, ofegando, mas rindo.' },
     { s: 'leo', t: 'Eu vi a floresta inteira de cabeça pra baixo... mas a mira continuou firme.' },
-    { s: 'roma', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito.' },
+    { s: 'tiagao', t: 'Sabe mesmo. E agora sabe voar também, pelo jeito.' },
     { s: 'leo', t: 'Se chama pulo duplo. E medo de cair de novo.' },
-    { s: 'narrator', t: 'GUGA RESGATADO. Ele pode dar pulo duplo durante o jogo.' }
+    { s: 'narrator', t: 'GUGA RESGATADO. Como ajudante, ele dá escudo por 8 segundos e munição extra.' }
   ],
   l5i: [
     { s: 'narrator', t: 'O ritual queimou o chão e virou a mata de cabeça para baixo. O clarão ficou atrás de vocês: a única saída é seguir na direção contrária, para dentro do fogo.' },
     { s: 'renato', t: 'Cabeça de Bode... então a história era real.' },
-    { s: 'roma', t: 'Não olha direto por muito tempo. Mira e atira.' },
+    { s: 'miguel', t: 'Não olha direto por muito tempo. Mira e atira.' },
     { s: 'narrator', t: 'A arena de fogo se acendeu. Não havia caminho de volta.' }
   ],
   l5o: [
     { s: 'narrator', t: 'A chama recuou e o símbolo no chão rachou em silêncio. Emanuel estava caído no centro do ritual, ainda vivo.' },
     { s: 'emanuel', t: 'A cabeça... ela falava dentro da minha cabeça. Vocês calaram ela.' },
     { s: 'renato', t: 'Um monstro a menos. Ainda falta gente pra tirar dessa mata.' },
-    { s: 'narrator', t: 'EMANUEL RESGATADO. Ele carrega granadas extras.' }
+    { s: 'narrator', t: 'EMANUEL RESGATADO. Como ajudante, ele garante uma vida extra e cura quando a vida está baixa.' }
   ],
   l6i: [
     { s: 'narrator', t: 'O hospital abandonado fede a ferrugem e remédio velho. As portas se abrem sozinhas.' },
@@ -252,18 +253,18 @@ const STORY = {
   l6o: [
     { s: 'narrator', t: 'O fantasma se desfez em névoa fria. No fim do corredor, Moonskull apareceu, tremendo, mas vivo.' },
     { s: 'roma', t: 'Eu vi o nome de todo mundo nas paredes... ainda bem que vocês chegaram.' },
-    { s: 'narrator', t: 'MOONSKULL RESGATADO. Ele é rápido e tem alta cadência de tiro.' }
+    { s: 'narrator', t: 'MOONSKULL RESGATADO. Como ajudante, ele manda um drone que persegue e atira nos inimigos.' }
   ],
   l7i: [
     { s: 'narrator', t: 'O chão racha e cospe fogo. A risada do Velho Satânico ecoa por baixo da terra.' },
-    { s: 'renan', t: 'Esse lugar quer engolir a gente inteiro.' },
+    { s: 'roma', t: 'Esse lugar quer engolir a gente inteiro.' },
     { s: 'renato', t: 'Então a gente passa por cima.' }
   ],
   l7o: [
     { s: 'narrator', t: 'O Velho caiu de joelhos e o fogo baixou. A mata, por um segundo, ficou em silêncio. Boto BC estava preso atrás do altar.' },
     { s: 'renan', t: 'Eu já tinha feito as pazes com a ideia de virar cinza. Valeu por estragar o plano.' },
     { s: 'renato', t: 'Sem ritual. Sem culto. Acabou.' },
-    { s: 'narrator', t: 'BOTO BC RESGATADO. Ele carrega cinco granadas.' }
+    { s: 'narrator', t: 'BOTO BC RESGATADO. Como ajudante, ele entrega +10 granadas para a luta.' }
   ],
   l8i: [
     { s: 'narrator', t: 'O milharal está seco e imóvel. No meio dele, um espantalho encara com olhos que não deveriam existir.' },

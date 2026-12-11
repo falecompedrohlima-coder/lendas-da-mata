@@ -687,6 +687,138 @@ for (const def of LEVELS) {
   if (def.stage2) def.stage2 = Object.assign({}, def.stage2, { x: w - def.stage2.x });
 }
 
+/* ============================================================
+   Saneamento do terreno (roda depois do espelhamento):
+   - barrancos sólidos ficam apoiados no chão, nunca flutuando sobre
+     um vão (o antigo "morrinho nascendo no buraco");
+   - inimigos não nascem dentro de barrancos nem caem em abismos;
+   - itens de chão não ficam em cima das armadilhas de espinhos.
+   ============================================================ */
+function levelGroundSpans(plats) {
+  const spans = [];
+  for (const p of plats) {
+    if (p.type === 'solid' && p.y === GROUND) spans.push([p.x, p.x + p.w]);
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const s of spans) {
+    const last = merged[merged.length - 1];
+    if (last && s[0] <= last[1] + 1) last[1] = Math.max(last[1], s[1]);
+    else merged.push([s[0], s[1]]);
+  }
+  return merged;
+}
+function onGroundSpans(spans, x) {
+  for (const s of spans) if (x >= s[0] - 0.5 && x <= s[1] + 0.5) return true;
+  return false;
+}
+function nearestGroundX(spans, x) {
+  let best = null;
+  for (const s of spans) {
+    const cx = Math.min(Math.max(x, s[0] + 20), s[1] - 20);
+    const d = Math.abs(cx - x);
+    if (!best || d < best.d) best = { x: cx, d };
+  }
+  return best ? best.x : x;
+}
+function sanitizeLevelTerrain(def) {
+  const spans = levelGroundSpans(def.platforms);
+
+  /* 1. barrancos: mantém só a parte apoiada pelo chão. Blocos que
+     ficavam inteiros dentro de um vão são descartados. */
+  const kept = [];
+  for (const pl of def.platforms) {
+    if (pl.type !== 'solid' || pl.y >= GROUND) { kept.push(pl); continue; }
+    const pieces = [];
+    for (const s of spans) {
+      const a = Math.max(pl.x, s[0]);
+      const b = Math.min(pl.x + pl.w, s[1]);
+      if (b - a >= 60) pieces.push([a, b]);
+    }
+    if (!pieces.length) continue;
+    pl.x = pieces[0][0];
+    pl.w = pieces[0][1] - pieces[0][0];
+    kept.push(pl);
+    for (let i = 1; i < pieces.length; i++) {
+      kept.push({ x: pieces[i][0], y: pl.y, w: pieces[i][1] - pieces[i][0], h: pl.h, type: 'solid' });
+    }
+  }
+  def.platforms = kept;
+
+  /* 2. inimigos: sobe para o topo do barranco ou sai do vão. Duas
+     passadas porque tirar um inimigo do vão pode deixá-lo dentro de
+     um barranco que sobrou na borda. */
+  for (let pass = 0; pass < 2; pass++) {
+    for (const e of def.enemies) {
+      if (e.kind === 'flyer') continue;
+      let top = null;
+      for (const pl of def.platforms) {
+        if (pl.type !== 'solid' || pl.y >= GROUND) continue;
+        if (e.x >= pl.x && e.x <= pl.x + pl.w && e.y > pl.y + 1 && e.y <= pl.y + pl.h) {
+          if (top == null || pl.y < top) top = pl.y;
+        }
+      }
+      if (top != null) { e.y = top; continue; }
+      if (e.y < GROUND - 24) {
+        let supported = false;
+        for (const pl of def.platforms) {
+          if (pl.invisible) continue;
+          if (e.x >= pl.x && e.x <= pl.x + pl.w && e.y + 8 >= pl.y - 3 && e.y + 8 <= pl.y + pl.h) {
+            supported = true; break;
+          }
+        }
+        if (!supported) e.y = GROUND;
+      }
+      if (e.y >= GROUND - 24 && !onGroundSpans(spans, e.x)) {
+        e.x = Math.round(nearestGroundX(spans, e.x));
+        e.y = GROUND;
+      }
+    }
+  }
+
+  /* 3. itens: fora de barrancos, longe das armadilhas de espinhos. */
+  const traps = (def.hazards || []).filter(h => h.kind === 'trap');
+  const clearOfTraps = x => traps.every(t => Math.abs(x - t.x) >= 64);
+  const raisedTop = (x, y) => {
+    let top = null;
+    for (const pl of def.platforms) {
+      if (pl.type !== 'solid' || pl.y >= GROUND) continue;
+      if (x >= pl.x && x <= pl.x + pl.w && y > pl.y + 2 && y <= pl.y + pl.h) {
+        if (top == null || pl.y < top) top = pl.y;
+      }
+    }
+    return top;
+  };
+  const moveItem = it => {
+    if (!it) return;
+    let top = raisedTop(it.x, it.y);
+    if (top != null) {
+      /* item enterrado no barranco: sobe para cima dele */
+      it.y = top - 22;
+    }
+    /* item de chão flutuando sobre um abismo: puxa para o chão mais perto */
+    if (it.y >= 400 && !onGroundSpans(spans, it.x)) {
+      it.x = Math.round(nearestGroundX(spans, it.x));
+      top = raisedTop(it.x, it.y);
+      if (top != null) it.y = top - 22;
+    }
+    if (it.y < 360 || clearOfTraps(it.x)) return;
+    let span = null;
+    for (const s of spans) if (it.x >= s[0] && it.x <= s[1]) { span = s; break; }
+    if (!span) return;
+    for (let d = 64; d <= 420; d += 8) {
+      for (const dir of [-1, 1]) {
+        const nx = Math.round(it.x + dir * d);
+        if (nx < span[0] + 16 || nx > span[1] - 16) continue;
+        if (clearOfTraps(nx) && raisedTop(nx, it.y) == null) { it.x = nx; return; }
+      }
+    }
+  };
+  for (const it of (def.pickups || [])) moveItem(it);
+  for (const it of def.stars) moveItem(it);
+}
+for (const def of LEVELS) sanitizeLevelTerrain(def);
+
 /* Tema do cenário em uma posição X: permite fases que vão de floresta para caverna. */
 function levelThemeAt(def, x) {
   if (!def) return 'forest';

@@ -561,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.8', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8.1', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1642,7 +1642,7 @@ function settingsItems() {
       label: 'Rever a história', glyph: 'play', value: 'Introdução',
       act: () => {
         AudioSys.uiSelect();
-        startCutscene('prologo', 'forest', 'O Desaparecimento', () => enterMenu());
+        startCutscene('casa', 'mansion', 'A Casa Abandonada', () => enterMenu());
       }
     },
     {

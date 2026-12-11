@@ -205,6 +205,17 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
 
+## Correções da 1.8.1
+
+- Personagens só falam nas cutscenes depois de serem resgatados (Moonskull, Boto BC e os
+  demais respeitam a ordem da história).
+- A abertura da casa agora é a introdução oficial; o jogo começa direto na primeira fase.
+- Itens de chão não nascem mais em cima das armadilhas de espinhos nem flutuando sobre
+  abismos.
+- Barrancos e lajes de terreno ficam apoiados no chão, sem "morros" crescendo dentro dos
+  vãos.
+- Inimigos não nascem mais dentro de barrancos ou presos em buracos.
+
 ## Detalhes técnicos
 
 - Resolução interna 960×540, arte e som 100% procedurais (nenhum arquivo externo).
