@@ -32,6 +32,15 @@ jobs:
       - name: Empacotar EXE (portable + instalador)
         working-directory: desktop
         run: npm run dist:win
+      - name: Verificar conteudo do pacote
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $asar = "dist/win-unpacked/resources/app.asar"
+          if (-not (Test-Path $asar)) { throw "app.asar nao encontrado" }
+          $list = npx --yes @electron/asar list $asar
+          if (-not ($list -match 'game/LendasDaMata.html')) { throw "jogo nao entrou no pacote" }
+          Write-Host "OK: game/LendasDaMata.html dentro do app.asar"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
@@ -55,6 +64,24 @@ jobs:
       - name: Empacotar AppImage
         working-directory: desktop
         run: npm run dist:linux
+      - name: Testar o AppImage
+        working-directory: desktop
+        run: |
+          chmod +x dist/*.AppImage
+          ./dist/*.AppImage --appimage-extract-and-run --no-sandbox --remote-debugging-port=9333 > /tmp/appimage.log 2>&1 &
+          APP_PID=$!
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:9333/json > /tmp/devtools.json 2>/dev/null; then break; fi
+            sleep 1
+          done
+          echo "--- devtools ---"
+          cat /tmp/devtools.json || true
+          echo "--- log ---"
+          tail -n 30 /tmp/appimage.log || true
+          pkill -f Matadores || true
+          kill "$APP_PID" 2>/dev/null || true
+          grep -q 'LendasDaMata.html' /tmp/devtools.json
+          grep -q 'Matadores de Lendas' /tmp/devtools.json
       - uses: actions/upload-artifact@v4
         with:
           name: linux-appimage
