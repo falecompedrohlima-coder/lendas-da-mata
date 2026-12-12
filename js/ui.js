@@ -561,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.8.2', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8.3', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1588,9 +1588,9 @@ function drawShop() {
 }
 
 /* ---------------- configurações ---------------- */
-function settingsRows() {
+function settingsRows(list) {
   const rows = [];
-  const items = settingsItems();
+  const items = list || settingsItems();
   const w = 520, h = 42, gap = 6, startY = 112;
   for (let i = 0; i < items.length; i++) {
     rows.push({ x: W / 2 - w / 2, y: startY + i * (h + gap), w, h, i });
@@ -1639,13 +1639,13 @@ function settingsItems() {
       }
     },
     {
-      label: 'Criatura Jacar\u00e9', glyph: 'star',
-      value: saveData.criaturaJacare ? 'Ligada' : 'Desligada',
-      on: !!saveData.criaturaJacare,
+      label: 'Chefes', glyph: 'star',
+      value: (saveData.corpoSecoDuro ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0) > 0
+        ? ((saveData.corpoSecoDuro ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0)) + ' ativo(s)' : 'arte original',
       act: () => {
-        saveData.criaturaJacare = !saveData.criaturaJacare;
-        persist();
         AudioSys.uiSelect();
+        Game.state = 'bosses';
+        Game.bossIndex = 0;
         Game.confirmNew = false;
       }
     },
@@ -1708,21 +1708,70 @@ function updateSettings() {
   if (Input.hit('Enter') || Input.hit('Space')) activate(Game.settingsIndex);
 }
 
-function drawSettings() {
+function bossItems() {
+  return [
+    {
+      label: 'Corpo Seco Duro', glyph: 'star',
+      value: saveData.corpoSecoDuro ? 'Ligado' : 'Desligado',
+      on: !!saveData.corpoSecoDuro,
+      act: () => {
+        saveData.corpoSecoDuro = !saveData.corpoSecoDuro;
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
+      label: 'Criatura Jacar\u00e9', glyph: 'star',
+      value: saveData.criaturaJacare ? 'Ligado' : 'Desligado',
+      on: !!saveData.criaturaJacare,
+      act: () => {
+        saveData.criaturaJacare = !saveData.criaturaJacare;
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
+      label: 'Voltar', glyph: 'play', value: 'Configurações',
+      act: () => { AudioSys.uiMove(); Game.state = 'settings'; }
+    }
+  ];
+}
+
+function updateBosses() {
+  const items = bossItems();
+  const rows = settingsRows(items);
+  Game.bossIndex = clamp(Game.bossIndex || 0, 0, items.length - 1);
+  const m = Input.mouse;
+  if (backActivated()) { AudioSys.uiMove(); Game.state = 'settings'; return; }
+
+  const activate = (i) => { AudioSys.uiSelect(); items[i].act(); };
+  for (const r of rows) {
+    if (pointInRect(m.x, m.y, r)) {
+      if (Game.bossIndex !== r.i) { Game.bossIndex = r.i; AudioSys.uiMove(); }
+      if (m.clicked) { activate(r.i); return; }
+    }
+  }
+  if (Input.hit('ArrowUp') || Input.hit('KeyW')) { Game.bossIndex = (Game.bossIndex + items.length - 1) % items.length; AudioSys.uiMove(); }
+  if (Input.hit('ArrowDown') || Input.hit('KeyS')) { Game.bossIndex = (Game.bossIndex + 1) % items.length; AudioSys.uiMove(); }
+  if (Input.hit('Enter') || Input.hit('Space')) activate(Game.bossIndex);
+}
+
+function drawSettingsPage(title, sub, items, index, note) {
   const t = Game.time;
   drawBackdrop('forest', t * 6, t);
   ctx.fillStyle = 'rgba(4,6,10,0.58)';
   ctx.fillRect(0, 0, W, H);
   drawVignette(0.72);
   drawBackButton();
-  drawText('CONFIGURAÇÕES', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
-  drawText('Som, dublagem, modo leve e o visual da Criatura.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
+  drawText(title, 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
+  drawText(sub, 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
 
-  const rows = settingsRows();
-  const items = settingsItems();
+  const rows = settingsRows(items);
   for (const r of rows) {
     const it = items[r.i];
-    const sel = r.i === Game.settingsIndex;
+    const sel = r.i === index;
     drawPanelBox(r.x, r.y, r.w, r.h, { radius: 2, bg: sel ? 'rgba(46,42,34,0.96)' : 'rgba(24,28,32,0.92)', border: it.danger ? '#d86a5a' : sel ? '#e8c96a' : '#707880', rivets: false });
     if (sel) { ctx.save(); ctx.fillStyle = it.danger ? '#ff7a6a' : '#ffbf3a'; ctx.fillRect(r.x + 4, r.y + 9, 3, r.h - 18); ctx.restore(); }
 
@@ -1737,8 +1786,18 @@ function drawSettings() {
 
   drawText(Input.touchMode ? 'toque em uma opção para alterar' : 'SETAS escolher  *  ENTER alterar  *  ESC voltar',
     W / 2, 504, 10, '#8a9098', 'center', UI.pixelFont);
-  drawText('As lendas continuam. As escolhas ficam salvas.', W / 2, 524, 10, '#7c828a', 'center', UI.pixelFont);
+  drawText(note, W / 2, 524, 10, '#7c828a', 'center', UI.pixelFont);
   drawPointer();
+}
+
+function drawSettings() {
+  drawSettingsPage('CONFIGURAÇÕES', 'Som, dublagem, modo leve e os chefes especiais.',
+    settingsItems(), Game.settingsIndex, 'As lendas continuam. As escolhas ficam salvas.');
+}
+
+function drawBosses() {
+  drawSettingsPage('CHEFES', 'Ligado usa a arte nova com animação. Desligado usa a arte original.',
+    bossItems(), Game.bossIndex, 'Vale para a próxima luta. As escolhas ficam salvas.');
 }
 
 /* ---------------- como jogar ---------------- */

@@ -6,7 +6,7 @@ $root = $PSScriptRoot
 $enc = [System.Text.UTF8Encoding]::new($false)
 
 $html = [System.IO.File]::ReadAllText((Join-Path $root 'index.html'), $enc)
-$files = @('audio', 'story', 'levels', 'util', 'textures', 'entities', 'criatura-jacare', 'boss', 'ui', 'game')
+$files = @('audio', 'story', 'levels', 'util', 'textures', 'entities', 'criatura-jacare', 'corpo-seco', 'boss', 'ui', 'game')
 
 foreach ($f in $files) {
   $tag = '<script src="js/' + $f + '.js"></script>'

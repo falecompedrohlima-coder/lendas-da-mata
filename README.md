@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.2-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.2-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.2-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.3-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.3-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.3-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -219,6 +219,19 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
 
+## Novidades da 1.8.3
+
+- Nova categoria **Chefes** nas Configurações, com duas opções independentes e desligadas
+  por padrão: **Corpo Seco Duro** e **Criatura Jacaré**.
+- **Corpo Seco Duro**: o chefe da Floresta passa a usar a arte nova em PNG, com rig
+  animado (passada, inclinação, braços, salto e garrada), **animação de aparição** (sobe
+  do chão com poeira) e **animação de morte** (tomba para a frente antes de sumir).
+  Desligado, ele continua com a arte procedural de sempre.
+- A **Criatura Jacaré** saiu da lista principal e agora fica dentro de **Chefes**, com a
+  mesma lógica de antes: ligada usa o PNG, desligada usa a arte procedural.
+- Os dois PNGs vão embutidos no `LendasDaMata.html`: o jogo segue offline, em arquivo
+  único, e os saves antigos continuam válidos.
+
 ## Novidades da 1.8.2
 
 - Nova opção **Criatura Jacaré** nas Configurações, desligada por padrão. Ao ligar, o
@@ -241,7 +254,7 @@ Espectral e Fantasia de T-Rex).
 
 ## Detalhes técnicos
 
-- Resolução interna 960×540; arte procedural gerada em canvas, som sintetizado e um PNG embutido opcional (Criatura Jacaré), sem arquivos externos.
+- Resolução interna 960×540; arte procedural gerada em canvas, som sintetizado e PNGs embutidos opcionais (Corpo Seco Duro e Criatura Jacaré), sem arquivos externos.
 - Texturas realistas geradas em canvas: terra, casca, pedra, musgo, madeira, escamas,
   tecido, carvão e ouro, com relevo, fissuras e brilho.
 - Iluminação dinâmica: lanterna do jogador, halo de corpo, brilho dos chefes e dos olhos,
@@ -249,9 +262,9 @@ Espectral e Fantasia de T-Rex).
 - Música/ambiente e efeitos sintetizados via Web Audio API.
 - Dublagem opcional via `speechSynthesis` em português.
 - Código em scripts clássicos: `js/audio.js`, `js/story.js`, `js/levels.js`,
-  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/criatura-jacare.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
+  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/criatura-jacare.js`, `js/corpo-seco.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
 - Save: chave `lendasdamata_save_v1` (fase, estrelas, som, dublagem, moedas, visuais
-  comprados, ajudante escolhido por fase, visual da Criatura e abertura já vista). Saves antigos são migrados
+  comprados, ajudante escolhido por fase, visuais dos chefes e abertura já vista). Saves antigos são migrados
   automaticamente.
 - Controles de teclado, mouse e toque no mesmo build; detecção automática de tela sensível
   ao toque, mira assistida e botões virtuais.

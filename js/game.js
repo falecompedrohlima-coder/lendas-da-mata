@@ -887,6 +887,7 @@ function update(dt) {
     case 'hunters': updateHunters(); break;
     case 'shop': updateShop(); break;
     case 'settings': updateSettings(); break;
+    case 'bosses': updateBosses(); break;
     case 'howto': updateHowto(); break;
     case 'cutscene': updateCutscene(dt); break;
     case 'helper': updateHelperPick(); break;
@@ -915,6 +916,7 @@ function draw() {
     case 'hunters': drawHunters(); break;
     case 'shop': drawShop(); break;
     case 'settings': drawSettings(); break;
+    case 'bosses': drawBosses(); break;
     case 'howto': drawHowto(); break;
     case 'cutscene': drawCutscene(); break;
     case 'helper': drawHelperPick(); break;
