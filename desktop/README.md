@@ -7,15 +7,15 @@ Pacote desktop em Electron que roda o jogo offline, com a mesma build do
 
 Na página de releases do repositório:
 
-- **Windows**: `MatadoresDeLendas-1.8.1-windows-portable.exe` (roda sem instalar)
-  ou `MatadoresDeLendas-1.8.1-windows-setup.exe` (instalador).
-- **Linux**: `MatadoresDeLendas-1.8.1-linux-x86_64.AppImage`.
+- **Windows**: `MatadoresDeLendas-1.8.2-windows-portable.exe` (roda sem instalar)
+  ou `MatadoresDeLendas-1.8.2-windows-setup.exe` (instalador).
+- **Linux**: `MatadoresDeLendas-1.8.2-linux-x86_64.AppImage`.
 
 No Linux, dê permissão de execução antes de abrir:
 
 ```bash
-chmod +x MatadoresDeLendas-1.8.1-linux-x86_64.AppImage
-./MatadoresDeLendas-1.8.1-linux-x86_64.AppImage
+chmod +x MatadoresDeLendas-1.8.2-linux-x86_64.AppImage
+./MatadoresDeLendas-1.8.2-linux-x86_64.AppImage
 ```
 
 Se o AppImage reclamar de FUSE, instale `libfuse2` (Ubuntu/Debian) ou rode com
@@ -48,7 +48,7 @@ um runner Windows gera os `.exe` e um runner Ubuntu gera o `.AppImage`. Para
 anexar os arquivos a uma release existente:
 
 ```bash
-gh workflow run desktop.yml -f release_tag=v1.8.1
+gh workflow run desktop.yml -f release_tag=v1.8.2
 ```
 
 ## Aviso do Windows

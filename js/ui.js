@@ -561,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.8.1', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8.2', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1591,7 +1591,7 @@ function drawShop() {
 function settingsRows() {
   const rows = [];
   const items = settingsItems();
-  const w = 520, h = 46, gap = 8, startY = 118;
+  const w = 520, h = 42, gap = 6, startY = 112;
   for (let i = 0; i < items.length; i++) {
     rows.push({ x: W / 2 - w / 2, y: startY + i * (h + gap), w, h, i });
   }
@@ -1633,6 +1633,17 @@ function settingsItems() {
         saveData.lowFx = saveData.lowFx === null ? true : saveData.lowFx === true ? false : null;
         Game.lowFx = computeLowFx();
         Game.lowFxMax = saveData.lowFx === true;
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
+      label: 'Criatura Jacar\u00e9', glyph: 'star',
+      value: saveData.criaturaJacare ? 'Ligada' : 'Desligada',
+      on: !!saveData.criaturaJacare,
+      act: () => {
+        saveData.criaturaJacare = !saveData.criaturaJacare;
         persist();
         AudioSys.uiSelect();
         Game.confirmNew = false;
@@ -1705,7 +1716,7 @@ function drawSettings() {
   drawVignette(0.72);
   drawBackButton();
   drawText('CONFIGURAÇÕES', 140, 38, 28, '#f4e8c4', 'left', UI.pixelFont, 'bold');
-  drawText('Som, dublagem, modo leve e a história do acampamento.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
+  drawText('Som, dublagem, modo leve e o visual da Criatura.', 140, 60, 10, '#b8c0c8', 'left', UI.pixelFont);
 
   const rows = settingsRows();
   const items = settingsItems();

@@ -535,7 +535,7 @@ function drawBoss() {
   ctx.scale(flip, 1);
   ctx.translate(-b.x, 0);
   if (theme === 'forest') drawBossCorpo(b, y, flash);
-  else if (theme === 'cave') drawBossCriatura(b, y, flash);
+  else if (theme === 'cave') { if (saveData.criaturaJacare) drawBossCriaturaJacare(b, y, flash); else drawBossCriatura(b, y, flash); }
   else if (theme === 'mansion') drawBossCoronel(b, y, flash);
   else if (theme === 'witch') drawBossBruxa(b, y, flash);
   else if (theme === 'hospital') drawBossFantasma(b, y, flash);
@@ -1064,6 +1064,44 @@ function drawBossCriatura(b, y, flash) {
     }
   }
 
+  ctx.restore();
+}
+
+/* Variante da Criatura com a arte do PNG (opcao "Criatura Jacare").
+   O PNG e desenhado no lugar do desenho procedural, mantendo a sombra,
+   o espelhamento pela direcao e o piscar branco quando o chefe toma dano. */
+let criaturaJacareWhiteCanvas = null;
+function criaturaJacareWhite() {
+  const img = CRIATURA_JACARE_IMG;
+  if (!criaturaJacareWhiteCanvas && img.complete && img.naturalWidth) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, c.width, c.height);
+    criaturaJacareWhiteCanvas = c;
+  }
+  return criaturaJacareWhiteCanvas;
+}
+
+function drawBossCriaturaJacare(b, y, flash) {
+  const img = CRIATURA_JACARE_IMG;
+  if (!img.complete || !img.naturalWidth) { drawBossCriatura(b, y, flash); return; }
+  const act = b.action && b.action.name;
+  const charge = act === 'charge';
+  const pounce = act === 'pounce' && b.action.jumping;
+  const trot = Math.sin(b.t * (charge ? 22 : 9)) * (charge ? 3.2 : 1.6);
+  const breathe = Math.sin(b.t * 2.2);
+  const w = 236;
+  const h = w * (img.naturalHeight / img.naturalWidth);
+  const white = flash ? criaturaJacareWhite() : null;
+  ctx.save();
+  ctx.translate(b.x, y + (pounce ? -12 : 0) + breathe * 1.2);
+  ctx.rotate((charge ? 0.055 : 0) + Math.sin(b.t * 3.1) * 0.008);
+  ctx.drawImage(white || img, -w / 2, -h + 3 + trot * 0.25, w, h);
   ctx.restore();
 }
 

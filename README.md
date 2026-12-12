@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.1-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.1-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.1-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.2-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.2-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.2-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -219,6 +219,15 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
 
+## Novidades da 1.8.2
+
+- Nova opção **Criatura Jacaré** nas Configurações, desligada por padrão. Ao ligar, o
+  chefe da fase 2 (Covil da Criatura) passa a usar a arte alternativa em PNG; desligada,
+  ele mantém a arte procedural de sempre.
+- O PNG vai embutido no `LendasDaMata.html`, então o jogo continua offline e em arquivo
+  único. Os saves antigos continuam válidos: quem nunca mexeu na opção segue no visual
+  original.
+
 ## Correções da 1.8.1
 
 - Personagens só falam nas cutscenes depois de serem resgatados (Moonskull, Boto BC e os
@@ -232,7 +241,7 @@ Espectral e Fantasia de T-Rex).
 
 ## Detalhes técnicos
 
-- Resolução interna 960×540, arte e som 100% procedurais (nenhum arquivo externo).
+- Resolução interna 960×540; arte procedural gerada em canvas, som sintetizado e um PNG embutido opcional (Criatura Jacaré), sem arquivos externos.
 - Texturas realistas geradas em canvas: terra, casca, pedra, musgo, madeira, escamas,
   tecido, carvão e ouro, com relevo, fissuras e brilho.
 - Iluminação dinâmica: lanterna do jogador, halo de corpo, brilho dos chefes e dos olhos,
@@ -240,9 +249,9 @@ Espectral e Fantasia de T-Rex).
 - Música/ambiente e efeitos sintetizados via Web Audio API.
 - Dublagem opcional via `speechSynthesis` em português.
 - Código em scripts clássicos: `js/audio.js`, `js/story.js`, `js/levels.js`,
-  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
+  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/criatura-jacare.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
 - Save: chave `lendasdamata_save_v1` (fase, estrelas, som, dublagem, moedas, visuais
-  comprados, ajudante escolhido por fase e abertura já vista). Saves antigos são migrados
+  comprados, ajudante escolhido por fase, visual da Criatura e abertura já vista). Saves antigos são migrados
   automaticamente.
 - Controles de teclado, mouse e toque no mesmo build; detecção automática de tela sensível
   ao toque, mira assistida e botões virtuais.

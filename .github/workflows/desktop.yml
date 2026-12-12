@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Tag da release que recebe os instaladores (ex.: v1.8.1). Vazio = so artefatos."
+        description: "Tag da release que recebe os instaladores (ex.: v1.8.2). Vazio = so artefatos."
         required: false
         default: ""
   push:

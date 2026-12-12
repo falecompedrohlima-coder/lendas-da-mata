@@ -208,7 +208,7 @@ function loadSave() {
   const base = {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
     coins: 0, skin: 'classico', skins: ['classico'], lowFx: null,
-    helpers: {}, openingSeen: false
+    helpers: {}, openingSeen: false, criaturaJacare: false
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -250,6 +250,7 @@ function loadSave() {
     skin,
     skins,
     lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null,
+    criaturaJacare: raw.criaturaJacare === true,
     helpers,
     openingSeen: !!raw.openingSeen
   };
