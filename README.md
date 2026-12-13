@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.5-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.5-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.5-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.6-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.6-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.6-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -218,6 +218,24 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
+
+## Novidades da 1.8.6
+
+- Nova opção **Cabeça de Bode** em **Configurações → Chefes**, desligada por padrão.
+  Ligada, o chefe da fase 5 usa a arte nova em PNG, com o **fogo do portal animado**
+  por cima da própria arte; desligada, continua o chefe procedural de sempre.
+- O **Cabeça de Bode não se mexe** e é **imune a tiros, faca e granadas** — os golpes
+  diretos mostram "IMUNE". Quem tira a vida dele são os **bichos que ele manda**: cada
+  bicho morto pelo Pedricoph vale um golpe no chefe (14 bichos derrubam a barra inteira).
+- Ele invoca **3 bichos de cada vez** ("vai vim 3 de cada") e só chama a próxima leva
+  depois que os três caem. Os bichos correm pelo chão atrás do jogador.
+- Os ataques saem do portal: **pisada forte** (saia de cima da marca no chão) e
+  **soco baixo** (pule por cima ou saia da linha). A perna/braço sai do portal com
+  telegrafo no chão antes do impacto.
+- Os bichinhos da **Bruxa** agora **podem ser mortos** na faca, no tiro e na granada, e
+  **voltam enquanto ela estiver viva** — a luta só acaba derrubando a Bruxa.
+- A **Bruxa agora encara o Pedricoph** dos dois lados: se ele estiver à esquerda, ela
+  vira para a esquerda; à direita, vira para a direita.
 
 ## Novidades da 1.8.5
 

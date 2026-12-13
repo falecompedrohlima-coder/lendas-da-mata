@@ -348,6 +348,10 @@ function updatePlayer(dt) {
     if (boss && !boss.dead && dist(px, py, boss.x, bossVisualY(boss) - boss.h / 2) < 120 + boss.w / 2) {
       damageBoss(s.melee);
     }
+    /* bichinhos da Bruxa tambem podem ser mortos na faca */
+    if (Game.levelDef.id === 'bruxa' && typeof bruxaHitBichos === 'function') {
+      bruxaHitBichos(px, py, 92, s.melee, p.facing);
+    }
     for (const pr of Game.projectiles) {
       if (!pr.dead && !pr.friendly && dist(px, py, pr.x, pr.y) < 100) {
         pr.dead = true;
@@ -573,6 +577,13 @@ function makeEnemy(kind, x, feet, idx) {
       w: 26, h: 32, hp: 26 * mult, speed: 175, dmg: 9, minion: true, baseY: feet
     });
   }
+  if (kind === 'bodeBicho') {
+    /* bichos do Cabeça de Bode: capuz, olhos vermelhos e passos rapidos */
+    return Object.assign(base, {
+      w: 30, h: 46, hp: 58, speed: 96 + idx * 2, dmg: 13, dir: -1,
+      bodeBicho: true, noDrop: true
+    });
+  }
   return base;
 }
 function rand6() { return Math.random() * 6; }
@@ -689,6 +700,12 @@ function updateEnemies(dt) {
       if (Math.abs(dx) < 900 && !p.dead) e.x += sign(dx) * e.speed * dt;
       e.x = clamp(e.x, 10, Game.levelDef.width - 10);
       if (!enemyFloorAt(e.x, e.y + 8)) e.x = prevX;
+    } else if (e.kind === 'bodeBicho') {
+      const dx = px - e.x;
+      if (Math.abs(dx) < 1400 && !p.dead) e.dir = sign(dx) || e.dir;
+      e.x += e.dir * e.speed * dt;
+      e.x = clamp(e.x, 40, Game.levelDef.width - 40);
+      if (!enemyFloorAt(e.x, e.y + 8)) e.x = prevX;
     }
 
     /* dano por contato */
@@ -712,13 +729,14 @@ function damageEnemy(e, dmg, dir) {
     Game.hitStop = Math.max(Game.hitStop || 0, 0.03);
     spawnBurst(e.x, enemyBox(e).y + e.h / 2, 18, e.kind === 'flyer' ? '#a6e05a' : '#8a3a2a', { max: 260 });
     AudioSys.enemyDie();
-    if (Math.random() < 0.42) {
+    if (e.bodeBicho && typeof bodeOnBichoKilled === 'function') bodeOnBichoKilled(e);
+    if (!e.noDrop && Math.random() < 0.42) {
       const roll = Math.random();
       const type = roll < 0.55 ? 'ammo' : roll < 0.82 ? 'hp' : 'grenade';
       Game.pickups.push({ x: e.x, y: e.y - 18, base: e.y - 18, bob: rnd(0, 6), taken: false, type });
     }
     /* moedas caem dos inimigos e ficam para a Loja do acampamento */
-    if (Math.random() < 0.5) {
+    if (!e.noDrop && Math.random() < 0.5) {
       Game.pickups.push({
         x: e.x, y: e.y - 24, base: e.y - 24, bob: rnd(0, 6), taken: false,
         type: 'coin', amount: rndInt(1, 2)
@@ -821,6 +839,14 @@ function updateProjectiles(dt) {
             break;
           }
         }
+        /* bichinhos da Bruxa: tiro tambem mata */
+        if (!pr.dead && Game.levelDef.id === 'bruxa' && typeof bruxaProjectileBicho === 'function') {
+          const c = bruxaProjectileBicho(pr);
+          if (c) {
+            bruxaDamageBicho(c, pr.dmg, sign(pr.vx));
+            pr.dead = true;
+          }
+        }
         const boss = Game.boss;
         if (!pr.dead && boss && !boss.dead) {
           const bx = boss.x - boss.w / 2, by = bossVisualY(boss) - boss.h;
@@ -862,6 +888,10 @@ function explodeGrenade(pr) {
   if (b && !b.dead) {
     const d = dist(pr.x, pr.y, b.x, bossVisualY(b) - b.h / 2);
     if (d < R + 60) damageBoss(Math.round(pr.dmg * (1 - (d / (R + 60)) * 0.35)));
+  }
+  /* a explosao tambem limpa os bichinhos da Bruxa */
+  if (Game.levelDef.id === 'bruxa' && typeof bruxaHitBichos === 'function') {
+    bruxaHitBichos(pr.x, pr.y, R, pr.dmg, 0);
   }
   /* sem auto-dano no primeiro instante: evita explodir na cara ao arremessar perto de parede */
   if (Game.player && (pr.age || 0) > 0.3 &&
@@ -1505,6 +1535,10 @@ function drawEnemy(e) {
   else if (e.kind === 'priest') drawPriest(e, cx, base, flash);
   else if (e.kind === 'beetle') drawBeetle(e, cx, base, flash);
   else if (e.kind === 'minion') drawMinion(e, cx, base, flash);
+  else if (e.kind === 'bodeBicho') {
+    if (typeof drawBodeBicho === 'function') drawBodeBicho(e, cx, base, flash);
+    else drawMinion(e, cx, base, flash);
+  }
 }
 
 function drawPatient(e, x, base, flash) {

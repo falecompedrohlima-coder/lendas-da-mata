@@ -209,7 +209,7 @@ function loadSave() {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
     coins: 0, skin: 'classico', skins: ['classico'], lowFx: null,
     helpers: {}, openingSeen: false, criaturaJacare: false, corpoSecoDuro: false, coronelQuadrado: false,
-    bruxaArte: false
+    bruxaArte: false, bodeArte: false
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -255,6 +255,7 @@ function loadSave() {
     corpoSecoDuro: raw.corpoSecoDuro === true,
     coronelQuadrado: raw.coronelQuadrado === true,
     bruxaArte: raw.bruxaArte === true,
+    bodeArte: raw.bodeArte === true,
     helpers,
     openingSeen: !!raw.openingSeen
   };

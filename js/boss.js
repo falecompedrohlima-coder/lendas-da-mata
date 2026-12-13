@@ -27,6 +27,7 @@ function spawnBoss() {
   };
   Game.bossActive = true;
   if (typeof bruxaSpawnBichos === 'function') bruxaSpawnBichos();
+  if (def.id === 'bode' && typeof bodeInitBoss === 'function') bodeInitBoss(Game.boss);
   Game.banner = { title: cfg.name, sub: 'CHEFE DA FASE', t: 3.4, danger: true };
   /* garante que a parede fique sempre atrás do jogador, sem empurrá-lo para fora da arena */
   const p = Game.player;
@@ -53,6 +54,8 @@ function spawnBoss() {
 
 /* posição visual do chefe (o corpo flutuante da Bruxa fica acima do pé lógico) */
 function bossVisualY(b) {
+  /* Cabeça de Bode: fica suspenso no portal, acima da arena */
+  if (b.bodeFloat) return b.y + b.dy - b.bodeFloat;
   if (b.fly) return b.y + b.dy - (b.diving ? 6 : 158 + Math.sin(b.bob) * 14);
   return b.y + b.dy - (b.floating ? (b.diving ? 4 : 26 + Math.sin(b.bob) * 10) : 0);
 }
@@ -84,6 +87,13 @@ function updateBoss(dt) {
   if (saveData.coronelQuadrado && b.name === 'O Coronel' && typeof updateCoronelQuadradoAnim === 'function') updateCoronelQuadradoAnim(b, dt);
   if (saveData.bruxaArte && b.name === 'A Bruxa' && typeof updateBruxaAnim === 'function') updateBruxaAnim(b, dt);
   if (Game.levelDef.id === 'bruxa' && typeof bruxaUpdateBichos === 'function') bruxaUpdateBichos(dt);
+  /* a Bruxa sempre encara o Pedricoph, dos dois lados */
+  if (b.name === 'A Bruxa' && Game.player) {
+    const bdx = (Game.player.x + Game.player.w / 2) - b.x;
+    if (Math.abs(bdx) > 4) b.dir = sign(bdx) || b.dir;
+  }
+  /* Cabeça de Bode: luta propria (parado, imune, manda bichos) */
+  if (Game.levelDef.id === 'bode' && typeof updateBodeBoss === 'function') { updateBodeBoss(b, dt); return; }
   if (b.dead) { b.deadT += dt; return; }
   if (b.intro > 0) { b.intro -= dt; if (b.intro <= 0) AudioSys.roar(); return; }
 
@@ -492,9 +502,15 @@ function runBossAction(b, dt) {
   }
 }
 
-function damageBoss(dmg) {
+function damageBoss(dmg, opts) {
   const b = Game.boss;
   if (!b || b.dead) return;
+  const bypass = !!(opts && opts.bypass);
+  /* Cabeça de Bode: nao toma dano direto; so os bichos que ele manda ferem */
+  if (Game.levelDef.id === 'bode' && !bypass) {
+    if (typeof bodeImmune === 'function') bodeImmune(b);
+    return;
+  }
   /* o Fantasma só pode ser ferido quando está totalmente visível */
   if (b.ghostly && b.alpha < 0.85) return;
   b.hp = Math.max(0, b.hp - dmg);
@@ -526,9 +542,7 @@ function drawBoss() {
   const b = Game.boss;
   if (!b) return;
   const theme = Game.levelDef.theme;
-  let y = b.y + b.dy;
-  if (b.fly) y -= b.diving ? 6 : 158 + Math.sin(b.bob) * 14;
-  else if (b.floating) y -= b.diving ? 4 : 26 + Math.sin(b.bob) * 10;
+  const y = bossVisualY(b);
   const alpha = b.alpha;
   const flash = b.hitFlash > 0;
 
@@ -537,6 +551,8 @@ function drawBoss() {
 
   /* bichinhos da Bruxa cobrindo o chao da arena */
   if (Game.levelDef.id === 'bruxa' && typeof drawBruxaBichos === 'function') drawBruxaBichos();
+  /* telegrafo dos golpes do Cabeça de Bode */
+  if (Game.levelDef.id === 'bode' && typeof drawBodeWarnings === 'function') drawBodeWarnings(b, y);
 
   if (!b.dead) {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
@@ -556,11 +572,19 @@ function drawBoss() {
   else if (theme === 'witch') { if (!(saveData.bruxaArte && drawBruxaRig(b, y, flash))) drawBossBruxa(b, y, flash); }
   else if (theme === 'hospital') drawBossFantasma(b, y, flash);
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);
-  else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }
+  else if (theme === 'infernal') {
+    if (b.name && b.name.indexOf('Bode') >= 0) {
+      if (!(saveData.bodeArte && drawBodeRig(b, y, flash))) drawBossBode(b, y, flash);
+    } else drawBossVelho(b, y, flash);
+  }
   else drawBossOuro(b, y, flash);
   ctx.restore();
 
-  if (b.intro > 0 || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
+  /* braço/perna saindo do portal (fora do espelhamento do corpo) */
+  if (Game.levelDef.id === 'bode' && typeof drawBodeLimbs === 'function') drawBodeLimbs(b, y);
+
+  const bodeTelling = b.bodeAct && b.bodeAct.t < b.bodeAct.wind;
+  if (b.intro > 0 || bodeTelling || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
     ctx.globalAlpha *= 0.8;
     const g = ctx.createRadialGradient(b.x, y - b.h * 0.6, 4, b.x, y - b.h * 0.6, b.w);
@@ -1691,9 +1715,19 @@ function drawBossBode(b, y, flash) {
   ctx.fillStyle = '#2a1a16'; ctx.fillRect(-6,-126,12,4);
   // eyes glow
   bossEye(b,-7,-146,2.8,flash); bossEye(b,7,-146,2.8,flash);
-  // fire aura
-  ctx.globalAlpha = 0.18; ctx.fillStyle = glow;
-  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.ellipse((i-2)*12, -30 - i*18, 18-i*2, 26-i*2, 0, 0, Math.PI*2); ctx.fill(); }
+  // fogo animado: labaredas sobem e tremulam
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++) {
+    const k = i / 6;
+    const fl = 0.6 + 0.4 * Math.sin(b.t * (6 + i * 0.7) + i);
+    const sway = Math.sin(b.t * (3.4 + i * 0.35) + i * 1.7) * (5 + i * 1.4);
+    ctx.globalAlpha = (0.09 + 0.05 * fl) * (1 - k * 0.55);
+    ctx.fillStyle = i % 2 ? '#ff7a2a' : glow;
+    ctx.beginPath();
+    ctx.ellipse(sway, -24 - i * 20, 19 - k * 6 + fl * 3, 28 - k * 8 + fl * 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
   ctx.restore();
 }

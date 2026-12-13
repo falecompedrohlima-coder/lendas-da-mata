@@ -96,6 +96,24 @@ function updateBruxaAnim(b, dt) {
 /* ---------------- bichinhos do chao ---------------- */
 
 const BQ_BICHOS = 9;
+const BQ_BICHO_HP = 42;
+const BQ_BICHO_RESPAWN = 4.4;
+let bqBichoWhite = null;
+
+function bqBichoWhiteImage() {
+  if (bqBichoWhite) return bqBichoWhite;
+  const img = BICHO_IMG;
+  if (!img.complete || !img.naturalWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, c.width, c.height);
+  bqBichoWhite = c;
+  return c;
+}
 
 /* eles saem do chao quando a bruxa aparece e ficam cobrindo a arena */
 function bruxaSpawnBichos() {
@@ -108,10 +126,57 @@ function bruxaSpawnBichos() {
     const bx = start + (end - start) * (i + 0.5) / BQ_BICHOS;
     list.push({
       x: bx, baseX: bx, dir: i % 2 ? -1 : 1,
-      t: 0, ph: i * 1.7, out: 0, delay: 0.15 + i * 0.09, gone: 0
+      t: 0, ph: i * 1.7, out: 0, delay: 0.15 + i * 0.09, gone: 0,
+      hp: BQ_BICHO_HP, maxHp: BQ_BICHO_HP,
+      dead: false, deadT: 0, respawnT: 0, hitFlash: 0
     });
   }
   Game.bruxaBichos = list;
+}
+
+/* Pedricoph pode matar os bichos; eles voltam enquanto a Bruxa viver */
+function bruxaDamageBicho(c, dmg, dir) {
+  if (!c || c.dead || c.delay > 0 || c.out < 0.5) return false;
+  c.hp -= dmg;
+  c.hitFlash = 0.12;
+  if (dir) c.dir = dir;
+  spawnBurst(c.x, GROUND - 22, 5, '#8fbf5a', { max: 120, lifeMax: 0.3 });
+  AudioSys.enemyHit();
+  if (c.hp <= 0) {
+    c.hp = 0;
+    c.dead = true;
+    c.deadT = 0;
+    c.respawnT = BQ_BICHO_RESPAWN + rnd(0, 1.6);
+    spawnBurst(c.x, GROUND - 22, 18, '#6a8a3a', { max: 260 });
+    AudioSys.enemyDie();
+    addText(c.x, GROUND - 58, 'BICHO MORTO', '#b7e08a');
+  }
+  return true;
+}
+
+function bruxaHitBichos(x, y, radius, dmg, dir) {
+  const list = Game.bruxaBichos;
+  if (!list) return 0;
+  let hits = 0;
+  for (const c of list) {
+    if (c.dead || c.delay > 0 || c.out < 0.5) continue;
+    if (Math.hypot(c.x - x, (GROUND - 24) - y) > radius) continue;
+    if (bruxaDamageBicho(c, dmg, dir)) hits++;
+  }
+  return hits;
+}
+
+/* usado pelos projeteis: caixa alta do bicho no chao */
+function bruxaProjectileBicho(pr) {
+  const list = Game.bruxaBichos;
+  if (!list) return null;
+  for (const c of list) {
+    if (c.dead || c.delay > 0 || c.out < 0.5) continue;
+    const r = pr.r + 4;
+    if (pr.x > c.x - 20 - r && pr.x < c.x + 20 + r &&
+        pr.y > GROUND - 62 - r && pr.y < GROUND + r) return c;
+  }
+  return null;
 }
 
 function bruxaUpdateBichos(dt) {
@@ -123,7 +188,27 @@ function bruxaUpdateBichos(dt) {
   for (let i = 0; i < list.length; i++) {
     const c = list[i];
     c.t += dt;
-    if (dying) { c.gone = Math.min(1, c.gone + dt * 1.7); continue; }
+    c.hitFlash = Math.max(0, c.hitFlash - dt);
+    if (dying) {
+      if (c.dead) continue;
+      c.gone = Math.min(1, c.gone + dt * 1.7);
+      continue;
+    }
+    if (c.dead) {
+      c.deadT += dt;
+      c.respawnT -= dt;
+      if (c.respawnT <= 0) {
+        c.dead = false;
+        c.hp = c.maxHp;
+        c.out = 0;
+        c.delay = 0.4;
+        c.gone = 0;
+        c.popped = false;
+        c.deadT = 0;
+        spawnBurst(c.x, GROUND - 4, 8, '#8a6a44', { max: 130, lifeMax: 0.4, grav: 620 });
+      }
+      continue;
+    }
     if (c.delay > 0) { c.delay -= dt; continue; }
     c.out = Math.min(1, c.out + dt * 2.6);
     /* ao sair da terra, levantam poeira */
@@ -158,7 +243,7 @@ function drawBruxaBichos() {
   if (!saveData.bruxaArte || !list || !BICHO_IMG.complete || !BICHO_IMG.naturalWidth) return;
   for (let i = 0; i < list.length; i++) {
     const c = list[i];
-    if (c.delay > 0) continue;
+    if (c.dead || c.delay > 0) continue;
     const out = c.gone > 0 ? Math.max(0, 1 - c.gone) : c.out;
     if (out <= 0.01) continue;
     const s = 0.34;
@@ -178,8 +263,19 @@ function drawBruxaBichos() {
     ctx.rotate(Math.sin(c.t * 6.5 + c.ph) * 0.07);
     const squash = 1 + Math.sin(c.t * 6.5 + c.ph) * 0.035;
     ctx.scale(c.dir * s, s * squash);
-    ctx.drawImage(BICHO_IMG, -51, -155);
+    const img = c.hitFlash > 0 ? (bqBichoWhiteImage() || BICHO_IMG) : BICHO_IMG;
+    ctx.drawImage(img, -51, -155);
     ctx.restore();
+
+    /* barrinha de vida quando ja levou dano */
+    if (c.hp < c.maxHp) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(c.x - 16, GROUND - 64, 32, 4);
+      ctx.fillStyle = '#9fe05a';
+      ctx.fillRect(c.x - 16, GROUND - 64, 32 * Math.max(0, c.hp / c.maxHp), 4);
+      ctx.restore();
+    }
   }
 }
 
