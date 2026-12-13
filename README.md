@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.4-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.4-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.4-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.5-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.5-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.5-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -218,6 +218,28 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
+
+## Novidades da 1.8.5
+
+- O **Coronel Quadradão** (Configurações → Chefes) agora **ergue e aponta a 12**
+  antes de atirar: o braço da arma sobe, trava na mira e recua a cada disparo.
+- A espingarda virou uma **12 de verdade: quatro tiros em sequência**, cada um com
+  faísca no cano e bala própria. Depois ele recarrega — a janela certa pra atacar.
+- O **chicote** ganhou animação: sai da mão de trás, sobe pelo ombro, corta o ar com
+  rastro e estala na frente. No normal ele acerta de perto; **na fúria o braço alcança
+  muito mais longe** e o dano sobe.
+- Nova opção **Bruxa** em **Configurações → Chefes**, também desligada por padrão. Ligada,
+  a chefe do Domínio da Bruxa usa a arte nova em PNG com rig animado: **voo** com o corpo
+  balançando, **roupas se mexendo** (a saia é dividida em três tiras que balançam no vento)
+  e o lampião brilhando na mão.
+- Quando a Bruxa aparece, ela **solta bichinhos no chão da arena**: são nove criaturas
+  que saem da terra e cobrem o piso. Encostar nelas machuca, então o jeito é **lutar em
+  cima das plataformas** da arena. Quando ela cai, os bichinhos se enterram e somem.
+- A Bruxa nova também tem **animação de aparição** (desce do alto com magia) e de
+  **morte** (tomba girando e afunda). Desligada, a opção mantém a Bruxa procedural.
+- Os dois PNGs (Bruxa e bichinhos) e o PNG do Coronel vão embutidos no
+  `LendasDaMata.html`: o jogo segue offline, em arquivo único, e os saves antigos
+  continuam válidos.
 
 ## Novidades da 1.8.4
 

@@ -561,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.8.4', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8.5', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1641,7 +1641,7 @@ function settingsItems() {
     {
       label: 'Chefes', glyph: 'star',
       value: (function () {
-        const n = (saveData.corpoSecoDuro ? 1 : 0) + (saveData.coronelQuadrado ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0);
+        const n = (saveData.corpoSecoDuro ? 1 : 0) + (saveData.coronelQuadrado ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0) + (saveData.bruxaArte ? 1 : 0);
         return n > 0 ? n + ' ativo(s)' : 'arte original';
       })(),
       act: () => {
@@ -1740,6 +1740,17 @@ function bossItems() {
       on: !!saveData.criaturaJacare,
       act: () => {
         saveData.criaturaJacare = !saveData.criaturaJacare;
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
+      label: 'Bruxa', glyph: 'star',
+      value: saveData.bruxaArte ? 'Ligado' : 'Desligado',
+      on: !!saveData.bruxaArte,
+      act: () => {
+        saveData.bruxaArte = !saveData.bruxaArte;
         persist();
         AudioSys.uiSelect();
         Game.confirmNew = false;

@@ -26,6 +26,7 @@ function spawnBoss() {
     ghostVisible: true, ghostT: 2.2, diving: false
   };
   Game.bossActive = true;
+  if (typeof bruxaSpawnBichos === 'function') bruxaSpawnBichos();
   Game.banner = { title: cfg.name, sub: 'CHEFE DA FASE', t: 3.4, danger: true };
   /* garante que a parede fique sempre atrás do jogador, sem empurrá-lo para fora da arena */
   const p = Game.player;
@@ -81,6 +82,8 @@ function updateBoss(dt) {
   if (saveData.criaturaJacare && typeof updateCriaturaJacareAnim === 'function') updateCriaturaJacareAnim(b, dt);
   if (saveData.corpoSecoDuro && b.name === 'O Corpo Seco' && typeof updateCorpoSecoAnim === 'function') updateCorpoSecoAnim(b, dt);
   if (saveData.coronelQuadrado && b.name === 'O Coronel' && typeof updateCoronelQuadradoAnim === 'function') updateCoronelQuadradoAnim(b, dt);
+  if (saveData.bruxaArte && b.name === 'A Bruxa' && typeof updateBruxaAnim === 'function') updateBruxaAnim(b, dt);
+  if (Game.levelDef.id === 'bruxa' && typeof bruxaUpdateBichos === 'function') bruxaUpdateBichos(dt);
   if (b.dead) { b.deadT += dt; return; }
   if (b.intro > 0) { b.intro -= dt; if (b.intro <= 0) AudioSys.roar(); return; }
 
@@ -370,30 +373,37 @@ function runBossAction(b, dt) {
         b.dir = sign(px - b.x) || b.dir;
         a.shotIdx = 1;
       }
-      if (a.shotIdx >= 1 && a.shotIdx <= 3 && a.t > 0.4 + a.shotIdx * 0.22) {
-        const ang = Math.atan2((p.y + p.h * 0.4) - (bossVisualY(b) - b.h * 0.62), px - b.x);
-        spawnBullet(b.x + b.dir * (b.w * 0.3), bossVisualY(b) - b.h * 0.62, ang + rnd(-0.035, 0.035), 780, 11, false, {
+      /* a 12 dispara quatro vezes, com a arma apontada */
+      if (a.shotIdx >= 1 && a.shotIdx <= 4 && a.t > 0.4 + a.shotIdx * 0.22) {
+        const sx = b.x + b.dir * (b.w * 0.85);
+        const sy = bossVisualY(b) - b.h * 0.73;
+        const ang = Math.atan2((p.y + p.h * 0.4) - sy, px - sx);
+        spawnBullet(sx, sy, ang + rnd(-0.035, 0.035), 780, 11, false, {
           kind: 'bullet', r: 3.2, color: '#ffd27a', life: 1.6
         });
-        spawnBurst(b.x + b.dir * (b.w * 0.42), bossVisualY(b) - b.h * 0.62, 5, '#ffe6a2', { max: 120, lifeMax: 0.22 });
+        spawnBurst(sx, sy, 5, '#ffe6a2', { max: 120, lifeMax: 0.22 });
         AudioSys.shoot();
         a.shotIdx++;
       }
       /* depois dos tiros ele recarrega: janela ideal para contra-atacar */
       break;
 
-    case 'whip':
+    case 'whip': {
+      /* chicote: curto no normal, bem mais longo na furia */
       if (!a.fired && a.t > 0.42) {
         a.fired = true;
         b.dir = sign(px - b.x) || b.dir;
-        const reach = b.w * 1.15;
+        const fury = !!b.enraged;
+        const reach = b.w * (fury ? 2.05 : 1.15);
         const box = { x: b.dir > 0 ? b.x - 10 : b.x - reach + 10, y: b.y - b.h + 8, w: reach, h: b.h - 10 };
-        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(17, b.x);
-        spawnBurst(b.x + b.dir * b.w * 0.7, b.y - b.h * 0.55, 7, '#b89a68', { max: 140, lifeMax: 0.3, grav: 800 });
+        if (!playerAboveBoss(p, b) && overlap(box, p.box())) hurtPlayer(fury ? 22 : 17, b.x);
+        spawnBurst(b.x + b.dir * reach * 0.8, b.y - b.h * (fury ? 0.42 : 0.55), fury ? 12 : 7,
+          '#b89a68', { max: fury ? 200 : 140, lifeMax: 0.3, grav: 800 });
         AudioSys.knife();
-        Game.shake = Math.max(Game.shake, 4);
+        Game.shake = Math.max(Game.shake, fury ? 8 : 4);
       }
       break;
+    }
 
     case 'doze':
       if (!a.fired && a.t > 0.5) {
@@ -525,6 +535,9 @@ function drawBoss() {
   ctx.save();
   ctx.globalAlpha = b.dead ? Math.max(0, 1 - b.deadT / 1.6) : alpha;
 
+  /* bichinhos da Bruxa cobrindo o chao da arena */
+  if (Game.levelDef.id === 'bruxa' && typeof drawBruxaBichos === 'function') drawBruxaBichos();
+
   if (!b.dead) {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath();
@@ -540,7 +553,7 @@ function drawBoss() {
   if (theme === 'forest') { if (!(saveData.corpoSecoDuro && drawCorpoSecoRig(b, y, flash))) drawBossCorpo(b, y, flash); }
   else if (theme === 'cave') { if (saveData.criaturaJacare) drawBossCriaturaJacare(b, y, flash); else drawBossCriatura(b, y, flash); }
   else if (theme === 'mansion') { if (!(saveData.coronelQuadrado && drawCoronelQuadradoRig(b, y, flash))) drawBossCoronel(b, y, flash); }
-  else if (theme === 'witch') drawBossBruxa(b, y, flash);
+  else if (theme === 'witch') { if (!(saveData.bruxaArte && drawBruxaRig(b, y, flash))) drawBossBruxa(b, y, flash); }
   else if (theme === 'hospital') drawBossFantasma(b, y, flash);
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);
   else if (theme === 'infernal') { if (b.name && b.name.indexOf('Bode')>=0) drawBossBode(b,y,flash); else drawBossVelho(b,y,flash); }

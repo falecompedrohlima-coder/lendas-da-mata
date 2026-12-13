@@ -16,11 +16,19 @@ const CQ_PARTS = {
     pivot: [53, 58],
     poly: [[8, 0], [98, 0], [98, 54], [74, 54], [74, 74], [36, 74], [36, 54], [8, 54]]
   },
-  /* tronco + os dois bracos; a aba da direita guarda a arma e a da esquerda a mao */
+  /* tronco + braco de tras (o do chicote). O braco da frente virou parte solta
+     para poder subir e apontar a arma sem levar o corpo junto. */
   torso: {
     pivot: [53, 130],
-    poly: [[2, 56], [103, 56], [103, 136], [101, 136], [101, 178], [76, 178],
-           [76, 136], [18, 136], [18, 160], [2, 160]]
+    poly: [[2, 56], [103, 56], [103, 74], [77, 74], [77, 136], [18, 136],
+           [18, 160], [2, 160]]
+  },
+  /* braco da frente com a 12: pivota no ombro para mirar e atirar.
+     O canvas e maior para o braco caber girado para a frente. */
+  armGun: {
+    pivot: [72, 82],
+    canvas: [232, 225],
+    poly: [[62, 66], [101, 66], [101, 182], [76, 182], [76, 80], [62, 80]]
   },
   legLeft: {
     pivot: [38, 124],
@@ -32,14 +40,15 @@ const CQ_PARTS = {
   }
 };
 
-const CQ_ORDER = ['legLeft', 'legRight', 'torso', 'head'];
+const CQ_ORDER = ['legLeft', 'legRight', 'torso', 'armGun', 'head'];
 
 let cqRig = null;
 
-function cqMakePart(poly, white) {
+function cqMakePart(poly, white, canvasSize) {
   const img = CORONEL_Q_IMG;
   const c = document.createElement('canvas');
-  c.width = CQ_W; c.height = CQ_H;
+  c.width = canvasSize ? canvasSize[0] : CQ_W;
+  c.height = canvasSize ? canvasSize[1] : CQ_H;
   const g = c.getContext('2d');
   g.beginPath();
   g.moveTo(poly[0][0], poly[0][1]);
@@ -50,7 +59,7 @@ function cqMakePart(poly, white) {
   if (white) {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, CQ_W, CQ_H);
+    g.fillRect(0, 0, c.width, c.height);
   }
   return c;
 }
@@ -59,7 +68,7 @@ function cqBuildRig() {
   const img = CORONEL_Q_IMG;
   if (cqRig || !img.complete || !img.naturalWidth) return cqRig;
   const parts = {}, whites = {};
-  for (const key of CQ_ORDER) parts[key] = cqMakePart(CQ_PARTS[key].poly, false);
+  for (const key of CQ_ORDER) parts[key] = cqMakePart(CQ_PARTS[key].poly, false, CQ_PARTS[key].canvas);
   cqRig = { parts, whites, scale: CQ_DRAW_H / CQ_H };
   return cqRig;
 }
@@ -67,7 +76,7 @@ function cqBuildRig() {
 function cqWhitePart(key) {
   const rig = cqRig;
   if (!rig) return null;
-  if (!rig.whites[key]) rig.whites[key] = cqMakePart(CQ_PARTS[key].poly, true);
+  if (!rig.whites[key]) rig.whites[key] = cqMakePart(CQ_PARTS[key].poly, true, CQ_PARTS[key].canvas);
   return rig.whites[key];
 }
 
@@ -92,6 +101,35 @@ function updateCoronelQuadradoAnim(b, dt) {
     const cadence = st.speed > 8 ? 5.6 + Math.min(6, st.speed * 0.06) : 1.4;
     st.phase += dt * cadence;
   }
+}
+
+/* Quanto o braco da arma esta erguido (0 parado, 1 apontando) e o recuo
+   de cada disparo. Fica separado para o teste poder conferir a pose. */
+function cqArmAim(b) {
+  const act = b.action && b.action.name;
+  const at = b.action ? b.action.t : 0;
+  let aim = 0;
+  if (act === 'shoot') {
+    if (at < 0.55) aim = clamp(at / 0.55, 0, 1);
+    else if (at < 1.4) aim = 1;
+    else aim = clamp(1 - (at - 1.4) / 0.4, 0, 1);
+  } else if (act === 'doze') {
+    if (at < 0.34) aim = clamp(at / 0.34, 0, 1);
+    else if (at < 0.8) aim = 1;
+    else aim = clamp(1 - (at - 0.8) / 0.35, 0, 1);
+  }
+  aim = aim * aim * (3 - 2 * aim);
+  let recoil = 0;
+  if (act === 'shoot') {
+    for (let i = 0; i < 4; i++) {
+      const ts = 0.62 + i * 0.22;
+      const d = at - ts;
+      if (d >= 0 && d < 0.45) recoil = Math.max(recoil, Math.exp(-d * 11));
+    }
+  } else if (act === 'doze' && at >= 0.5 && at < 0.95) {
+    recoil = Math.exp(-(at - 0.5) * 9);
+  }
+  return { aim, recoil };
 }
 
 /* retorna true se desenhou (a imagem pode ainda nao ter carregado) */
@@ -134,20 +172,21 @@ function drawCoronelQuadradoRig(b, y, flash) {
     headRot += (rise ? -0.05 : 0.07) * air;
   }
 
-  /* tiro: puxa o tronco pra tras, o chapeu sobe e a arma cospe fogo */
-  let muzzle = 0;
+  /* tiro: levanta a arma, aponta para a frente e recua a cada disparo */
+  let aim = 0, recoil = 0, muzzle = 0;
   if (act === 'shoot' || act === 'doze') {
+    const s = cqArmAim(b);
+    aim = s.aim; recoil = s.recoil;
+    muzzle = recoil * Math.max(0.35, aim);
     const rec = act === 'doze' ? 1.25 : 1;
-    muzzle = at < 0.3 ? Math.sin((at / 0.3) * Math.PI) : Math.max(0, 1 - (at - 0.3) / 0.35);
-    const kick = at < 0.3 ? at / 0.3 : Math.max(0, 1 - (at - 0.3) / 0.3);
-    bodyRot -= 0.13 * kick * rec;
-    bodyY -= 1.2 * kick * rec;
-    headRot -= 0.08 * kick * rec;
-    legLeft -= 0.04 * kick;
-    legRight += 0.05 * kick;
+    bodyRot -= (0.04 * aim + 0.11 * recoil) * rec;
+    bodyY -= 1.0 * recoil * rec;
+    headRot -= 0.04 * aim + 0.06 * recoil;
+    legLeft -= 0.03 * aim;
+    legRight += 0.04 * aim;
   }
 
-  /* chicote: giro curto do tronco */
+  /* chicote: giro do tronco junto com a chicotada */
   let whipK = 0;
   if (act === 'whip') {
     whipK = Math.sin(Math.min(1, at / 0.7) * Math.PI);
@@ -235,12 +274,16 @@ function drawCoronelQuadradoRig(b, y, flash) {
   const liftLeft = Math.max(0, -Math.sin(p)) * 6 * walk;
   const liftRight = Math.max(0, Math.sin(p)) * 6 * walk;
 
+  /* chicote desenhado atras do corpo: sobe pelo ombro e estala na frente */
+  if (act === 'whip') drawCoronelWhip(at, b, !!b.enraged);
+
   for (let i = 0; i < CQ_ORDER.length; i++) {
     const key = CQ_ORDER[i];
     const def = CQ_PARTS[key];
     let ang = 0, ty = 0;
     if (key === 'head') { ang = headRot; ty = headY; }
     else if (key === 'torso') { ang = bodyRot; ty = bodyY; }
+    else if (key === 'armGun') { ang = -aim * 1.34 + recoil * 0.1; }
     else if (key === 'legLeft') { ang = legLeft; ty = -liftLeft; }
     else if (key === 'legRight') { ang = legRight; ty = -liftRight; }
 
@@ -252,20 +295,7 @@ function drawCoronelQuadradoRig(b, y, flash) {
     ctx.rotate(ang);
     ctx.translate(-def.pivot[0], -def.pivot[1]);
     ctx.drawImage(part, 0, 0);
-    if (key === 'torso') drawCoronelMuzzle(muzzle);
-    ctx.restore();
-  }
-
-  /* chicote: risco claro na frente do corpo */
-  if (whipK > 0.02) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255,226,180,' + (0.5 * whipK) + ')';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(70, 110);
-    ctx.quadraticCurveTo(105 + 10 * whipK, 95 - 30 * whipK, 128, 60);
-    ctx.stroke();
+    if (key === 'armGun' && muzzle > 0.02) drawCoronelMuzzle(muzzle);
     ctx.restore();
   }
 
@@ -273,27 +303,133 @@ function drawCoronelQuadradoRig(b, y, flash) {
   return true;
 }
 
-/* faisca do cano: desenhada junto do tronco para seguir o recuo */
+/* chicote do Coronel: sai da mao de tras, sobe e estala para a frente.
+   Na furia o braco alcanca bem mais longe. */
+function cqWhipPose(at, handX, handY, reach) {
+  const smooth = function (v) { return v * v * (3 - 2 * v); };
+  const a1 = smooth(clamp(at / 0.18, 0, 1));
+  const a2 = smooth(clamp((at - 0.18) / 0.24, 0, 1));
+  const retract = at > 0.55 ? smooth(clamp((at - 0.55) / 0.7, 0, 1)) : 0;
+  /* mao -> alto (armar) -> frente (estalo) -> recolhe */
+  const upX = handX - 34, upY = handY - 94;
+  const hitX = 50 + reach, hitY = 152;
+  let tipX = handX + (upX - handX) * a1;
+  let tipY = handY + (upY - handY) * a1;
+  tipX += (hitX - tipX) * a2;
+  tipY += (hitY - tipY) * a2;
+  let ctrlX = handX + (upX - handX) * a1 + 8;
+  let ctrlY = handY + (upY - handY) * a1 - 20;
+  ctrlX += (50 + reach * 0.33 - ctrlX) * a2;
+  ctrlY += (-22 - ctrlY) * a2;
+  if (retract > 0) {
+    tipX += (handX + 34 - tipX) * retract;
+    tipY += (handY - 16 - tipY) * retract;
+  }
+  return { tipX: tipX, tipY: tipY, ctrlX: ctrlX, ctrlY: ctrlY, a2: a2 };
+}
+
+function drawCoronelWhip(at, b, fury) {
+  if (at > 1.35) return;
+  const handX = 7, handY = 138;
+  const reach = (fury ? 2.05 : 1.15) * (b.w || 118) / 0.88;
+  const pose = cqWhipPose(at, handX, handY, reach);
+
+  function lash(p, dx) {
+    ctx.beginPath();
+    ctx.moveTo(handX + (dx || 0), handY);
+    ctx.quadraticCurveTo(p.ctrlX, p.ctrlY, p.tipX, p.tipY);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  /* rastro do bico: mostra o chicote cortando o ar antes do estalo */
+  if (pose.a2 > 0.05 && pose.a2 < 0.995) {
+    ctx.globalCompositeOperation = 'lighter';
+    const lags = [0.1, 0.065, 0.035];
+    for (let i = 0; i < lags.length; i++) {
+      const prev = cqWhipPose(at - lags[i], handX, handY, reach);
+      ctx.strokeStyle = 'rgba(255,198,110,' + (0.10 + i * 0.07) + ')';
+      ctx.lineWidth = 1.2 + i * 0.5;
+      lash(prev);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* brilho da furia */
+  if (fury) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,132,56,0.22)';
+    ctx.lineWidth = 8;
+    lash(pose);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* couro */
+  ctx.strokeStyle = '#43290f';
+  ctx.lineWidth = 3.1;
+  lash(pose);
+  ctx.strokeStyle = '#9a7434';
+  ctx.lineWidth = 1.2;
+  lash(pose);
+  /* cabo */
+  ctx.strokeStyle = '#2a1a0c';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(handX - 4, handY + 8);
+  ctx.lineTo(handX + 3, handY - 6);
+  ctx.stroke();
+  /* estalo: faisca no bico quando acerta */
+  const crack = at > 0.3 && at < 0.62 ? Math.sin(((at - 0.3) / 0.32) * Math.PI) : 0;
+  if (crack > 0.02) {
+    const tipX = pose.tipX, tipY = pose.tipY;
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, (fury ? 26 : 18) * crack);
+    g.addColorStop(0, 'rgba(255,246,214,' + (0.9 * crack) + ')');
+    g.addColorStop(0.4, 'rgba(255,196,96,' + (0.5 * crack) + ')');
+    g.addColorStop(1, 'rgba(255,120,20,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, (fury ? 26 : 18) * crack, 0, 7);
+    ctx.fill();
+    /* lascas do estalo */
+    ctx.strokeStyle = 'rgba(255,244,206,' + (0.8 * crack) + ')';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + at * 3;
+      const r1 = 4 + 9 * crack, r2 = 10 + 16 * crack;
+      ctx.beginPath();
+      ctx.moveTo(tipX + Math.cos(a) * r1, tipY + Math.sin(a) * r1);
+      ctx.lineTo(tipX + Math.cos(a) * r2, tipY + Math.sin(a) * r2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/* faisca do cano: desenhada junto do braco para seguir a mira */
 function drawCoronelMuzzle(k) {
   if (k <= 0.02) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(98, 168, 1, 98, 168, 20 * k);
+  const mx = 96, my = 174;
+  const g = ctx.createRadialGradient(mx, my, 1, mx, my, 22 * k);
   g.addColorStop(0, 'rgba(255,246,200,' + (0.95 * k) + ')');
   g.addColorStop(0.35, 'rgba(255,190,70,' + (0.55 * k) + ')');
   g.addColorStop(1, 'rgba(255,120,20,0)');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(98, 168, 20 * k, 0, 7);
+  ctx.arc(mx, my, 22 * k, 0, 7);
   ctx.fill();
   /* estrela do disparo */
   ctx.fillStyle = 'rgba(255,250,225,' + (0.9 * k) + ')';
   ctx.beginPath();
-  const n = 6, r1 = 9.5 * k, r2 = 3.2 * k;
+  const n = 6, r1 = 11 * k, r2 = 3.4 * k;
   for (let i = 0; i < n * 2; i++) {
     const a = (i / (n * 2)) * Math.PI * 2;
     const r = i % 2 ? r2 : r1;
-    const x = 98 + Math.cos(a) * r, yy = 168 + Math.sin(a) * r;
+    const x = mx + Math.cos(a) * r, yy = my + Math.sin(a) * r;
     if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
   }
   ctx.closePath();
