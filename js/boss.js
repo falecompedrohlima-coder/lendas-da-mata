@@ -80,6 +80,7 @@ function updateBoss(dt) {
   b.hitFlash = Math.max(0, b.hitFlash - dt);
   if (saveData.criaturaJacare && typeof updateCriaturaJacareAnim === 'function') updateCriaturaJacareAnim(b, dt);
   if (saveData.corpoSecoDuro && b.name === 'O Corpo Seco' && typeof updateCorpoSecoAnim === 'function') updateCorpoSecoAnim(b, dt);
+  if (saveData.coronelQuadrado && b.name === 'O Coronel' && typeof updateCoronelQuadradoAnim === 'function') updateCoronelQuadradoAnim(b, dt);
   if (b.dead) { b.deadT += dt; return; }
   if (b.intro > 0) { b.intro -= dt; if (b.intro <= 0) AudioSys.roar(); return; }
 
@@ -538,7 +539,7 @@ function drawBoss() {
   ctx.translate(-b.x, 0);
   if (theme === 'forest') { if (!(saveData.corpoSecoDuro && drawCorpoSecoRig(b, y, flash))) drawBossCorpo(b, y, flash); }
   else if (theme === 'cave') { if (saveData.criaturaJacare) drawBossCriaturaJacare(b, y, flash); else drawBossCriatura(b, y, flash); }
-  else if (theme === 'mansion') drawBossCoronel(b, y, flash);
+  else if (theme === 'mansion') { if (!(saveData.coronelQuadrado && drawCoronelQuadradoRig(b, y, flash))) drawBossCoronel(b, y, flash); }
   else if (theme === 'witch') drawBossBruxa(b, y, flash);
   else if (theme === 'hospital') drawBossFantasma(b, y, flash);
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);

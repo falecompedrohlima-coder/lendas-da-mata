@@ -208,7 +208,7 @@ function loadSave() {
   const base = {
     chapter: 0, stars: {}, muted: false, tts: false, trexShown: false,
     coins: 0, skin: 'classico', skins: ['classico'], lowFx: null,
-    helpers: {}, openingSeen: false, criaturaJacare: false, corpoSecoDuro: false
+    helpers: {}, openingSeen: false, criaturaJacare: false, corpoSecoDuro: false, coronelQuadrado: false
   };
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
@@ -252,6 +252,7 @@ function loadSave() {
     lowFx: (raw.lowFx === true || raw.lowFx === false) ? raw.lowFx : null,
     criaturaJacare: raw.criaturaJacare === true,
     corpoSecoDuro: raw.corpoSecoDuro === true,
+    coronelQuadrado: raw.coronelQuadrado === true,
     helpers,
     openingSeen: !!raw.openingSeen
   };

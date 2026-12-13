@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.3-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.3-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.3-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.4-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.4-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.4-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -219,6 +219,17 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
 
+## Novidades da 1.8.4
+
+- Nova opção **Coronel Quadradão** em **Configurações → Chefes**, desligada por padrão.
+  Ligada, o chefe da fase 3 (Casarão do Coronel) usa a arte nova em PNG com rig animado:
+  passada, inclinação do tronco, recuo e faísca a cada tiro, chicote e investida.
+- O Coronel novo também tem **animação de aparição** (sobe do chão com poeira) e de
+  **morte** (tomba para a frente e some), no mesmo estilo do Corpo Seco Duro.
+- Desligada, a opção mantém o Coronel procedural de sempre. O PNG vai embutido no
+  `LendasDaMata.html`: o jogo segue offline, em arquivo único.
+- Saves antigos continuam válidos: quem não ligar a opção não vê diferença nenhuma.
+
 ## Novidades da 1.8.3
 
 - Nova categoria **Chefes** nas Configurações, com duas opções independentes e desligadas
@@ -262,7 +273,7 @@ Espectral e Fantasia de T-Rex).
 - Música/ambiente e efeitos sintetizados via Web Audio API.
 - Dublagem opcional via `speechSynthesis` em português.
 - Código em scripts clássicos: `js/audio.js`, `js/story.js`, `js/levels.js`,
-  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/criatura-jacare.js`, `js/corpo-seco.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
+  `js/util.js`, `js/textures.js`, `js/entities.js`, `js/criatura-jacare.js`, `js/corpo-seco.js`, `js/coronel-quadrado.js`, `js/boss.js`, `js/ui.js`, `js/game.js`.
 - Save: chave `lendasdamata_save_v1` (fase, estrelas, som, dublagem, moedas, visuais
   comprados, ajudante escolhido por fase, visuais dos chefes e abertura já vista). Saves antigos são migrados
   automaticamente.

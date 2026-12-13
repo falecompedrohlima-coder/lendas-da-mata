@@ -561,7 +561,7 @@ function updateMenu() {
 function drawMenu() {
   const t = Game.time;
   drawCampScene(t, true);
-  drawText('v1.8.3', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
+  drawText('v1.8.4', W - 14, H - 10, 9, 'rgba(220,210,180,0.32)', 'right');
 
   /* painel do menu à esquerda */
   ctx.save();
@@ -1640,8 +1640,10 @@ function settingsItems() {
     },
     {
       label: 'Chefes', glyph: 'star',
-      value: (saveData.corpoSecoDuro ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0) > 0
-        ? ((saveData.corpoSecoDuro ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0)) + ' ativo(s)' : 'arte original',
+      value: (function () {
+        const n = (saveData.corpoSecoDuro ? 1 : 0) + (saveData.coronelQuadrado ? 1 : 0) + (saveData.criaturaJacare ? 1 : 0);
+        return n > 0 ? n + ' ativo(s)' : 'arte original';
+      })(),
       act: () => {
         AudioSys.uiSelect();
         Game.state = 'bosses';
@@ -1716,6 +1718,17 @@ function bossItems() {
       on: !!saveData.corpoSecoDuro,
       act: () => {
         saveData.corpoSecoDuro = !saveData.corpoSecoDuro;
+        persist();
+        AudioSys.uiSelect();
+        Game.confirmNew = false;
+      }
+    },
+    {
+      label: 'Coronel Quadrad\u00e3o', glyph: 'star',
+      value: saveData.coronelQuadrado ? 'Ligado' : 'Desligado',
+      on: !!saveData.coronelQuadrado,
+      act: () => {
+        saveData.coronelQuadrado = !saveData.coronelQuadrado;
         persist();
         AudioSys.uiSelect();
         Game.confirmNew = false;
