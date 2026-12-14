@@ -574,7 +574,9 @@ function drawBoss() {
   else if (theme === 'farm') drawBossEspantalho(b, y, flash);
   else if (theme === 'infernal') {
     if (b.name && b.name.indexOf('Bode') >= 0) {
-      if (!(saveData.bodeArte && drawBodeRig(b, y, flash))) drawBossBode(b, y, flash);
+      let drew = false;
+      if (saveData.bodeArte && typeof drawBodeBirth === 'function') drew = drawBodeBirth(b, y, flash);
+      if (!drew && !(saveData.bodeArte && drawBodeRig(b, y, flash))) drawBossBode(b, y, flash);
     } else drawBossVelho(b, y, flash);
   }
   else drawBossOuro(b, y, flash);
@@ -582,9 +584,13 @@ function drawBoss() {
 
   /* braço/perna saindo do portal (fora do espelhamento do corpo) */
   if (Game.levelDef.id === 'bode' && typeof drawBodeLimbs === 'function') drawBodeLimbs(b, y);
+  /* bolas de fogo em voo e areas queimando */
+  if (Game.levelDef.id === 'bode' && typeof drawBodeBurnZones === 'function') drawBodeBurnZones(b);
+  if (Game.levelDef.id === 'bode' && typeof drawBodeFireballs === 'function') drawBodeFireballs(b);
 
+  const bodeBirthArt = Game.levelDef.id === 'bode' && saveData.bodeArte && b.intro > 0 && !b.bodeBirthDone;
   const bodeTelling = b.bodeAct && b.bodeAct.t < b.bodeAct.wind;
-  if (b.intro > 0 || bodeTelling || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
+  if ((b.intro > 0 && !bodeBirthArt) || bodeTelling || (b.action && ['dash','ring','spikes','pillars','leap','lunge','charge','pounce','slam','claw','wave','shoot','dive','crows'].indexOf(b.action.name) !== -1)) {
     const pulse = 0.55 + 0.45 * Math.sin(b.t * 10);
     ctx.globalAlpha *= 0.8;
     const g = ctx.createRadialGradient(b.x, y - b.h * 0.6, 4, b.x, y - b.h * 0.6, b.w);

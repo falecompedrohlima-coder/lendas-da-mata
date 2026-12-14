@@ -40,9 +40,9 @@ offline, sem navegador. Passo a passo em **[apk/README.md](apk/README.md)**.
 
 Instaladores feitos em Electron, rodando o mesmo jogo 100% offline:
 
-- **Windows**: `MatadoresDeLendas-1.8.6-windows-portable.exe` (sem instalar) ou
-  `MatadoresDeLendas-1.8.6-windows-setup.exe`.
-- **Linux**: `MatadoresDeLendas-1.8.6-linux-x86_64.AppImage`
+- **Windows**: `MatadoresDeLendas-1.8.7-windows-portable.exe` (sem instalar) ou
+  `MatadoresDeLendas-1.8.7-windows-setup.exe`.
+- **Linux**: `MatadoresDeLendas-1.8.7-linux-x86_64.AppImage`
   (`chmod +x` antes de abrir).
 
 Baixe na página de **[releases](https://github.com/falecompedrohlima-coder/lendas-da-mata/releases)**.
@@ -219,7 +219,7 @@ O arquivo `LendasDaMata.html` é a versão de arquivo único, gerada a partir do
 Todos podem usar os visuais da Loja (Manto Noturno, Couro Sangue, Filho do Ouro, Pele
 Espectral e Fantasia de T-Rex).
 
-## Novidades da 1.8.6
+## Novidades da 1.8.7
 
 - Nova opção **Cabeça de Bode** em **Configurações → Chefes**, desligada por padrão.
   Ligada, o chefe da fase 5 usa a arte nova em PNG, com o **fogo do portal animado**
@@ -229,9 +229,15 @@ Espectral e Fantasia de T-Rex).
   bicho morto pelo Pedricoph vale um golpe no chefe (14 bichos derrubam a barra inteira).
 - Ele invoca **3 bichos de cada vez** ("vai vim 3 de cada") e só chama a próxima leva
   depois que os três caem. Os bichos correm pelo chão atrás do jogador.
-- Os ataques saem do portal: **pisada forte** (saia de cima da marca no chão) e
-  **soco baixo** (pule por cima ou saia da linha). A perna/braço sai do portal com
-  telegrafo no chão antes do impacto.
+- Os ataques saem do portal: **pisada forte** (a perna desce e o casco esmaga a marca
+  no chão — saia de cima dela), **soco** (a mão fecha num punho sobre o alvo azul; pule
+  ou saia da linha) e **bola de fogo** (o portal carrega e lança uma bola que explode no
+  chão, deixando a área em chamas por um instante — pule na hora do impacto; na fúria
+  ele lança duas). Cada golpe tem telegrafo e aviso antes de acertar.
+- O **nascimento do Cabeça de Bode** segue a sequência das referências: pentagrama
+  verde, seio de sangue, fogo no centro, erupção de chamas, anel verde com olhos
+  vermelhos e a cabeça surgindo do portal — com o anel do ritual passando de verde a
+  laranja quando ele assume o corpo.
 - Os bichinhos da **Bruxa** agora **podem ser mortos** na faca, no tiro e na granada, e
   **voltam enquanto ela estiver viva** — a luta só acaba derrubando a Bruxa.
 - A **Bruxa agora encara o Pedricoph** dos dois lados: se ele estiver à esquerda, ela

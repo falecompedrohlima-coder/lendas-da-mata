@@ -359,7 +359,7 @@ const LEVELS = [
       { kind: 'vent', x: 4300, period: 2.6, phase: 1.3 },
       { kind: 'vent', x: 5100, period: 2.8, phase: 0.8 }
     ],
-    boss: { name: 'Cabeça de Bode', hp: 980, w: 134, h: 174, speed: 58, attacks: ['stomp', 'punch', 'summon'], palette: '#5a2a1e', eyes: '#ff9a3a' },
+    boss: { name: 'Cabeça de Bode', hp: 980, w: 134, h: 174, speed: 58, attacks: ['stomp', 'punch', 'fire'], palette: '#5a2a1e', eyes: '#ff9a3a' },
     arena: { start: 5920, wall: 5890 }
   },
 
